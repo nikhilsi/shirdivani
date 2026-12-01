@@ -115,17 +115,28 @@ final class PlaybackService {
         return settings.voice.flatMap(catalog.voice) ?? catalog.defaultVoiceEntry
     }
 
-    /// The chapter has a recording in the chosen voice or the default one (spec 3.3).
+    /// Where a chapter looks for a recording: the chosen voice, the default, the backup (spec 3.3).
+    private var voiceOrder: [Voice] { data.voices?.fallbackOrder(chosen: chosenVoice) ?? [] }
+
+    /// The chapter has a recording in the chosen voice, the default or the backup (spec 3.3).
     func canPlay(_ key: String) -> Bool {
-        PlaybackLogic.canPlay(key, voice: chosenVoice, fallback: data.voices?.defaultVoiceEntry)
+        PlaybackLogic.canPlay(key, voices: voiceOrder)
     }
 
-    /// The voice a chapter would play in now: the one loaded when it's loaded, else the chosen voice or the
-    /// default where the chosen one lacks it.
+    /// The voice a chapter would play in now: the one loaded when it's loaded, else the first voice in the
+    /// fallback order that reads it.
     func voiceName(for key: String) -> String {
         if now?.key == key, let voice { return voice.name }
-        if let chosen = chosenVoice, chosen.readings[key] != nil { return chosen.name }
-        return data.voices?.defaultVoiceEntry?.name ?? ""
+        return playlistVoice(for: key)?.name ?? ""
+    }
+
+    /// Said under the player when a chapter plays in another voice than the one chosen, because the chosen
+    /// voice's reading of it is incomplete (spec 3.3), for example "Chapter VI in Avani Pandya's voice".
+    func fallbackNote(for key: String) -> String? {
+        let playing = (now?.key == key ? voice : nil) ?? playlistVoice(for: key)
+        guard let playing, let chosen = chosenVoice, playing.id != chosen.id,
+              let line = data.summary(key: key)?.chapterLine else { return nil }
+        return String(localized: "\(line) in \(playing.name)'s voice")
     }
 
     /// Play on a chapter's bar: resume this chapter when it's loaded for the same place; else start it at that
@@ -136,9 +147,8 @@ final class PlaybackService {
             return
         }
         let place = settings.place(for: target).flatMap { $0.chapter == key ? $0 : nil }
-        let defaultVoice = data.voices?.defaultVoice ?? ""
         load(from: key, target: target, at: { item in
-            place.map { PlaybackLogic.resumeTime(place: $0, entries: item.entries, voice: item.voice.id, defaultVoice: defaultVoice) } ?? 0
+            place.map { PlaybackLogic.resumeTime(place: $0, entries: item.entries, voice: item.voice.id) } ?? 0
         })
     }
 
@@ -188,11 +198,10 @@ final class PlaybackService {
 
     /// The chapters after the one playing, in the voice chosen now, and the next one queued again.
     private func rebuildAhead() {
-        guard let catalog = data.voices, let voice = chosenVoice, let index = data.index,
-              let now, self.index + 1 < items.count else { return }
+        guard let index = data.index, let now, self.index + 1 < items.count else { return }
         let order = index.chapters.map(\.key)
         guard let at = order.firstIndex(of: now.key), at + 1 < order.count else { return }
-        let ahead = PlaybackLogic.playlist(from: order[at + 1], order: order, voice: voice, fallback: catalog.defaultVoiceEntry)
+        let ahead = PlaybackLogic.playlist(from: order[at + 1], order: order, voices: voiceOrder)
             .compactMap { e -> Item? in
                 guard let file = e.voice.readings[e.key], let s = data.summary(key: e.key) else { return nil }
                 return Item(key: e.key, chapterLine: s.chapterLine, title: s.title, voice: e.voice, file: file, entries: [])
@@ -206,9 +215,7 @@ final class PlaybackService {
     }
 
     private func playlistVoice(for key: String) -> Voice? {
-        if let chosen = chosenVoice, chosen.readings[key] != nil { return chosen }
-        guard let fallback = data.voices?.defaultVoiceEntry, fallback.readings[key] != nil else { return nil }
-        return fallback
+        PlaybackLogic.voice(for: key, in: voiceOrder)
     }
 
     /// A short note above the player, read out by VoiceOver, gone after 4 seconds (as AmritBani's line note).
@@ -225,14 +232,13 @@ final class PlaybackService {
 
     // MARK: Loading
 
-    /// Load the book from `key` to its end, each chapter in the chosen voice or the default, start where
+    /// Load the book from `key` to its end, each chapter in the chosen voice, the default or the backup, start where
     /// `startAt` says in the first chapter, and play (unless `autoplay` is false). The place written from now
     /// on is `target`'s.
     private func load(from key: String, target: PlaybackLogic.PlaceTarget, autoplay: Bool = true, at startAt: (Item) -> Double) {
-        guard let catalog = data.voices, let voice = chosenVoice, let index = data.index else { return }
+        guard let catalog = data.voices, let index = data.index, !voiceOrder.isEmpty else { return }
         savePlace(on: .load)        // where the old play was, if it was playing
-        let entries = PlaybackLogic.playlist(from: key, order: index.chapters.map(\.key), voice: voice,
-                                             fallback: catalog.defaultVoiceEntry)
+        let entries = PlaybackLogic.playlist(from: key, order: index.chapters.map(\.key), voices: voiceOrder)
         let newItems: [Item] = entries.compactMap { e in
             guard let file = e.voice.readings[e.key], let s = data.summary(key: e.key) else { return nil }
             return Item(key: e.key, chapterLine: s.chapterLine, title: s.title, voice: e.voice, file: file, entries: [])

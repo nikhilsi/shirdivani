@@ -15,19 +15,33 @@ final class AudioDataTests: XCTestCase {
         return dir
     }
 
-    func testTheCatalogHasTheDefaultVoiceWithEveryReading() throws {
+    /// Sai Anand is the default and Avani the backup (Dec 1). Between them every chapter plays: Sai Anand lacks
+    /// only the chapters it leaves out (6, 8 and 20, incomplete), and Avani reads every one.
+    func testTheDefaultAndBackupVoicesCoverEveryReading() throws {
         let dir = try dataDir()
         let catalog = try DataFile.decode(VoiceCatalog.self, at: dir.appendingPathComponent("voices.json"))
         let index = try DataFile.decode(ChapterIndex.self, at: dir.appendingPathComponent("index.json"))
-        XCTAssertEqual(catalog.defaultVoice, "avani")
-        let avani = try XCTUnwrap(catalog.defaultVoiceEntry)
+        let keys = Set(index.chapters.map(\.key))
+        XCTAssertEqual(catalog.defaultVoice, "saianand")
+        XCTAssertEqual(catalog.backupVoice, "avani")
+        let saianand = try XCTUnwrap(catalog.defaultVoiceEntry)
+        let avani = try XCTUnwrap(catalog.backupVoiceEntry)
+        XCTAssertEqual(saianand.name, "Sai Anand Foundation")
         XCTAssertEqual(avani.name, "Avani Pandya")
-        XCTAssertEqual(Set(avani.readings.keys), Set(index.chapters.map(\.key)))
-        for (key, file) in avani.readings {
-            XCTAssertEqual(file.file, "avani/\(key).m4a")
-            XCTAssertGreaterThan(file.bytes, 0)
-            XCTAssertGreaterThan(file.seconds, 60)
-            XCTAssertEqual(file.url(base: catalog.baseUrl)?.absoluteString, "https://audio.shirdivani.app/avani/\(key).m4a")
+        XCTAssertEqual(Set(avani.readings.keys), keys)
+        XCTAssertEqual(Set(saianand.leftOut?.keys ?? [:].keys), ["6", "8", "20"])
+        XCTAssertEqual(Set(saianand.readings.keys), keys.subtracting(["6", "8", "20"]))
+        for key in keys {
+            XCTAssertNotNil(PlaybackLogic.voice(for: key, in: catalog.fallbackOrder(chosen: nil)), key)
+        }
+        for voice in catalog.voices {
+            XCTAssertTrue(Set(voice.readings.keys).isDisjoint(with: Set(voice.leftOut?.keys ?? [:].keys)), voice.id)
+            for (key, file) in voice.readings {
+                XCTAssertEqual(file.file, "\(voice.id)/\(key).m4a")
+                XCTAssertGreaterThan(file.bytes, 0)
+                XCTAssertGreaterThan(file.seconds, 60)
+                XCTAssertEqual(file.url(base: catalog.baseUrl)?.absoluteString, "https://audio.shirdivani.app/\(voice.id)/\(key).m4a")
+            }
         }
     }
 

@@ -92,74 +92,112 @@ final class PlaybackLogicTests: XCTestCase {
         XCTAssertNil(PlaybackLogic.previousStart(before: 0.2, in: entries))
     }
 
-    // MARK: The next-chapter queue, and the fallback to the default voice (spec 3.3)
+    // MARK: The next-chapter queue, and the fallback through the default and backup voices (spec 3.3)
 
-    private let order = ["1", "2", "16-17", "18-19", "E"]
+    private let order = ["1", "2", "6", "8", "16-17", "18-19", "20", "E"]
 
-    private func voice(_ keys: [String], id: String = "avani") -> Voice {
+    private func voice(_ keys: [String], id: String = "avani", leftOut: [String: String]? = nil) -> Voice {
         Voice(id: id, name: id.capitalized,
-              readings: Dictionary(uniqueKeysWithValues: keys.map { ($0, AudioFile(file: "\(id)/\($0).m4a", seconds: 600, bytes: 1)) }))
+              readings: Dictionary(uniqueKeysWithValues: keys.map { ($0, AudioFile(file: "\(id)/\($0).m4a", seconds: 600, bytes: 1)) }),
+              leftOut: leftOut)
     }
 
     private func keysAndVoices(_ list: [PlaybackLogic.PlaylistEntry]) -> [String] {
         list.map { "\($0.key):\($0.voice.id)" }
     }
 
+    /// The real catalog's shape (Dec 1): Sai Anand is the default and lacks chapters 6, 8 and 20 (incomplete,
+    /// so left out of its readings); Avani is the backup and reads them all; a third voice lacks chapter 2.
+    private var saianand: Voice { voice(order.filter { !["6", "8", "20"].contains($0) }, id: "saianand",
+                                        leftOut: ["6": "cut short", "8": "cut short", "20": "stops before the closing extract"]) }
+    private var avani: Voice { voice(order, id: "avani") }
+    private var catalog: VoiceCatalog {
+        VoiceCatalog(baseUrl: "https://audio.shirdivani.app/", defaultVoice: "saianand", backupVoice: "avani",
+                     voices: [saianand, avani, voice(order.filter { $0 != "2" }, id: "nergish")])
+    }
+
     func testThePlaylistRunsFromTheChapterToTheEndOfTheBook() {
-        let avani = voice(order)
-        XCTAssertEqual(keysAndVoices(PlaybackLogic.playlist(from: "16-17", order: order, voice: avani, fallback: avani)),
-                       ["16-17:avani", "18-19:avani", "E:avani"])
+        XCTAssertEqual(keysAndVoices(PlaybackLogic.playlist(from: "16-17", order: order, voices: [avani])),
+                       ["16-17:avani", "18-19:avani", "20:avani", "E:avani"])
     }
 
-    func testAChapterTheChosenVoiceLacksPlaysInTheDefaultVoice() {
-        // A two-voice catalog: the second voice lacks chapter 2 (cut short, so left out of its catalog).
-        let avani = voice(order, id: "avani")
-        let saianand = voice(["1", "16-17", "18-19", "E"], id: "saianand")
-        XCTAssertEqual(keysAndVoices(PlaybackLogic.playlist(from: "1", order: order, voice: saianand, fallback: avani)),
-                       ["1:saianand", "2:avani", "16-17:saianand", "18-19:saianand", "E:saianand"])
+    func testTheFallbackOrderIsChosenThenDefaultThenBackup() {
+        let nergish = catalog.voice("nergish")
+        XCTAssertEqual(catalog.fallbackOrder(chosen: nergish).map(\.id), ["nergish", "saianand", "avani"])
+        XCTAssertEqual(catalog.fallbackOrder(chosen: catalog.defaultVoiceEntry).map(\.id), ["saianand", "avani"])
+        XCTAssertEqual(catalog.fallbackOrder(chosen: nil).map(\.id), ["saianand", "avani"])
     }
 
-    func testAChapterNeitherVoiceReadsIsSkipped() {
-        let avani = voice(["1", "E"], id: "avani")
+    func testTheDefaultVoicesIncompleteChaptersPlayInTheBackupVoice() {
+        let voices = catalog.fallbackOrder(chosen: catalog.defaultVoiceEntry)
+        XCTAssertEqual(keysAndVoices(PlaybackLogic.playlist(from: "1", order: order, voices: voices)),
+                       ["1:saianand", "2:saianand", "6:avani", "8:avani", "16-17:saianand", "18-19:saianand", "20:avani", "E:saianand"])
+    }
+
+    func testAChosenVoicesMissingChapterPlaysInTheDefaultBeforeTheBackup() {
+        let voices = catalog.fallbackOrder(chosen: catalog.voice("nergish"))
+        XCTAssertEqual(PlaybackLogic.voice(for: "2", in: voices)?.id, "saianand")
+        XCTAssertEqual(PlaybackLogic.voice(for: "6", in: voices)?.id, "nergish")
+    }
+
+    func testAChapterNoVoiceReadsIsSkipped() {
+        let a = voice(["1", "E"], id: "avani")
         let other = voice(["1"], id: "other")
-        XCTAssertEqual(keysAndVoices(PlaybackLogic.playlist(from: "1", order: order, voice: other, fallback: avani)),
+        XCTAssertEqual(keysAndVoices(PlaybackLogic.playlist(from: "1", order: order, voices: [other, a])),
                        ["1:other", "E:avani"])
     }
 
     func testAChapterNotInTheBookGivesNoPlaylist() {
-        let avani = voice(order)
-        XCTAssertEqual(PlaybackLogic.playlist(from: "99", order: order, voice: avani, fallback: avani), [])
+        XCTAssertEqual(PlaybackLogic.playlist(from: "99", order: order, voices: [avani]), [])
     }
 
-    func testAChapterCanPlayWhenEitherVoiceReadsIt() {
-        let avani = voice(["1", "2"], id: "avani")
-        let other = voice(["1"], id: "other")
-        XCTAssertTrue(PlaybackLogic.canPlay("2", voice: other, fallback: avani))
-        XCTAssertFalse(PlaybackLogic.canPlay("E", voice: other, fallback: avani))
+    func testAChapterCanPlayWhenAnyVoiceInTheOrderReadsIt() {
+        let voices = catalog.fallbackOrder(chosen: catalog.defaultVoiceEntry)
+        XCTAssertTrue(PlaybackLogic.canPlay("6", voices: voices))
+        XCTAssertFalse(PlaybackLogic.canPlay("99", voices: voices))
+        XCTAssertFalse(PlaybackLogic.canPlay("6", voices: [saianand]))
+    }
+
+    func testTheCatalogDecodesWithAndWithoutABackupVoice() throws {
+        let dec = JSONDecoder(); dec.keyDecodingStrategy = .convertFromSnakeCase
+        let withBackup = try dec.decode(VoiceCatalog.self, from: Data(#"{"base_url":"b","default_voice":"saianand","backup_voice":"avani","voices":[{"id":"saianand","name":"S","readings":{},"left_out":{"6":"cut short"}},{"id":"avani","name":"A","readings":{}}]}"#.utf8))
+        XCTAssertEqual(withBackup.backupVoiceEntry?.id, "avani")
+        XCTAssertEqual(withBackup.voice("saianand")?.leftOut?["6"], "cut short")
+        let older = try dec.decode(VoiceCatalog.self, from: Data(#"{"base_url":"b","default_voice":"avani","voices":[{"id":"avani","name":"A","readings":{}}]}"#.utf8))
+        XCTAssertNil(older.backupVoiceEntry)
+        XCTAssertEqual(older.fallbackOrder(chosen: nil).map(\.id), ["avani"])
     }
 
     // MARK: The place (spec 3.4)
 
     func testAPlaceFromThePlayerResumesAtItsSecondsInTheSameVoice() {
         let place = ContinuePlace(chapter: "11", unit: "11.2", seconds: 6.5, voice: "avani")
-        XCTAssertEqual(PlaybackLogic.resumeTime(place: place, entries: entries, voice: "avani", defaultVoice: "avani"), 6.5)
+        XCTAssertEqual(PlaybackLogic.resumeTime(place: place, entries: entries, voice: "avani"), 6.5)
     }
 
     func testAPlaceFromAnotherVoiceResumesAtItsUnitNotItsSeconds() {
         // 6.5 s into one voice's recording is somewhere else in another's: the unit decides (finding 4).
         let place = ContinuePlace(chapter: "11", unit: "11.4", seconds: 6.5, voice: "avani")
-        XCTAssertEqual(PlaybackLogic.resumeTime(place: place, entries: entries, voice: "saianand", defaultVoice: "avani"), 14.0)
+        XCTAssertEqual(PlaybackLogic.resumeTime(place: place, entries: entries, voice: "saianand"), 14.0)
     }
 
-    func testAPlaceSavedBeforePlacesHadAVoiceCountsAsTheDefaultVoice() {
+    /// A place saved before places carried a voice could be in Avani's voice (the first default) or another, so
+    /// the unit decides in every voice: the default changed to Sai Anand on Dec 1.
+    func testAPlaceSavedBeforePlacesHadAVoiceResumesAtItsUnit() {
         let place = ContinuePlace(chapter: "11", unit: "11.4", seconds: 6.5)
-        XCTAssertEqual(PlaybackLogic.resumeTime(place: place, entries: entries, voice: "avani", defaultVoice: "avani"), 6.5)
-        XCTAssertEqual(PlaybackLogic.resumeTime(place: place, entries: entries, voice: "saianand", defaultVoice: "avani"), 14.0)
+        XCTAssertEqual(PlaybackLogic.resumeTime(place: place, entries: entries, voice: "avani"), 14.0)
+        XCTAssertEqual(PlaybackLogic.resumeTime(place: place, entries: entries, voice: "saianand"), 14.0)
+    }
+
+    /// A place Avani's voice saved (the default before Dec 1) resumes by its unit in Sai Anand's, the new default.
+    func testAnAvaniPlaceResumesByUnitInSaiAnandsVoice() {
+        let place = ContinuePlace(chapter: "11", unit: "11.2", seconds: 6.5, voice: "avani")
+        XCTAssertEqual(PlaybackLogic.resumeTime(place: place, entries: entries, voice: "saianand"), 2.0)
     }
 
     func testAPlaceFromReadingResumesAtItsUnit() {
         let place = ContinuePlace(chapter: "11", unit: "11.3")
-        XCTAssertEqual(PlaybackLogic.resumeTime(place: place, entries: entries, voice: "avani", defaultVoice: "avani"), 14.0)   // dark: the next lit unit
+        XCTAssertEqual(PlaybackLogic.resumeTime(place: place, entries: entries, voice: "avani"), 14.0)   // dark: the next lit unit
     }
 
     func testThePlaceSavedWhilePlayingIsTheUnitPlayingWithItsSecondsAndVoice() {
@@ -181,7 +219,7 @@ final class PlaybackLogicTests: XCTestCase {
     func testAnOldPlaceWithoutSecondsOrVoiceStillLoads() throws {
         let back = try JSONDecoder().decode(ContinuePlace.self, from: Data(#"{"chapter":"11","unit":"11.4"}"#.utf8))
         XCTAssertEqual(back, ContinuePlace(chapter: "11", unit: "11.4"))
-        XCTAssertEqual(PlaybackLogic.resumeTime(place: back, entries: entries, voice: "avani", defaultVoice: "avani"), 14.0)
+        XCTAssertEqual(PlaybackLogic.resumeTime(place: back, entries: entries, voice: "avani"), 14.0)
     }
 
     /// Player review finding 1. Play chapter 11 and pause; read chapter 30 without audio, which moves Continue;

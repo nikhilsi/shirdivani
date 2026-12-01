@@ -6,7 +6,9 @@ Checks:
 - every unit has a known kind and non-empty text, and IDs are unique and numbered in order;
 - every correction in data/text/corrections.json is applied exactly once;
 - every reading has a title;
-- every reading a voice lists has timings made against today's text, one per unit in order.
+- every reading a voice lists has timings made against today's text, one per unit in order;
+- the default and backup voices exist, no chapter is both left out and a reading, and every chapter plays in
+  the default or the backup voice.
 
 The ID freeze check is switched off until the first TestFlight (spec 4.1). Then the released
 ID list is saved to data/text/released-ids.json and FREEZE_IDS is set to True. From then on, an
@@ -43,12 +45,27 @@ def check_frozen_ids(chapters, problems):
 
 
 def check_audio(chapters, problems):
-    """Every reading a voice lists has timings in data/app made against today's text (step 5)."""
+    """Every reading a voice lists has timings in data/app made against today's text (step 5). The default and
+    backup voices exist, a left-out chapter is never also a reading, and every chapter plays in the default or
+    the backup voice (spec 3.3)."""
     voices_path = textlib.APP_DIR / "voices.json"
     if not voices_path.exists():
         return
     hashes = {ch["key"]: build_app_data.text_hash(ch["units"]) for ch in chapters}
-    for voice in textlib.load_json(voices_path)["voices"]:
+    catalog = textlib.load_json(voices_path)
+    by_id = {v["id"]: v for v in catalog["voices"]}
+    for role in ("default_voice", "backup_voice"):
+        if catalog.get(role) and catalog[role] not in by_id:
+            problems.append(f"the {role.replace('_', ' ')} {catalog[role]} isn't in the catalog")
+    for voice in catalog["voices"]:
+        both = set(voice["readings"]) & set(voice.get("left_out") or {})
+        if both:
+            problems.append(f"{voice['id']}: left out and also a reading: {', '.join(sorted(both))}")
+    order = [by_id[v] for v in (catalog.get("default_voice"), catalog.get("backup_voice")) if v in by_id]
+    for key in hashes:
+        if order and not any(key in v["readings"] for v in order):
+            problems.append(f"{key} plays in neither the default nor the backup voice")
+    for voice in catalog["voices"]:
         for key in voice["readings"]:
             if key not in hashes:
                 problems.append(f"{voice['id']}: {key} isn't a reading")

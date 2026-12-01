@@ -78,8 +78,7 @@ def main():
         sys.exit(__doc__)
     manifest = json.loads((AUDIO / "manifest.json").read_text())
     listing_path = COPIES / "manifest.json"
-    listing = json.loads(listing_path.read_text()) if listing_path.exists() else []
-    listing = [c for c in listing if c["voice"] not in voices]
+    listing = []                     # this run's entries; merged into the file at the end
     for voice in voices:
         readings = {}
         for m in manifest:
@@ -100,6 +99,10 @@ def main():
                             "from": [p["file"] for p in parts], "seconds": round(seconds, 2),
                             "bytes": len(data), "sha1": hashlib.sha1(data).hexdigest()})
             print(f"{voice:9} {reading:6} {seconds / 60:5.1f} min  {len(data) / 1e6:5.1f} MB", flush=True)
+    # Re-read the file right before writing and replace only this run's voices, so two runs for
+    # different voices at the same time don't overwrite each other's entries.
+    current = json.loads(listing_path.read_text()) if listing_path.exists() else []
+    listing = [c for c in current if c["voice"] not in voices] + listing
     listing.sort(key=lambda c: (c["voice"], c["reading"]))
     listing_path.write_text(json.dumps(listing, indent=1) + "\n", encoding="utf-8")
 

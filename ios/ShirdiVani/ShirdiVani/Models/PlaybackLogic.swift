@@ -74,22 +74,23 @@ nonisolated enum PlaybackLogic {
         let voice: Voice
     }
 
-    /// The chapters that play from `key` on: that one and every one after it in book order. Each plays in the
-    /// chosen voice, or in the default voice when the chosen one lacks it (spec 3.3: a chapter cut short or
-    /// below the timing bar is left out of that voice's catalog, so it falls back here). A chapter neither voice
-    /// reads is skipped. A chapter plays into the next to the end of the book.
-    static func playlist(from key: String, order: [String], voice: Voice, fallback: Voice?) -> [PlaylistEntry] {
-        guard let i = order.firstIndex(of: key) else { return [] }
-        return order[i...].compactMap { k in
-            if voice.readings[k] != nil { return PlaylistEntry(key: k, voice: voice) }
-            if let fallback, fallback.readings[k] != nil { return PlaylistEntry(key: k, voice: fallback) }
-            return nil
-        }
+    /// The voice a chapter plays in: the first in `voices` (the chosen voice, the default, the backup; see
+    /// VoiceCatalog.fallbackOrder) that reads it. A chapter cut short or below the timing bar is left out of that
+    /// voice's readings, so it falls through to the next voice (spec 3.3).
+    static func voice(for key: String, in voices: [Voice]) -> Voice? {
+        voices.first { $0.readings[key] != nil }
     }
 
-    /// Whether a chapter has a recording in the chosen voice or the default one.
-    static func canPlay(_ key: String, voice: Voice?, fallback: Voice?) -> Bool {
-        voice?.readings[key] != nil || fallback?.readings[key] != nil
+    /// The chapters that play from `key` on: that one and every one after it in book order, each in its voice
+    /// from `voices`. A chapter no voice reads is skipped. A chapter plays into the next to the end of the book.
+    static func playlist(from key: String, order: [String], voices: [Voice]) -> [PlaylistEntry] {
+        guard let i = order.firstIndex(of: key) else { return [] }
+        return order[i...].compactMap { k in voice(for: k, in: voices).map { PlaylistEntry(key: k, voice: $0) } }
+    }
+
+    /// Whether any voice in `voices` reads the chapter.
+    static func canPlay(_ key: String, voices: [Voice]) -> Bool {
+        voice(for: key, in: voices) != nil
     }
 
     // MARK: Places (spec 3.4)
@@ -116,10 +117,11 @@ nonisolated enum PlaybackLogic {
     }
 
     /// Where a saved place picks up in a chapter. Its seconds, when the player saved it in this same voice; else
-    /// its unit's start in this voice's timings (a place saved by reading, or in another voice); else the top.
-    /// A place saved before places carried a voice was saved in the default voice.
-    static func resumeTime(place: ContinuePlace, entries: [TimingEntry], voice: String, defaultVoice: String) -> Double {
-        if let seconds = place.seconds, seconds >= 0, (place.voice ?? defaultVoice) == voice { return seconds }
+    /// its unit's start in this voice's timings (a place saved by reading, in another voice, or with no voice);
+    /// else the top. A place saved before places carried a voice could be in either voice (Avani Pandya was the
+    /// first default), so the unit decides.
+    static func resumeTime(place: ContinuePlace, entries: [TimingEntry], voice: String) -> Double {
+        if let seconds = place.seconds, seconds >= 0, place.voice == voice { return seconds }
         return startTime(fromUnit: place.unit, in: entries) ?? 0
     }
 

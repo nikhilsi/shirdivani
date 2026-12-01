@@ -83,6 +83,7 @@ H1 to H3 follow AmritBani's approved entries, with the names changed.
 | VoiceOver label on Play before the chapter is loaded, when there's a place to pick up at | Continue | built, draft (finding 8) |
 | VoiceOver value on Play while the recording loads | Loading | built, draft (finding 8) |
 | Note above the player when a tapped sentence has no timing | This sentence can't be played on its own. | built, draft; AmritBani says "This line has no recording." (finding 10) |
+| Under the player when a chapter plays in another voice than the one chosen (the chosen voice's reading of it is incomplete) | Chapter VI in Avani Pandya's voice | built, draft; the chapter line and the voice's name are filled in. AmritBani says "Bhai Jarnail Singh at Taksal length" for its length fallback; spec 3.3's own example is "Chapter 6 in Avani Pandya's voice" |
 
 VoiceOver also announces the problem messages and "Waiting for the internet." as they appear (finding 8). The player's other words are AmritBani's, unchanged: Continue from: *the sentence's first words*, Start over, Play, Pause, Speed, Follow, Follow along, Position, Waiting for the internet., This recording is missing from the app., The recording couldn't play. Check your internet connection. Then tap Play to try again.
 
