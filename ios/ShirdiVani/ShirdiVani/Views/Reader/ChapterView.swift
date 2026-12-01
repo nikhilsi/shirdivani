@@ -11,7 +11,10 @@ import SwiftUI
 /// - Reading without audio moves the Continue place, when leaving the chapter or the app: the first unit at or
 ///   below the top of the reading area. A chapter opened at the Continue place scrolls to it.
 /// - The player bar sits at the bottom when the chapter has a recording (step 5). When the player moves on to
-///   the next chapter and Follow is on, the screen moves with it.
+///   the next chapter and Follow is on, the screen moves with it; when the listener moves it (Next, Previous,
+///   the lock screen), the screen follows even with Follow off. When another chapter plays, a strip says so,
+///   with Pause (player review finding 2).
+/// - While this chapter's recording plays, the screen stays awake (finding 3).
 struct ChapterView: View {
     /// The chapter the screen was opened on. The screen moves on with the player (`followed`).
     let key: String
@@ -20,8 +23,9 @@ struct ChapterView: View {
     let settings: AppSettings
     let nowReading: NowReading
     let playback: PlaybackService
-    /// False for a random passage or a parayan day, which don't move Continue (spec 3.4, step 8).
-    var movesContinue = true
+    /// The place this screen reads and writes: Continue for daily reading, a parayan's own place for a parayan
+    /// day, none for a random passage (spec 3.4, 3.6; step 8 sets the other two).
+    var placeTarget: PlaybackLogic.PlaceTarget = .continueReading
 
     @AppStorage("followAlong") private var follow = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -40,6 +44,8 @@ struct ChapterView: View {
     @State private var readingWidth: Double = 360
     /// The chapter the player moved on to while this screen followed it (spec 3.3: a chapter plays into the next).
     @State private var followed: String?
+    /// This screen's hold on the screen staying awake (ScreenAwake).
+    @State private var awakeHolder = UUID()
 
     /// The chapter on screen.
     private var shown: String { followed ?? key }
@@ -47,7 +53,13 @@ struct ChapterView: View {
     private static let viewport = "reader.viewport"
 
     private var lit: String? { nowReading.chapter == shown ? nowReading.unit : nil }
+    /// The unit playing in this chapter, lit or not: Follow keeps it in view (player review finding 7). The
+    /// highlight still comes only from `lit`.
+    private var followUnit: String? { nowReading.chapter == shown ? (nowReading.playing ?? nowReading.unit) : nil }
     private var isLoaded: Bool { playback.now?.key == shown }
+    /// Another chapter is playing (the strip offers to pause it).
+    private var otherPlaying: Bool { playback.isPlaying && !isLoaded }
+    private var keepAwake: Bool { isLoaded && playback.isPlaying }
     /// The text size, capped so the largest accessibility sizes still draw and words don't break (finding 1).
     private var size: CGFloat { CGFloat(ReaderLogic.readerFontSize(settings.scaledFontSize)) }
 
@@ -68,6 +80,14 @@ struct ChapterView: View {
             // The player went on to the next chapter while this one was on screen: follow it.
             if follow, let old, old == shown, let new, new != shown { followed = new }
         }
+        .onChange(of: playback.jumps) { _, _ in
+            // The listener moved the player from this chapter (Next, Previous, the lock screen): follow it even
+            // with Follow off (AmritBani sets finding 5; player review finding 2).
+            if playback.jumpedFrom == shown, let new = playback.now?.key, new != shown { followed = new }
+        }
+        .onChange(of: keepAwake) { _, awake in ScreenAwake.set(awake, for: awakeHolder) }
+        .onAppear { ScreenAwake.set(keepAwake, for: awakeHolder) }
+        .onDisappear { ScreenAwake.set(false, for: awakeHolder) }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(theme.backgroundColor, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
@@ -108,20 +128,25 @@ struct ChapterView: View {
                 return .handled
             })
             .safeAreaInset(edge: .bottom) {
-                if playback.canPlay(shown) {
-                    PlayerBar(playback: playback, theme: theme, isLoaded: isLoaded,
-                              voice: playback.voice?.name ?? dataService.voices?.defaultVoiceEntry?.name ?? "",
-                              continueLine: isLoaded ? nil : continueLine(chapter),
-                              onPlay: { playback.playChapter(shown) },
-                              onStartOver: { playback.startOver(shown) },
-                              follow: $follow)
-                } else if lit != nil {
-                    followBar
+                VStack(spacing: 0) {
+                    if otherPlaying {
+                        PlayingElsewhereStrip(playback: playback, theme: theme, onGoTo: { followed = $0 == key ? nil : $0 })
+                    }
+                    if playback.canPlay(shown) {
+                        PlayerBar(playback: playback, theme: theme, isLoaded: isLoaded,
+                                  voice: playback.voiceName(for: shown),
+                                  continueLine: isLoaded ? nil : continueLine(chapter),
+                                  onPlay: { playback.playChapter(shown, target: placeTarget) },
+                                  onStartOver: { playback.startOver(shown, target: placeTarget) },
+                                  follow: $follow)
+                    } else if lit != nil {
+                        followBar
+                    }
                 }
             }
             .onAppear { open(proxy, chapter: chapter, blocks: blocks) }
-            .onChange(of: lit) { _, id in keepInView(proxy, blocks: blocks, unit: id, animated: true) }
-            .onChange(of: follow) { _, on in if on { keepInView(proxy, blocks: blocks, unit: lit, animated: true) } }
+            .onChange(of: followUnit) { _, id in keepInView(proxy, blocks: blocks, unit: id, animated: true) }
+            .onChange(of: follow) { _, on in if on { keepInView(proxy, blocks: blocks, unit: followUnit, animated: true) } }
             .onDisappear { savePlace(chapter: chapter, blocks: blocks) }
             .onChange(of: scenePhase) { _, phase in
                 if phase != .active { savePlace(chapter: chapter, blocks: blocks) }
@@ -237,9 +262,9 @@ struct ChapterView: View {
         return text
     }
 
-    /// The saved place's first words, when the Continue place is in this chapter (the player bar offers it).
+    /// The saved place's first words, when this screen's place is in this chapter (the player bar offers it).
     private func continueLine(_ chapter: Chapter) -> String? {
-        guard let place = settings.continuePlace, place.chapter == shown,
+        guard let place = settings.place(for: placeTarget), place.chapter == shown,
               let unit = chapter.units.first(where: { $0.id == place.unit }) else { return nil }
         return ReaderLogic.continueWords(unit) ?? chapter.title
     }
@@ -291,13 +316,13 @@ struct ChapterView: View {
 
     private func open(_ proxy: ScrollViewProxy, chapter: Chapter, blocks: [ReaderBlock]) {
         opening = true
-        if lit != nil {
+        if followUnit != nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.settle) {
-                keepInView(proxy, blocks: blocks, unit: lit, animated: false)
+                keepInView(proxy, blocks: blocks, unit: followUnit, animated: false)
             }
             return
         }
-        let start = movesContinue ? ReaderLogic.startUnit(for: settings.continuePlace, in: chapter) : nil
+        let start = ReaderLogic.startUnit(for: settings.place(for: placeTarget), in: chapter)
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.settle) {
             if let start, let block = ReaderLogic.block(of: start, in: blocks) {
                 let target = ReaderLogic.openTarget(fontSize: Double(size), screenHeight: frames.screenHeight)
@@ -311,17 +336,17 @@ struct ChapterView: View {
         }
     }
 
-    /// Reading without audio moves the Continue place (spec 3.4). Not while something is lit, or while the player
-    /// has this chapter loaded: the player owns the place then (reader review finding 6). Not when the page
-    /// hasn't moved since the chapter opened, or the reader is left before the opening scroll lands (finding 3).
+    /// Reading without audio moves this screen's place (spec 3.4): Continue, or a parayan's own place; a random
+    /// passage moves none. Not while something is lit, or while the player has this chapter loaded: the player
+    /// owns the place then (reader review finding 6). Not when the page hasn't moved since the chapter opened, or
+    /// the reader is left before the opening scroll lands (finding 3).
     private func savePlace(chapter: Chapter, blocks: [ReaderBlock]) {
-        guard movesContinue, lit == nil, nowReading.loadedChapter != shown, !opening else { return }
+        guard placeTarget != .nowhere, lit == nil, nowReading.loadedChapter != shown, !opening else { return }
         if let openedAt, openedAt == frames.signature() { return }
         guard let unit = ReaderLogic.firstUnit(atOrBelow: 0, bottom: frames.screenHeight, blocks: blocks,
                                                frames: frames.frames) ?? chapter.units.first?.id
         else { return }
-        let place = ContinuePlace(chapter: shown, unit: unit)
-        if settings.continuePlace != place { settings.continuePlace = place }
+        settings.setPlace(ContinuePlace(chapter: shown, unit: unit), for: placeTarget)
     }
 }
 

@@ -92,59 +92,123 @@ final class PlaybackLogicTests: XCTestCase {
         XCTAssertNil(PlaybackLogic.previousStart(before: 0.2, in: entries))
     }
 
-    // MARK: The next-chapter queue
+    // MARK: The next-chapter queue, and the fallback to the default voice (spec 3.3)
 
     private let order = ["1", "2", "16-17", "18-19", "E"]
 
-    private func voice(_ keys: [String]) -> Voice {
-        Voice(id: "avani", name: "Avani Pandya",
-              readings: Dictionary(uniqueKeysWithValues: keys.map { ($0, AudioFile(file: "avani/\($0).m4a", seconds: 600, bytes: 1)) }))
+    private func voice(_ keys: [String], id: String = "avani") -> Voice {
+        Voice(id: id, name: id.capitalized,
+              readings: Dictionary(uniqueKeysWithValues: keys.map { ($0, AudioFile(file: "\(id)/\($0).m4a", seconds: 600, bytes: 1)) }))
+    }
+
+    private func keysAndVoices(_ list: [PlaybackLogic.PlaylistEntry]) -> [String] {
+        list.map { "\($0.key):\($0.voice.id)" }
     }
 
     func testThePlaylistRunsFromTheChapterToTheEndOfTheBook() {
-        XCTAssertEqual(PlaybackLogic.playlist(from: "16-17", order: order, voice: voice(order)), ["16-17", "18-19", "E"])
+        let avani = voice(order)
+        XCTAssertEqual(keysAndVoices(PlaybackLogic.playlist(from: "16-17", order: order, voice: avani, fallback: avani)),
+                       ["16-17:avani", "18-19:avani", "E:avani"])
     }
 
-    func testThePlaylistSkipsChaptersTheVoiceDoesntRead() {
-        XCTAssertEqual(PlaybackLogic.playlist(from: "1", order: order, voice: voice(["1", "18-19", "E"])), ["1", "18-19", "E"])
+    func testAChapterTheChosenVoiceLacksPlaysInTheDefaultVoice() {
+        // A two-voice catalog: the second voice lacks chapter 2 (cut short, so left out of its catalog).
+        let avani = voice(order, id: "avani")
+        let saianand = voice(["1", "16-17", "18-19", "E"], id: "saianand")
+        XCTAssertEqual(keysAndVoices(PlaybackLogic.playlist(from: "1", order: order, voice: saianand, fallback: avani)),
+                       ["1:saianand", "2:avani", "16-17:saianand", "18-19:saianand", "E:saianand"])
+    }
+
+    func testAChapterNeitherVoiceReadsIsSkipped() {
+        let avani = voice(["1", "E"], id: "avani")
+        let other = voice(["1"], id: "other")
+        XCTAssertEqual(keysAndVoices(PlaybackLogic.playlist(from: "1", order: order, voice: other, fallback: avani)),
+                       ["1:other", "E:avani"])
     }
 
     func testAChapterNotInTheBookGivesNoPlaylist() {
-        XCTAssertEqual(PlaybackLogic.playlist(from: "99", order: order, voice: voice(order)), [])
+        let avani = voice(order)
+        XCTAssertEqual(PlaybackLogic.playlist(from: "99", order: order, voice: avani, fallback: avani), [])
     }
 
-    // MARK: The place
+    func testAChapterCanPlayWhenEitherVoiceReadsIt() {
+        let avani = voice(["1", "2"], id: "avani")
+        let other = voice(["1"], id: "other")
+        XCTAssertTrue(PlaybackLogic.canPlay("2", voice: other, fallback: avani))
+        XCTAssertFalse(PlaybackLogic.canPlay("E", voice: other, fallback: avani))
+    }
 
-    func testAPlaceFromThePlayerResumesAtItsSeconds() {
-        let place = ContinuePlace(chapter: "11", unit: "11.2", seconds: 6.5)
-        XCTAssertEqual(PlaybackLogic.resumeTime(place: place, entries: entries), 6.5)
+    // MARK: The place (spec 3.4)
+
+    func testAPlaceFromThePlayerResumesAtItsSecondsInTheSameVoice() {
+        let place = ContinuePlace(chapter: "11", unit: "11.2", seconds: 6.5, voice: "avani")
+        XCTAssertEqual(PlaybackLogic.resumeTime(place: place, entries: entries, voice: "avani", defaultVoice: "avani"), 6.5)
+    }
+
+    func testAPlaceFromAnotherVoiceResumesAtItsUnitNotItsSeconds() {
+        // 6.5 s into one voice's recording is somewhere else in another's: the unit decides (finding 4).
+        let place = ContinuePlace(chapter: "11", unit: "11.4", seconds: 6.5, voice: "avani")
+        XCTAssertEqual(PlaybackLogic.resumeTime(place: place, entries: entries, voice: "saianand", defaultVoice: "avani"), 14.0)
+    }
+
+    func testAPlaceSavedBeforePlacesHadAVoiceCountsAsTheDefaultVoice() {
+        let place = ContinuePlace(chapter: "11", unit: "11.4", seconds: 6.5)
+        XCTAssertEqual(PlaybackLogic.resumeTime(place: place, entries: entries, voice: "avani", defaultVoice: "avani"), 6.5)
+        XCTAssertEqual(PlaybackLogic.resumeTime(place: place, entries: entries, voice: "saianand", defaultVoice: "avani"), 14.0)
     }
 
     func testAPlaceFromReadingResumesAtItsUnit() {
         let place = ContinuePlace(chapter: "11", unit: "11.3")
-        XCTAssertEqual(PlaybackLogic.resumeTime(place: place, entries: entries), 14.0)      // dark: the next lit unit
+        XCTAssertEqual(PlaybackLogic.resumeTime(place: place, entries: entries, voice: "avani", defaultVoice: "avani"), 14.0)   // dark: the next lit unit
     }
 
-    func testThePlaceSavedWhilePlayingIsTheUnitPlayingWithItsSeconds() {
-        let place = PlaybackLogic.place(chapter: "11", time: 12, entries: entries, firstUnit: "11.1")
-        XCTAssertEqual(place, ContinuePlace(chapter: "11", unit: "11.3", seconds: 12))
+    func testThePlaceSavedWhilePlayingIsTheUnitPlayingWithItsSecondsAndVoice() {
+        let place = PlaybackLogic.place(chapter: "11", time: 12, entries: entries, firstUnit: "11.1", voice: "avani")
+        XCTAssertEqual(place, ContinuePlace(chapter: "11", unit: "11.3", seconds: 12, voice: "avani"))
     }
 
     func testThePlaceBeforeTheFirstUnitIsTheFirstUnit() {
-        let place = PlaybackLogic.place(chapter: "11", time: 0.3, entries: entries, firstUnit: "11.1")
-        XCTAssertEqual(place, ContinuePlace(chapter: "11", unit: "11.1", seconds: 0.3))
+        let place = PlaybackLogic.place(chapter: "11", time: 0.3, entries: entries, firstUnit: "11.1", voice: "avani")
+        XCTAssertEqual(place, ContinuePlace(chapter: "11", unit: "11.1", seconds: 0.3, voice: "avani"))
     }
 
-    func testAPlaceWithSecondsSurvivesSavingAndLoading() throws {
-        let place = ContinuePlace(chapter: "16-17", unit: "16-17.40", seconds: 312.25)
+    func testAPlaceWithSecondsAndVoiceSurvivesSavingAndLoading() throws {
+        let place = ContinuePlace(chapter: "16-17", unit: "16-17.40", seconds: 312.25, voice: "avani")
         let back = try JSONDecoder().decode(ContinuePlace.self, from: JSONEncoder().encode(place))
         XCTAssertEqual(back, place)
     }
 
-    func testAnOldPlaceWithoutSecondsStillLoads() throws {
+    func testAnOldPlaceWithoutSecondsOrVoiceStillLoads() throws {
         let back = try JSONDecoder().decode(ContinuePlace.self, from: Data(#"{"chapter":"11","unit":"11.4"}"#.utf8))
         XCTAssertEqual(back, ContinuePlace(chapter: "11", unit: "11.4"))
-        XCTAssertEqual(PlaybackLogic.resumeTime(place: back, entries: entries), 14.0)
+        XCTAssertEqual(PlaybackLogic.resumeTime(place: back, entries: entries, voice: "avani", defaultVoice: "avani"), 14.0)
+    }
+
+    /// Player review finding 1. Play chapter 11 and pause; read chapter 30 without audio, which moves Continue;
+    /// then the phone locks, a call comes in and the headphones come out. Continue stays at chapter 30.
+    func testAPausedPlayerDoesNotPutItsPlaceBackOverTheReaders() {
+        var continuePlace: ContinuePlace?
+        var isPlaying = true
+        let playerPlace = ContinuePlace(chapter: "11", unit: "11.16", seconds: 124.2, voice: "avani")
+        func player(_ event: PlaybackLogic.PlaceEvent) {
+            if PlaybackLogic.writesPlace(on: event, isPlaying: isPlaying) { continuePlace = playerPlace }
+        }
+        player(.tick)                       // playing chapter 11
+        player(.pause)                      // the moment playing stops: written
+        isPlaying = false
+        XCTAssertEqual(continuePlace, playerPlace)
+        continuePlace = ContinuePlace(chapter: "30", unit: "30.12")      // the reader leaves chapter 30
+        for event in [PlaybackLogic.PlaceEvent.background, .interruption, .headphonesOut, .pause, .tick, .load, .jump] {
+            player(event)
+        }
+        XCTAssertEqual(continuePlace, ContinuePlace(chapter: "30", unit: "30.12"))
+    }
+
+    func testAPlayingPlayerWritesItsPlaceOnEveryEvent() {
+        for event in [PlaybackLogic.PlaceEvent.tick, .pause, .interruption, .headphonesOut, .streamFailed, .background,
+                      .chapterEnded, .load, .jump] {
+            XCTAssertTrue(PlaybackLogic.writesPlace(on: event, isPlaying: true))
+        }
     }
 
     // MARK: Speed

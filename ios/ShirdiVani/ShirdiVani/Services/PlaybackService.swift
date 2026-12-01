@@ -12,8 +12,10 @@ import UIKit
 /// - The lock screen, Control Center and headphones show the chapter with the photograph of Baba, and can play,
 ///   pause, skip 15 seconds and scrub. Calls and Siri pause; it resumes only when iOS says it should.
 /// - Seven speeds keep the voice's pitch, and the speed holds through a pause and a Play from the lock screen.
-/// - While something is loaded the player owns the Continue place: chapter, unit and seconds, saved every few
-///   seconds and on pause, an interruption and the app going to the background (spec 3.4).
+/// - While it plays, the player owns its place (Continue, a parayan's own place, or none for a random passage):
+///   chapter, unit, seconds and voice, saved every few seconds and at the moment playing stops. A paused player
+///   writes nothing, so the reader can move Continue meanwhile (spec 3.4; player review finding 1).
+/// - Each chapter plays in the chosen voice, or the default voice where the chosen one lacks it (spec 3.3).
 /// - The first Play streams from R2 and keeps a copy of the chapter playing and the next (DownloadStore).
 @Observable
 final class PlaybackService {
@@ -23,6 +25,8 @@ final class PlaybackService {
         let key: String
         let chapterLine: String
         let title: String
+        /// The voice this chapter plays in: the chosen one, or the default where the chosen one lacks it.
+        let voice: Voice
         let file: AudioFile
         var entries: [TimingEntry]
     }
@@ -31,8 +35,18 @@ final class PlaybackService {
     private(set) var index = 0
     var now: Item? { items.indices.contains(index) ? items[index] : nil }
     var entries: [TimingEntry] { now?.entries ?? [] }
-    /// The voice loaded. Avani Pandya until the picker arrives (step 7).
-    private(set) var voice: Voice?
+    /// The voice of the chapter playing.
+    var voice: Voice? { now?.voice }
+    /// Which place this play writes to (spec 3.4).
+    private(set) var placeTarget: PlaybackLogic.PlaceTarget = .continueReading
+    /// Bumped when the listener moves the player to another chapter (Next, Previous, the lock screen), with the
+    /// chapter it left, so that chapter's screen follows even with Follow off (AmritBani sets finding 5; player
+    /// review finding 2).
+    private(set) var jumps = 0
+    private(set) var jumpedFrom: String?
+    /// A short note about a tap that couldn't play, read out by VoiceOver, gone after 4 seconds.
+    private(set) var note: String?
+    @ObservationIgnored private var noteTask: Task<Void, Never>?
 
     private(set) var isPlaying = false
     /// True once the player has waited 15 seconds for the stream: the bar says it's waiting for the internet
@@ -95,65 +109,154 @@ final class PlaybackService {
 
     // MARK: What the screens ask for
 
-    /// The chapter has a recording in the voice.
-    func canPlay(_ key: String) -> Bool {
-        data.voices?.defaultVoiceEntry?.readings[key] != nil
+    /// The voice chosen to read (settings), or the default.
+    var chosenVoice: Voice? {
+        guard let catalog = data.voices else { return nil }
+        return settings.voice.flatMap(catalog.voice) ?? catalog.defaultVoiceEntry
     }
 
-    /// Play on a chapter's bar: resume this chapter when it's loaded; else start it at the Continue place when the
-    /// place is in this chapter, or at its top.
-    func playChapter(_ key: String) {
-        if now?.key == key {
+    /// The chapter has a recording in the chosen voice or the default one (spec 3.3).
+    func canPlay(_ key: String) -> Bool {
+        PlaybackLogic.canPlay(key, voice: chosenVoice, fallback: data.voices?.defaultVoiceEntry)
+    }
+
+    /// The voice a chapter would play in now: the one loaded when it's loaded, else the chosen voice or the
+    /// default where the chosen one lacks it.
+    func voiceName(for key: String) -> String {
+        if now?.key == key, let voice { return voice.name }
+        if let chosen = chosenVoice, chosen.readings[key] != nil { return chosen.name }
+        return data.voices?.defaultVoiceEntry?.name ?? ""
+    }
+
+    /// Play on a chapter's bar: resume this chapter when it's loaded for the same place; else start it at that
+    /// place when the place is in this chapter, or at its top.
+    func playChapter(_ key: String, target: PlaybackLogic.PlaceTarget = .continueReading) {
+        if now?.key == key, placeTarget == target {
             play()
             return
         }
-        let place = settings.continuePlace.flatMap { $0.chapter == key ? $0 : nil }
-        load(from: key, at: { entries in place.map { PlaybackLogic.resumeTime(place: $0, entries: entries) } ?? 0 })
+        let place = settings.place(for: target).flatMap { $0.chapter == key ? $0 : nil }
+        let defaultVoice = data.voices?.defaultVoice ?? ""
+        load(from: key, target: target, at: { item in
+            place.map { PlaybackLogic.resumeTime(place: $0, entries: item.entries, voice: item.voice.id, defaultVoice: defaultVoice) } ?? 0
+        })
     }
 
     /// The chapter from its top.
-    func startOver(_ key: String) {
-        load(from: key, at: { _ in 0 })
+    func startOver(_ key: String, target: PlaybackLogic.PlaceTarget = .continueReading) {
+        load(from: key, target: target, at: { _ in 0 })
     }
 
-    /// Tap a sentence (spec 3.3): play from it, or from the next lit unit.
-    func play(chapter key: String, fromUnit unit: String) {
-        if now?.key == key, let start = PlaybackLogic.startTime(fromUnit: unit, in: entries) {
+    /// Tap a sentence (spec 3.3): play from it, or from the next lit unit. A chapter with no timings can't play
+    /// from a sentence: say so, rather than restart it from the top (player review finding 10).
+    func play(chapter key: String, fromUnit unit: String, target: PlaybackLogic.PlaceTarget = .continueReading) {
+        if now?.key == key, placeTarget == target {
+            guard let start = PlaybackLogic.startTime(fromUnit: unit, in: entries) else {
+                showNote(String(localized: "This sentence can't be played on its own."))
+                return
+            }
             seek(to: start)
             if !isPlaying { play() }
             return
         }
-        load(from: key, at: { entries in PlaybackLogic.startTime(fromUnit: unit, in: entries) ?? 0 })
+        guard let voice = playlistVoice(for: key),
+              PlaybackLogic.startTime(fromUnit: unit, in: data.timings(voice: voice.id, key: key)) != nil else {
+            if canPlay(key) { showNote(String(localized: "This sentence can't be played on its own.")) }
+            return
+        }
+        load(from: key, target: target, at: { item in PlaybackLogic.startTime(fromUnit: unit, in: item.entries) ?? 0 })
+    }
+
+    /// The voice changed (step 7's picker): when a chapter is loaded, carry on in the new voice from the unit
+    /// playing, playing or paused as it was (AmritBani sets finding 4). The seconds of one voice mean nothing in
+    /// another's recording, so the unit decides.
+    func changeVoice(to id: String?) {
+        settings.voice = id
+        guard let now else { return }
+        if playlistVoice(for: now.key)?.id == now.voice.id {
+            // The chapter playing stays in its voice (the new one lacks it, or it's the same): only the
+            // chapters after it change.
+            rebuildAhead()
+            return
+        }
+        let unit = PlaybackLogic.playingUnit(at: time, in: entries)
+        let wasPlaying = isPlaying
+        load(from: now.key, target: placeTarget, autoplay: wasPlaying, at: { item in
+            unit.flatMap { PlaybackLogic.startTime(fromUnit: $0, in: item.entries) } ?? 0
+        })
+    }
+
+    /// The chapters after the one playing, in the voice chosen now, and the next one queued again.
+    private func rebuildAhead() {
+        guard let catalog = data.voices, let voice = chosenVoice, let index = data.index,
+              let now, self.index + 1 < items.count else { return }
+        let order = index.chapters.map(\.key)
+        guard let at = order.firstIndex(of: now.key), at + 1 < order.count else { return }
+        let ahead = PlaybackLogic.playlist(from: order[at + 1], order: order, voice: voice, fallback: catalog.defaultVoiceEntry)
+            .compactMap { e -> Item? in
+                guard let file = e.voice.readings[e.key], let s = data.summary(key: e.key) else { return nil }
+                return Item(key: e.key, chapterLine: s.chapterLine, title: s.title, voice: e.voice, file: file, entries: [])
+            }
+        items = Array(items[...self.index]) + ahead
+        if let queuedItem { player.remove(queuedItem) }
+        queuedItem = nil
+        enqueueNext()
+        downloadAhead()
+        updateRemoteCommands()
+    }
+
+    private func playlistVoice(for key: String) -> Voice? {
+        if let chosen = chosenVoice, chosen.readings[key] != nil { return chosen }
+        guard let fallback = data.voices?.defaultVoiceEntry, fallback.readings[key] != nil else { return nil }
+        return fallback
+    }
+
+    /// A short note above the player, read out by VoiceOver, gone after 4 seconds (as AmritBani's line note).
+    private func showNote(_ text: String) {
+        noteTask?.cancel()
+        note = text
+        AccessibilityNotification.Announcement(text).post()
+        noteTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(4))
+            guard !Task.isCancelled else { return }
+            self?.note = nil
+        }
     }
 
     // MARK: Loading
 
-    /// Load the book from `key` to its end, start where `startAt` says in that chapter's timings, and play.
-    private func load(from key: String, at startAt: ([TimingEntry]) -> Double) {
-        guard let catalog = data.voices, let voice = catalog.defaultVoiceEntry, let index = data.index else { return }
-        saveNow()
-        let keys = PlaybackLogic.playlist(from: key, order: index.chapters.map(\.key), voice: voice)
-        let newItems: [Item] = keys.compactMap { k in
-            guard let file = voice.readings[k], let s = data.summary(key: k) else { return nil }
-            return Item(key: k, chapterLine: s.chapterLine, title: s.title, file: file, entries: [])
+    /// Load the book from `key` to its end, each chapter in the chosen voice or the default, start where
+    /// `startAt` says in the first chapter, and play (unless `autoplay` is false). The place written from now
+    /// on is `target`'s.
+    private func load(from key: String, target: PlaybackLogic.PlaceTarget, autoplay: Bool = true, at startAt: (Item) -> Double) {
+        guard let catalog = data.voices, let voice = chosenVoice, let index = data.index else { return }
+        savePlace(on: .load)        // where the old play was, if it was playing
+        let entries = PlaybackLogic.playlist(from: key, order: index.chapters.map(\.key), voice: voice,
+                                             fallback: catalog.defaultVoiceEntry)
+        let newItems: [Item] = entries.compactMap { e in
+            guard let file = e.voice.readings[e.key], let s = data.summary(key: e.key) else { return nil }
+            return Item(key: e.key, chapterLine: s.chapterLine, title: s.title, voice: e.voice, file: file, entries: [])
         }
         guard !newItems.isEmpty else { return }
-        self.voice = voice
+        let wasPlaying = isPlaying
         baseURL = catalog.baseUrl
         items = newItems
         self.index = 0
+        placeTarget = target
         finished = false
+        restartStallTimer()
         fillEntries(0)
-        guard makeItems(at: startAt(items[0].entries)) else { return }
+        if !autoplay, wasPlaying { player.pause(); isPlaying = false }
+        guard makeItems(at: startAt(items[0])) else { return }
         downloadAhead()
         updateRemoteCommands()
         updateNowPlaying()
-        play()
+        if autoplay { play() }
     }
 
     private func fillEntries(_ i: Int) {
-        guard items.indices.contains(i), items[i].entries.isEmpty, let voice else { return }
-        items[i].entries = data.timings(voice: voice.id, key: items[i].key)
+        guard items.indices.contains(i), items[i].entries.isEmpty else { return }
+        items[i].entries = data.timings(voice: items[i].voice.id, key: items[i].key)
     }
 
     /// Fresh player items for the chapter playing (at `seconds`) and the next one. Also how a failed stream is
@@ -206,15 +309,18 @@ final class PlaybackService {
     /// Move to another chapter in the playlist, from `seconds` into it.
     private func jump(to newIndex: Int, at seconds: Double = 0) {
         guard items.indices.contains(newIndex), newIndex != index else { return }
-        saveNow()
+        savePlace(on: .jump)
         let wasPlaying = isPlaying
+        jumpedFrom = now?.key
         index = newIndex
         finished = false
+        jumps += 1
+        restartStallTimer()
         guard makeItems(at: seconds) else { return }
         downloadAhead()
         updateRemoteCommands()
         updateNowPlaying()
-        if wasPlaying { play() } else { saveNow() }
+        if wasPlaying { play() }
     }
 
     // MARK: Controls
@@ -232,10 +338,11 @@ final class PlaybackService {
         updateNowPlaying()
     }
 
+    /// Pause. The place is written at the moment playing stops; a pause when already paused writes nothing.
     func pause() {
+        savePlace(on: .pause)
         player.pause()
         isPlaying = false
-        saveNow()
         updateNowPlaying()
     }
 
@@ -275,12 +382,19 @@ final class PlaybackService {
         updateNowPlaying()
     }
 
-    /// Save the place now (also when the app goes to the background).
-    func saveNow() {
+    /// Write the place for `event`, only while playing (PlaybackLogic.writesPlace; player review finding 1).
+    /// ContentView calls this when the app leaves the screen.
+    func savePlace(on event: PlaybackLogic.PlaceEvent) {
+        guard PlaybackLogic.writesPlace(on: event, isPlaying: isPlaying) else { return }
+        writePlace()
+    }
+
+    private func writePlace() {
         guard let now, !finished else { return }
         let first = data.chapter(key: now.key)?.units.first?.id
-        guard let place = PlaybackLogic.place(chapter: now.key, time: time, entries: entries, firstUnit: first) else { return }
-        if settings.continuePlace != place { settings.continuePlace = place }
+        guard let place = PlaybackLogic.place(chapter: now.key, time: time, entries: entries, firstUnit: first,
+                                              voice: now.voice.id) else { return }
+        settings.setPlace(place, for: placeTarget)
         lastSaved = Date()
     }
 
@@ -288,15 +402,26 @@ final class PlaybackService {
         time = seconds
         let unit = PlaybackLogic.litUnit(at: seconds, in: entries)
         if unit != litUnit { litUnit = unit }
+        let playing = PlaybackLogic.playingUnit(at: seconds, in: entries)
         let key = now?.key
         if nowReading.loadedChapter != key { nowReading.loadedChapter = key }
-        if nowReading.chapter != key || nowReading.unit != unit {
+        if nowReading.chapter != key || nowReading.unit != unit || nowReading.playing != playing {
             nowReading.chapter = key
             nowReading.unit = unit
+            nowReading.playing = playing
         }
     }
 
     // MARK: Observing the player
+
+    /// A new recording or a jump starts the 15 seconds again, so "Waiting for the internet." doesn't carry over
+    /// from the last one (AmritBani breaker fix-review finding 4; player review finding 5).
+    private func restartStallTimer() {
+        stalled = false
+        stallTask?.cancel()
+        guard isWaiting else { return }
+        startStallTimer()
+    }
 
     private func startStallTimer() {
         stallTask?.cancel()
@@ -347,13 +472,13 @@ final class PlaybackService {
     /// The recording couldn't load or the connection dropped. Stop the queue too, or AVQueuePlayer moves on and
     /// plays the next chapter behind the message (AmritBani step 6 review, finding 1). Play rebuilds it.
     private func streamFailed() {
+        savePlace(on: .streamFailed)       // where it stopped, if it was playing
         player.pause()
         player.removeAllItems()
         currentItem = nil
         queuedItem = nil
         isPlaying = false
         problem = String(localized: "The recording couldn't play. Check your internet connection. Then tap Play to try again.")
-        saveNow()
         updateNowPlaying()
     }
 
@@ -362,7 +487,7 @@ final class PlaybackService {
         // after a failure, the player's clock belongs to another item.
         guard seconds.isFinite, now != nil, !finished, let item = player.currentItem, item === currentItem else { return }
         setTime(seconds)
-        if isPlaying, Date().timeIntervalSince(lastSaved) >= 5 { saveNow() }
+        if Date().timeIntervalSince(lastSaved) >= 5 { savePlace(on: .tick) }
     }
 
     /// A chapter ended. The queue player is already on the next one: catch up with it.
@@ -387,7 +512,7 @@ final class PlaybackService {
             duration = items[index].file.seconds
             setTime(0)
         }
-        saveNow()
+        savePlace(on: .chapterEnded)
         downloadAhead()
         updateRemoteCommands()
         updateNowPlaying()
@@ -401,7 +526,7 @@ final class PlaybackService {
         finished = true
         currentItem = nil
         queuedItem = nil
-        settings.continuePlace = nil
+        settings.setPlace(nil, for: placeTarget)
         setTime(0)
         updateNowPlaying()
     }
@@ -418,8 +543,8 @@ final class PlaybackService {
                 switch type {
                 case .began:
                     self.wasPlayingBeforeInterruption = self.isPlaying
+                    self.savePlace(on: .interruption)      // before isPlaying goes false: only if it was playing
                     self.isPlaying = false
-                    self.saveNow()
                     self.updateNowPlaying()
                 case .ended:
                     // Resume only when iOS says so, and only what was playing when the call came in.
@@ -433,7 +558,10 @@ final class PlaybackService {
         center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] note in
             let reason = (note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt).flatMap(AVAudioSession.RouteChangeReason.init)
             MainActor.assumeIsolated {
-                if reason == .oldDeviceUnavailable { self?.pause() }      // headphones out: stop, don't blare
+                // Headphones out: stop, don't blare. Only when playing: a pause when already paused would write
+                // the paused chapter's place over the reader's (player review finding 1).
+                guard reason == .oldDeviceUnavailable, let self, self.isPlaying else { return }
+                self.pause()
             }
         }
     }

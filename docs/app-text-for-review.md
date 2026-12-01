@@ -78,8 +78,13 @@ H1 to H3 follow AmritBani's approved entries, with the names changed.
 | VoiceOver label on the Previous button | Previous sentence | built, draft (AmritBani says "Previous line") |
 | VoiceOver label on the Next button | Next sentence | built, draft (AmritBani says "Next line") |
 | The voice under the controls | Avani Pandya | built (the reader's name, from the catalog) |
+| The strip above the player when another chapter plays | Playing: *chapter line* · *title* | built, AmritBani's "Playing: *name*" (player review finding 2) |
+| VoiceOver hint on that strip's chapter name | Opens the chapter playing | built, draft |
+| VoiceOver label on Play before the chapter is loaded, when there's a place to pick up at | Continue | built, draft (finding 8) |
+| VoiceOver value on Play while the recording loads | Loading | built, draft (finding 8) |
+| Note above the player when a tapped sentence has no timing | This sentence can't be played on its own. | built, draft; AmritBani says "This line has no recording." (finding 10) |
 
-The player's other words are AmritBani's, unchanged: Continue from: *the sentence's first words*, Start over, Play, Pause, Speed, Follow, Follow along, Position, Waiting for the internet., This recording is missing from the app., The recording couldn't play. Check your internet connection. Then tap Play to try again.
+VoiceOver also announces the problem messages and "Waiting for the internet." as they appear (finding 8). The player's other words are AmritBani's, unchanged: Continue from: *the sentence's first words*, Start over, Play, Pause, Speed, Follow, Follow along, Position, Waiting for the internet., This recording is missing from the app., The recording couldn't play. Check your internet connection. Then tap Play to try again.
 
 ## Kept as AmritBani has them
 

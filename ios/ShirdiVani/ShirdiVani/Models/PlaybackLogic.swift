@@ -68,26 +68,65 @@ nonisolated enum PlaybackLogic {
 
     // MARK: The book as a playlist (spec 3.3)
 
-    /// The chapters that play from `key` on: that one and every one after it in book order, that the voice
-    /// reads. A chapter plays into the next to the end of the book.
-    static func playlist(from key: String, order: [String], voice: Voice) -> [String] {
+    /// One chapter in a playlist and the voice it plays in.
+    struct PlaylistEntry: Equatable {
+        let key: String
+        let voice: Voice
+    }
+
+    /// The chapters that play from `key` on: that one and every one after it in book order. Each plays in the
+    /// chosen voice, or in the default voice when the chosen one lacks it (spec 3.3: a chapter cut short or
+    /// below the timing bar is left out of that voice's catalog, so it falls back here). A chapter neither voice
+    /// reads is skipped. A chapter plays into the next to the end of the book.
+    static func playlist(from key: String, order: [String], voice: Voice, fallback: Voice?) -> [PlaylistEntry] {
         guard let i = order.firstIndex(of: key) else { return [] }
-        return order[i...].filter { voice.readings[$0] != nil }
+        return order[i...].compactMap { k in
+            if voice.readings[k] != nil { return PlaylistEntry(key: k, voice: voice) }
+            if let fallback, fallback.readings[k] != nil { return PlaylistEntry(key: k, voice: fallback) }
+            return nil
+        }
+    }
+
+    /// Whether a chapter has a recording in the chosen voice or the default one.
+    static func canPlay(_ key: String, voice: Voice?, fallback: Voice?) -> Bool {
+        voice?.readings[key] != nil || fallback?.readings[key] != nil
     }
 
     // MARK: Places (spec 3.4)
 
-    /// Where a saved place picks up in a chapter: its seconds when the player saved it, else its unit's start
-    /// (a place saved by reading without audio), else the top.
-    static func resumeTime(place: ContinuePlace, entries: [TimingEntry]) -> Double {
-        if let seconds = place.seconds, seconds >= 0 { return seconds }
+    /// Which place a play writes to. Continue for daily reading; a parayan's own place for a parayan day; none
+    /// for a random passage, which moves neither (spec 3.4, 3.6; player review finding 4).
+    enum PlaceTarget: Equatable {
+        case continueReading
+        case parayan(String)
+        case nowhere
+    }
+
+    /// What can make the player write its place.
+    enum PlaceEvent {
+        case tick, pause, interruption, headphonesOut, streamFailed, background, chapterEnded, load, jump
+    }
+
+    /// The player writes its place only while it is playing, including the moment it stops (a pause from
+    /// playing, an interruption that paused it, a failure mid-play). A paused player writes nothing: the reader
+    /// may have moved Continue since, and a later lock or call must not put the paused chapter back (player
+    /// review finding 1).
+    static func writesPlace(on event: PlaceEvent, isPlaying: Bool) -> Bool {
+        isPlaying
+    }
+
+    /// Where a saved place picks up in a chapter. Its seconds, when the player saved it in this same voice; else
+    /// its unit's start in this voice's timings (a place saved by reading, or in another voice); else the top.
+    /// A place saved before places carried a voice was saved in the default voice.
+    static func resumeTime(place: ContinuePlace, entries: [TimingEntry], voice: String, defaultVoice: String) -> Double {
+        if let seconds = place.seconds, seconds >= 0, (place.voice ?? defaultVoice) == voice { return seconds }
         return startTime(fromUnit: place.unit, in: entries) ?? 0
     }
 
     /// The place to save while playing: the chapter, the unit playing (or the chapter's first unit before the
-    /// first entry starts) and the seconds.
-    static func place(chapter: String, time: Double, entries: [TimingEntry], firstUnit: String?) -> ContinuePlace? {
+    /// first entry starts), the seconds and the voice.
+    static func place(chapter: String, time: Double, entries: [TimingEntry], firstUnit: String?, voice: String) -> ContinuePlace? {
         guard let unit = playingUnit(at: time, in: entries) ?? entries.first?.id ?? firstUnit else { return nil }
-        return ContinuePlace(chapter: chapter, unit: unit, seconds: max(0, time))
+        return ContinuePlace(chapter: chapter, unit: unit, seconds: max(0, time), voice: voice)
     }
 }

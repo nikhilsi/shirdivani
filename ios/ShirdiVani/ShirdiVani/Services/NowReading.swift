@@ -8,6 +8,9 @@ final class NowReading {
     var chapter: String?
     /// The unit lit now, or nil (before the first unit, or on a unit whose timing failed its check).
     var unit: String?
+    /// The unit playing now, lit or not. Follow keeps it in view even when its timing failed and nothing is
+    /// lit, as AmritBani follows the line playing (player review finding 7).
+    var playing: String?
     /// The chapter loaded in the player, playing or paused. The player owns the Continue place for it, so the
     /// reader doesn't save one there, even while a dark unit plays and nothing is lit (spec 3.4).
     var loadedChapter: String?
@@ -22,5 +25,6 @@ final class NowReading {
     func light(_ unit: String) {
         chapter = ReaderLogic.chapterKey(ofUnit: unit)
         self.unit = unit
+        playing = unit
     }
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Reading settings and the Continue place, saved in UserDefaults (spec 3.2, 3.4). Voices, speed and the
-/// parayan places arrive with their steps.
+/// Reading settings, the chosen voice and the places, saved in UserDefaults (spec 3.2, 3.4). The voice picker and
+/// the parayan screens arrive with their steps; the player already reads and writes these.
 @Observable
 class AppSettings {
     var fontSize: Double {
@@ -17,6 +17,41 @@ class AppSettings {
             } else {
                 UserDefaults.standard.removeObject(forKey: "continuePlace")
             }
+        }
+    }
+
+    /// The voice chosen to read, by ID; nil for the default voice. The picker arrives in step 7 (#683).
+    var voice: String? {
+        didSet { UserDefaults.standard.set(voice, forKey: "voice") }
+    }
+
+    /// Each running parayan's own place, by the parayan's ID (spec 3.4, 3.5; step 8, #684). A parayan day
+    /// moves its own place, not Continue.
+    var parayanPlaces: [String: ContinuePlace] {
+        didSet {
+            if let data = try? JSONEncoder().encode(parayanPlaces) {
+                UserDefaults.standard.set(data, forKey: "parayanPlaces")
+            }
+        }
+    }
+
+    /// The place a play writes to (PlaybackLogic.PlaceTarget).
+    func place(for target: PlaybackLogic.PlaceTarget) -> ContinuePlace? {
+        switch target {
+        case .continueReading: continuePlace
+        case .parayan(let id): parayanPlaces[id]
+        case .nowhere: nil
+        }
+    }
+
+    func setPlace(_ place: ContinuePlace?, for target: PlaybackLogic.PlaceTarget) {
+        switch target {
+        case .continueReading:
+            if continuePlace != place { continuePlace = place }
+        case .parayan(let id):
+            if parayanPlaces[id] != place { parayanPlaces[id] = place }
+        case .nowhere:
+            break
         }
     }
 
@@ -40,5 +75,8 @@ class AppSettings {
         let saved = defaults.object(forKey: "fontSize") != nil ? defaults.double(forKey: "fontSize") : defaultFontSize
         fontSize = min(max(saved > 0 ? saved : defaultFontSize, Self.fontSizeRange.lowerBound), Self.fontSizeRange.upperBound)
         continuePlace = defaults.data(forKey: "continuePlace").flatMap { try? JSONDecoder().decode(ContinuePlace.self, from: $0) }
+        voice = defaults.string(forKey: "voice")
+        parayanPlaces = defaults.data(forKey: "parayanPlaces")
+            .flatMap { try? JSONDecoder().decode([String: ContinuePlace].self, from: $0) } ?? [:]
     }
 }

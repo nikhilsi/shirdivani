@@ -1,0 +1,131 @@
+<title>ShirdiVani sound check</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, devotional and calm
+   IDEA the red book open at chapter 11, heard three ways
+   PICTURE the three players themselves, each with its own progress through the same passage
+   COLOR white ground, ink #24120e, book red #8c1c13 band, saffron #e8820c for what is playing
+   TYPE Spectral for titles and the passage, Inter for controls
+   LAYOUT red band with title and passage across the top; players in three columns below (two at 720px, one on a phone) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161010);--ink:light-dark(#24120e,#f3e9e4);--soft:light-dark(#6b5650,#bfaea8);--red:#8c1c13;--redink:#fbeee9;--saffron:light-dark(#c96a00,#f59a2a);--card:light-dark(#fbf6f4,#211817);--edge:light-dark(#ead9d3,#3a2a27);--track:light-dark(#eadcd6,#3a2a27)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--red);color:var(--redink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px))}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(20px,4vw,56px);align-items:start}
+h1{font:600 clamp(32px,4.4vw,48px)/1.05 Spectral,Georgia,serif;letter-spacing:-.02em;margin:0 0 14px}
+.lede{margin:0;font-size:16px;max-width:34em;color:var(--redink);opacity:.92}
+.page{background:#fffaf6;color:#2a1612;border-radius:4px;padding:clamp(18px,2.4vw,28px) clamp(18px,2.6vw,32px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.page h2{font:500 15px/1.3 Inter,sans-serif;margin:0 0 10px;color:#8c1c13}
+.page p{font:400 17px/1.6 Spectral,Georgia,serif;margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card.on{border-color:var(--saffron);box-shadow:0 0 0 1px var(--saffron) inset}
+.row{display:flex;gap:14px;align-items:center}
+.play{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;display:grid;place-items:center}
+.play:hover{background:#a3241a}
+.play:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+.card.on .play{background:var(--saffron)}
+.play svg{width:20px;height:20px;fill:currentColor}
+.name{font:600 21px/1.15 Spectral,Georgia,serif;margin:0}
+.lean{font-size:13px;color:var(--saffron);font-weight:600;margin:2px 0 0}
+.facts{margin:0;font-size:14px;color:var(--soft)}
+.bar{height:6px;background:var(--track);border-radius:3px;overflow:hidden;cursor:pointer}
+.bar i{display:block;height:100%;width:0;background:var(--saffron)}
+.time{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.card a{font-size:14px;color:var(--ink)}
+.note{color:var(--soft);font-size:14px;max-width:60em;margin:18px 0 0}
+.err{color:#b3261e;font-size:13px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.head{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<header class="band top">
+  <div class="wrap head">
+    <div>
+      <h1>Sound check, chapter 11</h1>
+      <p class="lede">The same 45 seconds of chapter 11 in three versions. Avani's recordings are 64 kbps, which gives the swishy, staticky sound. The cleaned version turns down the hiss and softens the top end; it can't restore what the low bitrate lost. Sai Anand's reading is 128 kbps and the cleanest of the six. Loudness is the same in all three.</p>
+    </div>
+    <div class="page">
+      <h2>What you'll hear (chapter 11)</h2>
+      <p>Image, altar, fire, light, sun, water, Brahman are the seven objects of worship, but Sadguru is better than all these. Let us, on this occasion, bring to our mind the form of Sai, Who was non-attachment Incarnate, and Who was a resting-place for His devotees&hellip;</p>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <div class="grid" id="grid"></div>
+    <p class="note">Headphones make the difference easiest to hear. Sai Anand's chapters 6 and 8 are cut short in his recording, so as the default voice those two chapters would play in another voice.</p>
+  </div>
+</main>
+
+<script>
+{
+const voices = [
+  {id:"avani-as-is", name:"Avani Pandya, as now", lean:false, facts:"The default voice today · 64 kbps original", url:"https://podcasts.apple.com/us/podcast/01-sai-chapter-shri-sai-satchritra/id1513775027?i=1000474844124"},
+  {id:"avani-cleaned", name:"Avani Pandya, cleaned", lean:false, facts:"Hiss turned down, top end softened", url:"https://podcasts.apple.com/us/podcast/01-sai-chapter-shri-sai-satchritra/id1513775027?i=1000474844124"},
+  {id:"saianand", name:"Sai Anand Foundation", lean:false, facts:"128 kbps original · the cleanest of the six", url:"https://podcasts.apple.com/us/podcast/chapter-1-sai-satcharitra-english-audio-book/id1807284154?i=1000702683732"}
+];
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+const PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>';
+const grid = document.getElementById("grid");
+grid.innerHTML = voices.map(v => `
+  <section class="card" id="card-${v.id}">
+    <div class="row">
+      <button class="play" id="play-${v.id}" aria-label="Play ${v.name}">${PLAY}</button>
+      <div>
+        <p class="name">${v.name}</p>
+        ${v.lean ? '<p class="lean">Claude\'s lean</p>' : ''}
+      </div>
+    </div>
+    <p class="facts">${v.facts}</p>
+    <div class="bar" id="bar-${v.id}" role="progressbar" aria-label="${v.name} progress"><i></i></div>
+    <div class="time"><span id="now-${v.id}">0:00</span><span>0:45</span></div>
+    <a href="${v.url}">Whole recording on Apple Podcasts</a>
+    <p class="err" id="err-${v.id}" hidden>This clip didn't load. Try the Apple Podcasts link.</p>
+  </section>`).join("");
+
+const fmt = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+const players = {};
+voices.forEach(v => {
+  const a = new Audio("clips/" + v.id + ".mp3");
+  a.preload = "metadata";
+  players[v.id] = a;
+  const btn = document.getElementById("play-" + v.id);
+  const card = document.getElementById("card-" + v.id);
+  const fill = document.querySelector("#bar-" + v.id + " i");
+  const now = document.getElementById("now-" + v.id);
+  const setState = on => {
+    card.classList.toggle("on", on);
+    btn.innerHTML = on ? PAUSE : PLAY;
+    btn.setAttribute("aria-label", (on ? "Pause " : "Play ") + v.name);
+  };
+  btn.addEventListener("click", () => {
+    if (a.paused) {
+      Object.entries(players).forEach(([k, p]) => { if (k !== v.id) p.pause(); });
+      a.play().catch(() => { document.getElementById("err-" + v.id).hidden = false; });
+    } else a.pause();
+  });
+  a.addEventListener("play", () => setState(true));
+  a.addEventListener("pause", () => setState(false));
+  a.addEventListener("ended", () => setState(false));
+  a.addEventListener("error", () => { document.getElementById("err-" + v.id).hidden = false; });
+  a.addEventListener("timeupdate", () => {
+    const d = a.duration || 45;
+    fill.style.width = (100 * a.currentTime / d) + "%";
+    now.textContent = fmt(a.currentTime);
+  });
+  document.getElementById("bar-" + v.id).addEventListener("click", e => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const d = a.duration || 45;
+    a.currentTime = Math.max(0, Math.min(d, d * (e.clientX - r.left) / r.width));
+  });
+});
+}
+</script>

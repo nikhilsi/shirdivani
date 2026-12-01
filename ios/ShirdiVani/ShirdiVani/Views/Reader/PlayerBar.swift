@@ -26,6 +26,12 @@ struct PlayerBar: View {
 
     var body: some View {
         VStack(spacing: 8) {
+            if let note = playback.note {
+                Text(note)
+                    .font(.footnote)
+                    .foregroundStyle(theme.primaryTextColor)
+                    .multilineTextAlignment(.center)
+            }
             if isLoaded, let problem = playback.problem {
                 Text(problem)
                     .font(.footnote)
@@ -44,8 +50,12 @@ struct PlayerBar: View {
                         .lineLimit(1)
                         .foregroundStyle(theme.secondaryTextColor)
                     Spacer(minLength: 4)
-                    Button("Start over", action: onStartOver)
-                        .foregroundStyle(theme.accentColor)
+                    Button(action: onStartOver) {
+                        Text("Start over")
+                            .frame(minWidth: 44, minHeight: 44)      // a full touch target (player review finding 8)
+                            .contentShape(Rectangle())
+                    }
+                    .foregroundStyle(theme.accentColor)
                 }
                 .font(.footnote)
             }
@@ -56,6 +66,7 @@ struct PlayerBar: View {
                     Image(systemName: "backward.end.fill").font(.title2)
                 }
                 .disabled(!isLoaded)
+                .opacity(isLoaded ? 1 : 0.35)       // disabled looks disabled (player review finding 8)
                 .accessibilityLabel("Previous sentence")
                 Button {
                     isLoaded ? playback.toggle() : onPlay()
@@ -64,16 +75,20 @@ struct PlayerBar: View {
                         Image(systemName: isLoaded && playback.isPlaying ? "pause.circle.fill" : "play.circle.fill")
                             .font(.system(size: min(playSize, 64)))
                         if isLoaded && playback.isWaiting {
-                            ProgressView().tint(theme.backgroundColor)
+                            // On the accent-colored button, the theme's color for things on the accent
+                            // (AmritBani breaker fix-review finding 7; player review finding 6).
+                            ProgressView().tint(theme.onAccentColor)
                         }
                     }
                 }
                 .padding(.horizontal, 18)
-                .accessibilityLabel(isLoaded && playback.isPlaying ? "Pause" : "Play")
+                .accessibilityLabel(playLabel)
+                .accessibilityValue(isLoaded && playback.isWaiting ? String(localized: "Loading") : "")
                 Button { playback.nextSentence() } label: {
                     Image(systemName: "forward.end.fill").font(.title2)
                 }
                 .disabled(!isLoaded)
+                .opacity(isLoaded ? 1 : 0.35)
                 .accessibilityLabel("Next sentence")
                 Spacer(minLength: 8)
                 Button { follow.toggle() } label: {
@@ -98,6 +113,19 @@ struct PlayerBar: View {
         .padding(.bottom, 6)
         .frame(maxWidth: .infinity)
         .background(theme.cardBackgroundColor.ignoresSafeArea(edges: .bottom))
+        // VoiceOver hears the messages as they appear, not only when it lands on them (player review finding 8).
+        .onChange(of: playback.problem) { _, problem in
+            if isLoaded, let problem { AccessibilityNotification.Announcement(problem).post() }
+        }
+        .onChange(of: playback.stalled) { _, stalled in
+            if isLoaded, stalled { AccessibilityNotification.Announcement(String(localized: "Waiting for the internet.")).post() }
+        }
+    }
+
+    /// Before this chapter is loaded, Play picks up at the saved place when there is one: it says Continue.
+    private var playLabel: String {
+        if isLoaded { return playback.isPlaying ? String(localized: "Pause") : String(localized: "Play") }
+        return continueLine != nil ? String(localized: "Continue") : String(localized: "Play")
     }
 
     private var position: some View {

@@ -49,11 +49,14 @@ nonisolated struct BlockFrame: Hashable {
 }
 
 /// A place in the book: the chapter, the unit to pick up at and, when the player saved it, the seconds into
-/// the recording (spec 3.4). The seconds are optional so places saved before they existed still decode.
+/// the recording and the voice those seconds belong to (spec 3.4). The seconds and the voice are optional so
+/// places saved before they existed still decode. Seconds only mean something in their own voice's recording:
+/// in another voice the place picks up at its unit (player review finding 4).
 nonisolated struct ContinuePlace: Codable, Hashable {
     let chapter: String
     let unit: String
     var seconds: Double? = nil
+    var voice: String? = nil
 }
 
 nonisolated enum ReaderLogic {

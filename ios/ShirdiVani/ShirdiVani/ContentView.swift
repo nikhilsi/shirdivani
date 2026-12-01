@@ -69,7 +69,9 @@ struct ContentView: View {
             nowReading.playFrom = { [playback] chapter, unit in playback.play(chapter: chapter, fromUnit: unit) }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase != .active { playback.saveNow() }      // the place survives the app being closed (spec 3.4)
+            // The place survives the app being closed (spec 3.4), when it's playing. A paused player writes
+            // nothing: the reader may have moved Continue since (player review finding 1).
+            if phase != .active { playback.savePlace(on: .background) }
         }
         .onChange(of: dynamicTypeBase) { _, newValue in
             settings.dynamicTypeScale = newValue / 16.0
