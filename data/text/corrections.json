@@ -1,0 +1,851 @@
+{
+ "about": "Every change ShirdiVani makes to the text of saibaba.org's chapter pages (spec 4.1). 'page' is the wording on the page, with enough words around it to occur once in its chapter. 'fixed' replaces it. 'reason' says why: a typing slip, a word broken across a line, a footnote marker with no footnote, or the web page's own pointer. Wording the readers share across voices is added later, once the readings are transcribed, with the number of voices that agree.",
+ "corrections": [
+  {
+   "chapter": "1",
+   "page": "fro m",
+   "fixed": "from",
+   "reason": "word broken across a line on the page"
+  },
+  {
+   "chapter": "5",
+   "page": "great ness",
+   "fixed": "greatness",
+   "reason": "word broken across a line on the page"
+  },
+  {
+   "chapter": "6",
+   "page": "Kri shna",
+   "fixed": "Krishna",
+   "reason": "word broken across a line on the page"
+  },
+  {
+   "chapter": "6",
+   "page": "w orth",
+   "fixed": "worth",
+   "reason": "word broken across a line on the page"
+  },
+  {
+   "chapter": "1",
+   "page": "rotoated",
+   "fixed": "rotated",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "1",
+   "page": "Wordly",
+   "fixed": "Worldly",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "1",
+   "page": "wordly",
+   "fixed": "worldly",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "10",
+   "page": "of wordly knowledge,",
+   "fixed": "of worldly knowledge,",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "10",
+   "page": "of wordly existence.",
+   "fixed": "of worldly existence.",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "12",
+   "page": "wordly",
+   "fixed": "worldly",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "16-17",
+   "page": "for wordly things,",
+   "fixed": "for worldly things,",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "16-17",
+   "page": "on wordly dealings,",
+   "fixed": "on worldly dealings,",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "18-19",
+   "page": "wordly",
+   "fixed": "worldly",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "25",
+   "page": "wordly",
+   "fixed": "worldly",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "1",
+   "page": "afflications",
+   "fixed": "afflictions",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "1",
+   "page": "Shuka. Shounak",
+   "fixed": "Shuka, Shounak",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "11",
+   "page": "Then Dababhat left",
+   "fixed": "Then Dadabhat left",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "11",
+   "page": "Then Dababhat that",
+   "fixed": "Then Dadabhat that",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "11",
+   "page": "Dabadhat",
+   "fixed": "Dadabhat",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "18-19",
+   "page": "Chapters XVII & XIX",
+   "fixed": "Chapters XVIII & XIX",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "7",
+   "page": "Bow it Shri Sai",
+   "fixed": "Bow to Shri Sai",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "8",
+   "page": "Peace to be all",
+   "fixed": "Peace be to all",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "34",
+   "page": "Peace to be all",
+   "fixed": "Peace be to all",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "48",
+   "page": "Shri sai",
+   "fixed": "Shri Sai",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "4",
+   "page": "shri Sai",
+   "fixed": "Shri Sai",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "39",
+   "page": "- Iam reciting",
+   "fixed": "- I am reciting",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "39",
+   "page": "\"Iam Jiva,",
+   "fixed": "\"I am Jiva,",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "42",
+   "page": "whether Iam a",
+   "fixed": "whether I am a",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "42",
+   "page": "but Iam afraid",
+   "fixed": "but I am afraid",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "42",
+   "page": "Laxmi, Iam very",
+   "fixed": "Laxmi, I am very",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "39",
+   "page": "baba - What",
+   "fixed": "Baba - What",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "13",
+   "page": "ot his Chapter",
+   "fixed": "of this Chapter",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "24",
+   "page": "I lumour",
+   "fixed": "Humour",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "29",
+   "page": "a Mahomendan,",
+   "fixed": "a Mahomedan,",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "29",
+   "page": "in Mahomendan Gods?\"",
+   "fixed": "in Mahomedan Gods?\"",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "20",
+   "page": "Profesor",
+   "fixed": "Professor",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "E",
+   "page": "Hemabdpant",
+   "fixed": "Hemadpant",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "13",
+   "page": "yeas",
+   "fixed": "years",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "8",
+   "page": "Khushalehand",
+   "fixed": "Khushalchand",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "8",
+   "page": "Khusalchand",
+   "fixed": "Khushalchand",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "13",
+   "page": "Mahdavrao",
+   "fixed": "Madhavrao",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "13",
+   "page": "Dastopant",
+   "fixed": "Dattopant",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "13",
+   "page": "bhimaji",
+   "fixed": "Bhimaji",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "34",
+   "page": "Siste-in-Law",
+   "fixed": "Sister-in-Law",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "32",
+   "page": "POlis",
+   "fixed": "Polis",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "50",
+   "page": "Pandharpur. he came",
+   "fixed": "Pandharpur. He came",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "50",
+   "page": "No. 6-9. we close",
+   "fixed": "No. 6-9. We close",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "50",
+   "page": "old friend. Mr. Nanasaheb",
+   "fixed": "old friend, Mr. Nanasaheb",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "E",
+   "page": "Now are fall flat",
+   "fixed": "Now we fall flat",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "29",
+   "page": "h0appened",
+   "fixed": "happened",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "47",
+   "page": "of the the temple",
+   "fixed": "of the temple",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "46",
+   "page": "Shama's strip to",
+   "fixed": "Shama's trip to",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "32",
+   "page": "predicitions",
+   "fixed": "predictions",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "18-19",
+   "page": "throughts",
+   "fixed": "thoughts",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "6",
+   "page": "occured",
+   "fixed": "occurred",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "31",
+   "page": "occured",
+   "fixed": "occurred",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "50",
+   "page": "aech",
+   "fixed": "each",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "23",
+   "page": "anxeity",
+   "fixed": "anxiety",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "30",
+   "page": "anxeity",
+   "fixed": "anxiety",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "47",
+   "page": "attendent",
+   "fixed": "attendant",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "22",
+   "page": "awakward",
+   "fixed": "awkward",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "50",
+   "page": "buit",
+   "fixed": "built",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "10",
+   "page": "clases",
+   "fixed": "classes",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "23",
+   "page": "climp",
+   "fixed": "climb",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "7",
+   "page": "contruct",
+   "fixed": "construct",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "12",
+   "page": "culd",
+   "fixed": "could",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "7",
+   "page": "describle",
+   "fixed": "describe",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "38",
+   "page": "desirelss",
+   "fixed": "desireless",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "12",
+   "page": "destory",
+   "fixed": "destroy",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "40",
+   "page": "dinning",
+   "fixed": "dining",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "49",
+   "page": "doutbing",
+   "fixed": "doubting",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "6",
+   "page": "earthern",
+   "fixed": "earthen",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "50",
+   "page": "eduaction",
+   "fixed": "education",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "42",
+   "page": "exiomatic",
+   "fixed": "axiomatic",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "21",
+   "page": "famour",
+   "fixed": "famous",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "22",
+   "page": "forturne",
+   "fixed": "fortune",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "39",
+   "page": "ignornace",
+   "fixed": "ignorance",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "35",
+   "page": "immates",
+   "fixed": "inmates",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "26",
+   "page": "incurble",
+   "fixed": "incurable",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "E",
+   "page": "inecessantly",
+   "fixed": "incessantly",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "41",
+   "page": "insrutable",
+   "fixed": "inscrutable",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "27",
+   "page": "knolwedge",
+   "fixed": "knowledge",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "22",
+   "page": "latern",
+   "fixed": "lantern",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "36",
+   "page": "literite",
+   "fixed": "laterite",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "12",
+   "page": "millionarire",
+   "fixed": "millionaire",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "37",
+   "page": "muscial",
+   "fixed": "musical",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "6",
+   "page": "‘Nimbar’ (nitche) and",
+   "fixed": "‘Nimbar’ (niche) and",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "6",
+   "page": "(nitche),",
+   "fixed": "(niche),",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "38",
+   "page": "occation",
+   "fixed": "occasion",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "16-17",
+   "page": "ominiscience",
+   "fixed": "omniscience",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "5",
+   "page": "orginally",
+   "fixed": "originally",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "18-19",
+   "page": "Ekanath's othe big",
+   "fixed": "Ekanath's other big",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "14",
+   "page": "paraphenalia",
+   "fixed": "paraphernalia",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "9",
+   "page": "perfrom",
+   "fixed": "perform",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "38",
+   "page": "peridition",
+   "fixed": "perdition",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "50",
+   "page": "philosiphical",
+   "fixed": "philosophical",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "12",
+   "page": "plam",
+   "fixed": "palm",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "50",
+   "page": "the portarit.",
+   "fixed": "the portrait.",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "50",
+   "page": "the portarit with",
+   "fixed": "the portrait with",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "46",
+   "page": "protrait",
+   "fixed": "portrait",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "12",
+   "page": "premit",
+   "fixed": "permit",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "26",
+   "page": "all-prevasiveness of",
+   "fixed": "all-pervasiveness of",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "26",
+   "page": "all-prevasiveness and",
+   "fixed": "all-pervasiveness and",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "24",
+   "page": "priciple",
+   "fixed": "principle",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "16-17",
+   "page": "progency",
+   "fixed": "progeny",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "34",
+   "page": "resonsible",
+   "fixed": "responsible",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "49",
+   "page": "retlessness",
+   "fixed": "restlessness",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "21",
+   "page": "saluation",
+   "fixed": "salutation",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "29",
+   "page": "saluation",
+   "fixed": "salutation",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "15",
+   "page": "saven",
+   "fixed": "seven",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "42",
+   "page": "scriously",
+   "fixed": "seriously",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "18-19",
+   "page": "sereve",
+   "fixed": "severe",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "18-19",
+   "page": "servere",
+   "fixed": "severe",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "33",
+   "page": "servere",
+   "fixed": "severe",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "9",
+   "page": "similiar",
+   "fixed": "similar",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "13",
+   "page": "similtaneously",
+   "fixed": "simultaneously",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "24",
+   "page": "sleve",
+   "fixed": "sleeve",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "13",
+   "page": "sonner",
+   "fixed": "sooner",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "10",
+   "page": "spirtituality",
+   "fixed": "spirituality",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "13",
+   "page": "strage",
+   "fixed": "strange",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "23",
+   "page": "supersition",
+   "fixed": "superstition",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "28",
+   "page": "tham",
+   "fixed": "them",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "37",
+   "page": "thier",
+   "fixed": "their",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "46",
+   "page": "thier",
+   "fixed": "their",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "33",
+   "page": "tommorrow",
+   "fixed": "tomorrow",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "21",
+   "page": "unnecessarity",
+   "fixed": "unnecessarily",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "36",
+   "page": "voluntarly",
+   "fixed": "voluntarily",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "13",
+   "page": "and vomitting.",
+   "fixed": "and vomiting.",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "39",
+   "page": "whith",
+   "fixed": "with",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "39",
+   "page": "widsom",
+   "fixed": "wisdom",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "45",
+   "page": "worhsip",
+   "fixed": "worship",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "32",
+   "page": "youngester",
+   "fixed": "youngster",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "32",
+   "page": "youselves",
+   "fixed": "yourselves",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "26",
+   "page": "Bhakata Pant",
+   "fixed": "Bhakta Pant",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "46",
+   "page": "Baba's gaya Trip",
+   "fixed": "Baba's Gaya Trip",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "36",
+   "page": "Two Goa Gentleman",
+   "fixed": "Two Goa Gentlemen",
+   "reason": "typing slip"
+  },
+  {
+   "chapter": "7",
+   "page": "Mahomedan*.(see below this paragraph)",
+   "fixed": "Mahomedan.",
+   "reason": "web page's own pointer, not the book's text"
+  },
+  {
+   "chapter": "39",
+   "page": "\")* Expelling",
+   "fixed": "\") Expelling",
+   "reason": "footnote marker with no footnote on the page"
+  },
+  {
+   "chapter": "7",
+   "page": "[* Note--(1) Mhalsapati",
+   "fixed": "Note--(1) Mhalsapati",
+   "reason": "footnote marker with no footnote on the page"
+  },
+  {
+   "chapter": "7",
+   "page": "cast his shadow here.\" ]",
+   "fixed": "cast his shadow here.\"",
+   "reason": "footnote marker with no footnote on the page"
+  },
+  {
+   "chapter": "42",
+   "page": "couplets.*",
+   "fixed": "couplets.",
+   "reason": "footnote marker with no footnote on the page"
+  }
+ ]
+}

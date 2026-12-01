@@ -1,0 +1,263 @@
+{
+ "_about": "Paragraph indexes (0 is the chapter line, counted after the site's book header and the Back link are dropped) that the page's markup doesn't mark clearly. 'summary' lists the summary paragraphs under the chapter line. 'heading' lists story headings set in plain text. Everything else is classified by style in scripts/textlib.py. Checked against each page by hand, Dec 1, 2026.",
+ "sai1": {
+  "summary": [
+   1
+  ]
+ },
+ "sai2": {
+  "summary": [
+   1
+  ]
+ },
+ "sai3": {
+  "summary": [
+   1
+  ]
+ },
+ "sai4": {
+  "summary": [
+   1,
+   2
+  ]
+ },
+ "sai5": {
+  "summary": [
+   1
+  ]
+ },
+ "sai6": {
+  "summary": [
+   1,
+   2
+  ]
+ },
+ "sai7": {
+  "summary": [
+   1
+  ]
+ },
+ "sai8": {
+  "summary": [
+   1
+  ]
+ },
+ "sai9": {
+  "summary": [
+   1
+  ]
+ },
+ "sai10": {
+  "summary": [
+   1
+  ],
+  "heading": [
+   21
+  ]
+ },
+ "sai11": {
+  "summary": [
+   1
+  ]
+ },
+ "sai12": {
+  "summary": [
+   1
+  ]
+ },
+ "sai13": {
+  "summary": [
+   1
+  ]
+ },
+ "sai14": {
+  "summary": [
+   1
+  ]
+ },
+ "sai15": {
+  "summary": [
+   1
+  ]
+ },
+ "sai16_17": {
+  "summary": [
+   1
+  ]
+ },
+ "sai18_19": {
+  "summary": [
+   1,
+   2
+  ]
+ },
+ "sai20": {
+  "summary": [
+   1
+  ]
+ },
+ "sai21": {
+  "summary": [
+   1
+  ]
+ },
+ "sai22": {
+  "summary": [
+   1
+  ]
+ },
+ "sai23": {
+  "summary": [
+   1
+  ]
+ },
+ "sai24": {
+  "summary": [
+   1
+  ]
+ },
+ "sai25": {
+  "summary": [
+   1
+  ],
+  "heading": [
+   8,
+   11
+  ]
+ },
+ "sai26": {
+  "summary": [
+   1
+  ]
+ },
+ "sai27": {
+  "summary": [
+   1
+  ]
+ },
+ "sai28": {
+  "summary": [
+   1,
+   2
+  ]
+ },
+ "sai29": {
+  "summary": [
+   1
+  ]
+ },
+ "sai30": {
+  "summary": [
+   1,
+   2
+  ]
+ },
+ "sai31": {
+  "summary": [
+   1
+  ]
+ },
+ "sai32": {
+  "summary": [
+   1
+  ]
+ },
+ "sai33": {
+  "summary": [
+   1,
+   2
+  ]
+ },
+ "sai34": {
+  "summary": [
+   1,
+   2
+  ]
+ },
+ "sai35": {
+  "summary": [
+   1,
+   2
+  ]
+ },
+ "sai36": {
+  "summary": [
+   1,
+   2
+  ]
+ },
+ "sai37": {
+  "summary": [
+   1
+  ]
+ },
+ "sai38": {
+  "summary": [
+   1
+  ]
+ },
+ "sai39": {
+  "summary": [
+   1,
+   2
+  ]
+ },
+ "sai40": {
+  "summary": [
+   1,
+   2
+  ]
+ },
+ "sai41": {
+  "summary": [
+   1
+  ]
+ },
+ "sai42": {
+  "summary": [
+   1,
+   2
+  ]
+ },
+ "sai43_44": {
+  "summary": [
+   1,
+   2
+  ]
+ },
+ "sai45": {
+  "summary": [
+   1
+  ]
+ },
+ "sai46": {
+  "summary": [
+   1
+  ]
+ },
+ "sai47": {
+  "summary": [
+   1,
+   2
+  ]
+ },
+ "sai48": {
+  "summary": [
+   1,
+   2
+  ]
+ },
+ "sai49": {
+  "summary": [
+   1
+  ]
+ },
+ "sai50": {
+  "summary": [
+   1
+  ]
+ },
+ "epilogue": {
+  "summary": []
+ }
+}

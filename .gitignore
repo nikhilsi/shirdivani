@@ -24,3 +24,6 @@ audio/
 *.mp3
 *.m4a
 *.wav
+
+# Built app data (the Xcode build copies it in)
+data/app/
