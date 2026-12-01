@@ -4,8 +4,8 @@
  "audio": "avani/28.m4a",
  "text": "3df9ea793ecebf8e",
  "units": 153,
- "passed": 149,
- "pass_rate": 0.9739,
+ "passed": 151,
+ "pass_rate": 0.9869,
  "timings": [
   {
    "id": "28.1",
@@ -16,12 +16,12 @@
   {
    "id": "28.2",
    "start": 2.52,
-   "end": 6.42,
+   "end": 5.04,
    "passed": true
   },
   {
    "id": "28.3",
-   "start": 6.42,
+   "start": 5.04,
    "end": 11.58,
    "passed": true
   },
@@ -82,7 +82,7 @@
   {
    "id": "28.13",
    "start": 79.2,
-   "end": 86.64,
+   "end": 83.4,
    "passed": true
   },
   {
@@ -94,12 +94,12 @@
   {
    "id": "28.15",
    "start": 88.5,
-   "end": 108.9,
+   "end": 104.88,
    "passed": true
   },
   {
    "id": "28.16",
-   "start": 108.9,
+   "start": 105.06,
    "end": 108.9,
    "passed": false
   },
@@ -352,18 +352,18 @@
   {
    "id": "28.58",
    "start": 421.38,
-   "end": 424.98,
+   "end": 424.5,
    "passed": true
   },
   {
    "id": "28.59",
-   "start": 424.98,
-   "end": 424.98,
-   "passed": false
+   "start": 424.5,
+   "end": 426.0,
+   "passed": true
   },
   {
    "id": "28.60",
-   "start": 424.98,
+   "start": 426.0,
    "end": 434.58,
    "passed": true
   },
@@ -694,14 +694,14 @@
   {
    "id": "28.115",
    "start": 809.28,
-   "end": 817.5,
+   "end": 815.7,
    "passed": true
   },
   {
    "id": "28.116",
-   "start": 817.5,
+   "start": 815.7,
    "end": 817.5,
-   "passed": false
+   "passed": true
   },
   {
    "id": "28.117",
@@ -730,12 +730,12 @@
   {
    "id": "28.121",
    "start": 851.52,
-   "end": 870.0,
+   "end": 861.96,
    "passed": true
   },
   {
    "id": "28.122",
-   "start": 870.0,
+   "start": 862.8,
    "end": 870.0,
    "passed": false
   },

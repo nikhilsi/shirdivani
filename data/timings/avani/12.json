@@ -4,8 +4,8 @@
  "audio": "avani/12.m4a",
  "text": "b4c6e7c4d4ba85dd",
  "units": 120,
- "passed": 119,
- "pass_rate": 0.9917,
+ "passed": 120,
+ "pass_rate": 1.0,
  "timings": [
   {
    "id": "12.1",
@@ -22,14 +22,14 @@
   {
    "id": "12.3",
    "start": 15.12,
-   "end": 22.26,
+   "end": 20.7,
    "passed": true
   },
   {
    "id": "12.4",
-   "start": 22.26,
+   "start": 20.7,
    "end": 22.26,
-   "passed": false
+   "passed": true
   },
   {
    "id": "12.5",
@@ -154,7 +154,7 @@
   {
    "id": "12.25",
    "start": 142.74,
-   "end": 157.32,
+   "end": 154.56,
    "passed": true
   },
   {

@@ -130,12 +130,12 @@
   {
    "id": "8.21",
    "start": 273.66,
-   "end": 282.72,
+   "end": 276.18,
    "passed": true
   },
   {
    "id": "8.22",
-   "start": 282.72,
+   "start": 278.4,
    "end": 282.72,
    "passed": false
   },
@@ -274,12 +274,12 @@
   {
    "id": "8.45",
    "start": 462.42,
-   "end": 474.18,
+   "end": 471.6,
    "passed": true
   },
   {
    "id": "8.46",
-   "start": 474.18,
+   "start": 471.84,
    "end": 474.18,
    "passed": false
   },

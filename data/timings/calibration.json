@@ -22,47 +22,58 @@
    "within_0_5s": 0.8725,
    "within_1s": 0.9412,
    "worst_s": 1.8
+  },
+  {
+   "chapter": "6",
+   "units": 162,
+   "apple_lit": 149,
+   "whisper_lit": 149,
+   "compared": 149,
+   "median_s": 0.2,
+   "within_0_5s": 0.7785,
+   "within_1s": 0.9463,
+   "worst_s": 2.1
   }
  ],
  "overall": {
-  "compared": 152,
+  "compared": 301,
   "median_s": 0.2,
-  "within_0_5s": 0.7961,
-  "within_1s": 0.9145
+  "within_0_5s": 0.7874,
+  "within_1s": 0.9302
  },
  "min_matched_share": {
   "0.4": {
-   "units": 152,
-   "lit": 152,
-   "lit_in_both": 152,
-   "within_1s": 139,
-   "agree_within_1s": 0.9145,
-   "lit_share": 1.0
+   "units": 314,
+   "lit": 301,
+   "lit_in_both": 301,
+   "within_1s": 280,
+   "agree_within_1s": 0.9302,
+   "lit_share": 0.9586
   },
   "0.5": {
-   "units": 152,
-   "lit": 152,
-   "lit_in_both": 152,
-   "within_1s": 139,
-   "agree_within_1s": 0.9145,
-   "lit_share": 1.0
+   "units": 314,
+   "lit": 300,
+   "lit_in_both": 300,
+   "within_1s": 279,
+   "agree_within_1s": 0.93,
+   "lit_share": 0.9554
   },
   "0.6": {
-   "units": 152,
-   "lit": 152,
-   "lit_in_both": 152,
-   "within_1s": 139,
-   "agree_within_1s": 0.9145,
-   "lit_share": 1.0
+   "units": 314,
+   "lit": 295,
+   "lit_in_both": 295,
+   "within_1s": 276,
+   "agree_within_1s": 0.9356,
+   "lit_share": 0.9395
   },
   "0.7": {
-   "units": 152,
-   "lit": 149,
-   "lit_in_both": 149,
-   "within_1s": 136,
-   "agree_within_1s": 0.9128,
-   "lit_share": 0.9803
+   "units": 314,
+   "lit": 288,
+   "lit_in_both": 288,
+   "within_1s": 270,
+   "agree_within_1s": 0.9375,
+   "lit_share": 0.9172
   }
  },
- "chosen_min_matched_share": 0.5
+ "chosen_min_matched_share": 0.4
 }

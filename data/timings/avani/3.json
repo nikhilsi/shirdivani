@@ -10,18 +10,18 @@
   {
    "id": "3.1",
    "start": 1.56,
-   "end": 5.52,
+   "end": 3.0,
    "passed": true
   },
   {
    "id": "3.2",
-   "start": 5.52,
-   "end": 5.52,
+   "start": 3.0,
+   "end": 5.11,
    "passed": false
   },
   {
    "id": "3.3",
-   "start": 5.52,
+   "start": 5.11,
    "end": 5.52,
    "passed": false
   },
@@ -124,7 +124,7 @@
   {
    "id": "3.20",
    "start": 157.8,
-   "end": 172.74,
+   "end": 167.34,
    "passed": true
   },
   {

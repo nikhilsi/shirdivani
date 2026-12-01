@@ -4,8 +4,8 @@
  "audio": "avani/27.m4a",
  "text": "39641d7725b7a746",
  "units": 150,
- "passed": 147,
- "pass_rate": 0.98,
+ "passed": 148,
+ "pass_rate": 0.9867,
  "timings": [
   {
    "id": "27.1",
@@ -130,14 +130,14 @@
   {
    "id": "27.21",
    "start": 172.14,
-   "end": 179.82,
+   "end": 177.18,
    "passed": true
   },
   {
    "id": "27.22",
-   "start": 179.82,
+   "start": 177.18,
    "end": 179.82,
-   "passed": false
+   "passed": true
   },
   {
    "id": "27.23",
@@ -550,12 +550,12 @@
   {
    "id": "27.91",
    "start": 643.44,
-   "end": 662.88,
+   "end": 661.38,
    "passed": true
   },
   {
    "id": "27.92",
-   "start": 662.88,
+   "start": 661.38,
    "end": 662.88,
    "passed": false
   },
@@ -664,12 +664,12 @@
   {
    "id": "27.110",
    "start": 776.76,
-   "end": 784.26,
+   "end": 783.96,
    "passed": true
   },
   {
    "id": "27.111",
-   "start": 784.26,
+   "start": 783.96,
    "end": 786.24,
    "passed": true
   },
@@ -700,12 +700,12 @@
   {
    "id": "27.116",
    "start": 811.2,
-   "end": 815.46,
+   "end": 815.16,
    "passed": true
   },
   {
    "id": "27.117",
-   "start": 815.46,
+   "start": 815.16,
    "end": 831.72,
    "passed": true
   },
@@ -718,12 +718,12 @@
   {
    "id": "27.119",
    "start": 840.6,
-   "end": 845.28,
+   "end": 845.46,
    "passed": true
   },
   {
    "id": "27.120",
-   "start": 845.28,
+   "start": 845.46,
    "end": 850.32,
    "passed": true
   },
@@ -778,12 +778,12 @@
   {
    "id": "27.129",
    "start": 910.2,
-   "end": 915.6,
+   "end": 914.28,
    "passed": true
   },
   {
    "id": "27.130",
-   "start": 915.6,
+   "start": 914.88,
    "end": 915.6,
    "passed": false
   },

@@ -4,8 +4,8 @@
  "audio": "avani/14.m4a",
  "text": "b9f001aa0b3f2bd7",
  "units": 132,
- "passed": 130,
- "pass_rate": 0.9848,
+ "passed": 132,
+ "pass_rate": 1.0,
  "timings": [
   {
    "id": "14.1",
@@ -316,12 +316,12 @@
   {
    "id": "14.52",
    "start": 412.74,
-   "end": 415.98,
+   "end": 415.5,
    "passed": true
   },
   {
    "id": "14.53",
-   "start": 415.98,
+   "start": 415.5,
    "end": 433.62,
    "passed": true
   },
@@ -370,14 +370,14 @@
   {
    "id": "14.61",
    "start": 496.08,
-   "end": 502.38,
+   "end": 499.5,
    "passed": true
   },
   {
    "id": "14.62",
-   "start": 502.38,
+   "start": 499.5,
    "end": 502.38,
-   "passed": false
+   "passed": true
   },
   {
    "id": "14.63",
@@ -388,14 +388,14 @@
   {
    "id": "14.64",
    "start": 504.84,
-   "end": 510.72,
+   "end": 509.34,
    "passed": true
   },
   {
    "id": "14.65",
-   "start": 510.72,
+   "start": 509.34,
    "end": 510.72,
-   "passed": false
+   "passed": true
   },
   {
    "id": "14.66",
@@ -616,7 +616,7 @@
   {
    "id": "14.102",
    "start": 780.66,
-   "end": 786.12,
+   "end": 783.12,
    "passed": true
   },
   {

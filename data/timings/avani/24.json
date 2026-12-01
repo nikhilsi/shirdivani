@@ -136,12 +136,12 @@
   {
    "id": "24.22",
    "start": 153.42,
-   "end": 171.36,
+   "end": 168.6,
    "passed": true
   },
   {
    "id": "24.23",
-   "start": 171.36,
+   "start": 169.56,
    "end": 171.36,
    "passed": false
   },
@@ -508,7 +508,7 @@
   {
    "id": "24.84",
    "start": 604.44,
-   "end": 616.2,
+   "end": 606.54,
    "passed": true
   },
   {
@@ -658,36 +658,36 @@
   {
    "id": "24.109",
    "start": 767.64,
-   "end": 779.04,
+   "end": 773.22,
    "passed": true
   },
   {
    "id": "24.110",
-   "start": 779.04,
-   "end": 779.04,
+   "start": 778.2,
+   "end": 778.33,
    "passed": false
   },
   {
    "id": "24.111",
-   "start": 779.04,
-   "end": 779.04,
+   "start": 778.33,
+   "end": 778.59,
    "passed": false
   },
   {
    "id": "24.112",
-   "start": 779.04,
-   "end": 779.04,
+   "start": 778.59,
+   "end": 778.76,
    "passed": false
   },
   {
    "id": "24.113",
-   "start": 779.04,
-   "end": 779.04,
+   "start": 778.76,
+   "end": 778.96,
    "passed": false
   },
   {
    "id": "24.114",
-   "start": 779.04,
+   "start": 778.96,
    "end": 779.04,
    "passed": false
   },

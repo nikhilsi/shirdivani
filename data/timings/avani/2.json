@@ -4,18 +4,18 @@
  "audio": "avani/2.m4a",
  "text": "a3a1f1725ce6c10d",
  "units": 125,
- "passed": 119,
- "pass_rate": 0.952,
+ "passed": 120,
+ "pass_rate": 0.96,
  "timings": [
   {
    "id": "2.1",
    "start": 0.84,
-   "end": 0.97,
-   "passed": false
+   "end": 2.46,
+   "passed": true
   },
   {
    "id": "2.2",
-   "start": 0.97,
+   "start": 2.46,
    "end": 2.52,
    "passed": false
   },
@@ -292,7 +292,7 @@
   {
    "id": "2.48",
    "start": 440.7,
-   "end": 468.72,
+   "end": 462.84,
    "passed": true
   },
   {
@@ -358,12 +358,12 @@
   {
    "id": "2.59",
    "start": 545.88,
-   "end": 550.08,
+   "end": 551.58,
    "passed": true
   },
   {
    "id": "2.60",
-   "start": 550.08,
+   "start": 551.58,
    "end": 554.52,
    "passed": true
   },
@@ -592,12 +592,12 @@
   {
    "id": "2.98",
    "start": 833.04,
-   "end": 840.72,
+   "end": 839.88,
    "passed": true
   },
   {
    "id": "2.99",
-   "start": 840.72,
+   "start": 839.88,
    "end": 840.72,
    "passed": false
   },
@@ -670,18 +670,18 @@
   {
    "id": "2.111",
    "start": 955.14,
-   "end": 964.44,
+   "end": 962.94,
    "passed": true
   },
   {
    "id": "2.112",
-   "start": 964.44,
-   "end": 964.44,
+   "start": 962.94,
+   "end": 964.14,
    "passed": false
   },
   {
    "id": "2.113",
-   "start": 964.44,
+   "start": 964.14,
    "end": 964.44,
    "passed": false
   },
@@ -742,12 +742,12 @@
   {
    "id": "2.123",
    "start": 1002.84,
-   "end": 1068.48,
+   "end": 1060.86,
    "passed": true
   },
   {
    "id": "2.124",
-   "start": 1068.48,
+   "start": 1060.86,
    "end": 1068.48,
    "passed": false
   },

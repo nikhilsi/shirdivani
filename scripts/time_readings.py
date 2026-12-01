@@ -13,16 +13,25 @@ How a chapter is timed:
    anchors, a small dynamic program matches the rest one to one, one to two or two to one, with a
    word cost from letter similarity; a match is good at cost 0.45 or less, as in AmritBani. Heard
    words before the first unit and after the last are free: a reader's own prayer or verse.
-3. Starts. A unit starts at its first good word. Unmatched words at its head pull the start back
-   over at most that many heard words (plus one), never past the previous unit's last good word.
-   The chapter line also takes the spoken book name before it ("Shri Sai Satcharitra"), if heard.
-   A unit ends where the next one starts. The closing line, and anything after it, ends at its
-   own last good word: what follows (an aarti) stays dark.
-4. Check. A unit passes when at least half its words are good and the words heard inside its
-   time match its own text at least as well as either neighbor's. A unit of one or two words
-   passes only if all its words are good. Passed starts must rise; the longest rising run is kept.
-5. Dark units keep a start and end, shared out by word count between their lit neighbors, so a
-   tap can still play from near them. They don't light up.
+3. A unit's good words must sit together in time. Good words cut off from the rest of the unit by
+   a long unmatched stretch (a lone "Amen" matched in an aarti a minute later) are dropped.
+4. Starts. A unit starts at its first good word. When words at its head went unmatched, it starts
+   after a long pause between the previous unit's last good word and its own first good word: of
+   the pauses at least 40% as long as the longest, the one nearest where its head should begin by
+   word count (on a tie, the later one). A heard word that sounds more like a dark unit just
+   before (a garbled heading) than like this unit's head isn't taken as its start. The chapter line also takes
+   the spoken book name before it ("Shri Sai Satcharitra"), if heard.
+5. Ends. A lit unit runs to the next unit's start when that unit is lit and follows within a few
+   seconds. Otherwise it ends 0.3 s after its own last good word: a sentence the reader skips, or a
+   passage the reader adds (an aarti), doesn't keep the sentence before it lit.
+6. Check. A unit passes when at least 40% of its words are good (a heard word counts once, so one
+   heard word can't make three text words good) and the words heard inside its time match its own
+   text at least as well as either neighbor's. A unit of one or two words passes with one good word.
+   The closing line passes with 30%: its words are often heard garbled ("powders resign peace to
+   all"). Passed starts must rise; the longest rising run is kept.
+7. Dark units get a span of their own between their lit neighbors: from their own good words when
+   they have some in order, otherwise shared out by word count. A tap plays a dark unit's own audio.
+   They don't light up.
 
 The text's words are hashed into each file, so a timing file made for older text is easy to spot.
 
@@ -44,7 +53,11 @@ TRANSCRIPTS = REPO / "data/raw/transcripts-copies"
 TIMINGS = REPO / "data/timings"
 
 GOOD = 0.45          # a matched word counts as good at this cost or lower (AmritBani's bar)
-MIN_MATCHED = 0.5    # share of a unit's words that must be good (spec 4.3, AmritBani's rule)
+MIN_MATCHED = 0.4    # share of a unit's words that must be good (timings review finding 4; AmritBani used 0.5)
+MIN_CLOSING = 0.3    # the closing line, often heard garbled
+FOLLOW = 3.0         # a lit unit runs to the next lit start only when it follows within this many seconds
+TAIL = 0.3           # otherwise it ends this long after its last good word
+SPLIT = 8.0          # good words further apart than this (seconds) within one unit are separate clusters
 SKIP_TEXT = 0.9      # cost of a text word nobody was heard saying
 SKIP_HEARD = 0.7     # cost of a heard word that is in no unit
 BOOK_NAME = ("shri", "sri", "shree", "sree", "sai", "satcharitra", "sacharitra", "satcharita", "charitra")
@@ -52,8 +65,12 @@ BOOK_NAME = ("shri", "sri", "shree", "sree", "sai", "satcharitra", "sacharitra",
 _WORD = re.compile(r"[A-Za-z0-9]+(?:'[A-Za-z]+)?")
 _ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
 _TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
-_ORDINALS = {"1st": "first", "2nd": "second", "3rd": "third", "4th": "fourth", "5th": "fifth", "6th": "sixth",
-             "7th": "seventh", "8th": "eighth", "9th": "ninth", "10th": "tenth", "11th": "eleventh", "12th": "twelfth"}
+# Ordinals become cardinals on both sides, so "chapter 25th", "chapter second" and "(1)" read as
+# "first" match "Chapter XXV", "Chapter II" and "(1)" (timings review finding 4).
+_ORDINAL_WORDS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7,
+                  "eighth": 8, "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12, "thirteenth": 13,
+                  "fourteenth": 14, "fifteenth": 15, "sixteenth": 16, "seventeenth": 17, "eighteenth": 18,
+                  "nineteenth": 19, "twentieth": 20, "thirtieth": 30, "fortieth": 40, "fiftieth": 50}
 _ROMAN = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100}
 
 
@@ -85,7 +102,13 @@ def words(text, romans=False):
         if r:
             out.extend(number_words(r))
             continue
-        w = _ORDINALS.get(w.lower(), w.lower())
+        w = w.lower()
+        m = re.fullmatch(r"(\d{1,2})(st|nd|rd|th)", w)
+        if m:
+            w = m.group(1)
+        if w in _ORDINAL_WORDS:
+            out.extend(number_words(_ORDINAL_WORDS[w]))
+            continue
         out.extend(number_words(int(w)) if w.isdigit() and int(w) < 100 else [w])
     return out
 
@@ -226,8 +249,9 @@ def longest_rising(values):
     return set(out)
 
 
-def time_units(units, got):
-    """Time one chapter's units against its heard words. Returns one entry per unit."""
+def time_units(units, got, info=None):
+    """Time one chapter's units against its heard words. Returns one entry per unit.
+    If info is a dict, it gets each unit's last good word's end time ("last_good"), for checks."""
     toks = [unit_words(u) for u in units]
     exp, owner = [], []
     for ui, t in enumerate(toks):
@@ -249,16 +273,51 @@ def time_units(units, got):
                 good[ui].append(m)
         pos += len(t)
 
+    # Good words must sit together: drop clusters cut off from the unit's main one.
+    for ui in range(n):
+        g = good[ui]
+        if len(g) < 2:
+            continue
+        clusters, cur = [], [g[0]]
+        for m in g[1:]:
+            if got[m[0]][1] - got[cur[-1][1]][2] > SPLIT:
+                clusters.append(cur)
+                cur = [m]
+            else:
+                cur.append(m)
+        clusters.append(cur)
+        if len(clusters) > 1:
+            best = max(clusters, key=len)          # the first of the largest, on a tie
+            good[ui] = best
+            first_k[ui] = first_k[ui] if best is clusters[0] else None
+
     starts, ends = [None] * n, [None] * n
-    last_good_end = [max((g[1] for g in good[ui]), default=None) for ui in range(n)]
+    last_good_end = [max((m[1] for m in good[ui]), default=None) for ui in range(n)]
     prev_last = -1
     for ui in range(n):
         if not good[ui]:
             continue
         j = good[ui][0][0]
-        lead = first_k[ui]
-        if lead:                            # unmatched words at the unit's head pull the start back
-            j = max(prev_last + 1, j - (lead + 1))
+        if first_k[ui] != 0 and j > prev_last + 1:
+            # Unmatched words at the head (or the head unknown): start after the longest pause
+            # between the previous unit's last good word and this unit's first good word.
+            # Of the long pauses there (at least half the longest), take the one nearest where the
+            # unit's unmatched head should begin by word count; on a tie, the later one, since a
+            # skipped heading or sentence before it comes first.
+            lo = prev_last + 1 if prev_last >= 0 else max(0, j - 4)
+            pauses = [(k, got[k][1] - (got[k - 1][2] if k > 0 else 0.0)) for k in range(lo, j + 1)]
+            longest = max(p for _, p in pauses)
+            target = j - (first_k[ui] or 0)
+            cands = [k for k, p in pauses if p >= 0.4 * longest]
+            # A heard word that sounds more like the dark unit just before (a heading the recognizer
+            # garbled) than like this unit's head belongs to that unit, not to this one.
+            if ui > 0 and not good[ui - 1] and toks[ui - 1]:
+                head = toks[ui][:2] or toks[ui]
+                def theirs(k):
+                    return min(cost(heard[k], w) for w in toks[ui - 1] + ["".join(toks[ui - 1])]) < \
+                        min(cost(heard[k], w) for w in head + ["".join(head)])
+                cands = [k for k in cands if k == j or not theirs(k)] or [j]
+            j = min(cands, key=lambda k: (abs(k - target), -k))
         if units[ui]["kind"] == "title":    # the spoken book name before "Chapter"
             k = j - 1
             while k >= 0 and k > prev_last and j - k <= 5 and min(cost(heard[k], b) for b in BOOK_NAME) <= 0.4 \
@@ -273,11 +332,13 @@ def time_units(units, got):
     for ui in range(n):
         if starts[ui] is None:
             continue
-        share = len(good[ui]) / len(toks[ui]) if toks[ui] else 0.0
+        # A heard word (or merged group) counts once, however many text words it matched.
+        credit = len({(m[0], m[1]) for m in good[ui]})
+        share = credit / len(toks[ui]) if toks[ui] else 0.0
         if len(toks[ui]) <= 2:
-            passed[ui] = share == 1.0
+            passed[ui] = credit >= 1
             continue
-        if share < MIN_MATCHED:
+        if share < (MIN_CLOSING if units[ui]["kind"] == "closing" else MIN_MATCHED):
             continue
         lo = good[ui][0][0]
         hi = last_good_end[ui]
@@ -291,18 +352,22 @@ def time_units(units, got):
     keep = longest_rising([(ui, starts[ui]) for ui in range(n) if passed[ui]])
     passed = [p and ui in keep for ui, p in enumerate(passed)]
 
-    # Ends: the next lit start; the closing line (and anything after it) ends at its last good word.
-    closing = next((ui for ui, u in enumerate(units) if u["kind"] == "closing"), None)
-    lit = [ui for ui in range(n) if passed[ui]]
-    for a, ui in enumerate(lit):
-        nxt = lit[a + 1] if a + 1 < len(lit) else None
-        tail = closing is not None and ui >= closing
-        if nxt is not None and not tail:
+    # Ends. A lit unit runs to the next unit's start only when that unit is lit and follows soon after
+    # its last good word; otherwise it ends just after its last good word. A sentence the reader skips,
+    # or a passage the reader adds, doesn't keep it lit.
+    def tail(ui):
+        return got[last_good_end[ui]][2] + TAIL if last_good_end[ui] is not None else starts[ui] + 1.0
+    for ui in range(n):
+        if not passed[ui]:
+            continue
+        nxt = ui + 1
+        if nxt < n and passed[nxt] and starts[nxt] - got[last_good_end[ui]][2] <= FOLLOW:
             ends[ui] = starts[nxt]
         else:
-            ends[ui] = got[last_good_end[ui]][2] + 0.3 if last_good_end[ui] is not None else starts[ui] + 1.0
+            nxt_lit = next((k for k in range(ui + 1, n) if passed[k]), None)
+            ends[ui] = tail(ui) if nxt_lit is None else min(tail(ui), starts[nxt_lit])
 
-    # Dark units: share the gap between lit neighbors by word count.
+    # Dark units: a span of their own between their lit neighbors.
     total_end = got[-1][2] if got else 0.0
     ui = 0
     while ui < n:
@@ -312,16 +377,33 @@ def time_units(units, got):
         a = ui
         while ui < n and not passed[ui]:
             ui += 1
-        lo = ends[a - 1] if a > 0 and ends[a - 1] is not None else (starts[a] or 0.0)
+        lo = ends[a - 1] if a > 0 and ends[a - 1] is not None else 0.0
         hi = starts[ui] if ui < n else max(lo, total_end)
         if hi < lo:
             hi = lo
-        weights = [max(1, len(toks[k])) for k in range(a, ui)]
-        span, t = hi - lo, lo
-        for k, w in zip(range(a, ui), weights):
-            d = span * w / sum(weights)
-            starts[k], ends[k] = round(t, 2), round(t + d, 2)
-            t += d
+        # Own first good words, where they fall inside the gap in order, mark where a dark unit starts.
+        own = {}
+        t_prev = lo
+        for k in range(a, ui):
+            if good[k]:
+                t = got[good[k][0][0]][1]
+                if t_prev <= t < hi:
+                    own[k] = t
+                    t_prev = t
+        # Fill the rest by word count between the known points.
+        points = [(a, lo)] + sorted(own.items()) + [(ui, hi)]
+        for (k0, t0), (k1, t1) in zip(points, points[1:]):
+            ks = list(range(k0, k1))
+            if not ks:
+                continue
+            weights = [max(1, len(toks[k])) for k in ks]
+            span, t = t1 - t0, t0
+            for k, w in zip(ks, weights):
+                d = span * w / sum(weights)
+                starts[k], ends[k] = round(t, 2), round(t + d, 2)
+                t += d
+    if info is not None:
+        info["last_good"] = [got[last_good_end[i]][2] if last_good_end[i] is not None else None for i in range(n)]
     return [{"id": u["id"], "start": round(starts[i], 2), "end": round(ends[i], 2), "passed": passed[i]}
             for i, u in enumerate(units)]
 

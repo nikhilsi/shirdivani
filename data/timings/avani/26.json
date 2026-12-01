@@ -4,8 +4,8 @@
  "audio": "avani/26.m4a",
  "text": "7ca19fc4e2d8d221",
  "units": 102,
- "passed": 101,
- "pass_rate": 0.9902,
+ "passed": 102,
+ "pass_rate": 1.0,
  "timings": [
   {
    "id": "26.1",
@@ -112,20 +112,20 @@
   {
    "id": "26.18",
    "start": 152.88,
-   "end": 159.84,
+   "end": 155.94,
    "passed": true
   },
   {
    "id": "26.19",
    "start": 159.84,
-   "end": 166.2,
+   "end": 163.8,
    "passed": true
   },
   {
    "id": "26.20",
-   "start": 166.2,
+   "start": 163.8,
    "end": 166.2,
-   "passed": false
+   "passed": true
   },
   {
    "id": "26.21",
@@ -472,12 +472,12 @@
   {
    "id": "26.78",
    "start": 640.5,
-   "end": 647.16,
+   "end": 648.06,
    "passed": true
   },
   {
    "id": "26.79",
-   "start": 647.16,
+   "start": 648.06,
    "end": 653.1,
    "passed": true
   },
