@@ -8,9 +8,9 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 
 | Step | What | State |
 |---|---|---|
-| 1 (#677) | Text and transcripts: pages, units, corrections, titles | Text done Dec 1: 48 readings, 6,024 units, all 291 files transcribed, 1,122 readers' wording changes read and checked one by one (spec 4.1). Left: Nikhil's OK on the draft titles (with step 3) |
+| 1 (#677) | Text and transcripts: pages, units, corrections, titles | Done Dec 1: 48 readings, 6,024 units, all 291 files transcribed, 1,122 readers' wording changes read and checked one by one (spec 4.1). Titles approved by Nikhil |
 | 2 (#678) | App shell from AmritBani: look, home layout, themes, settings | Done Dec 1 (420417b), 4 tests pass. Checked by Nikhil on his iPhone ("looking good"). The photograph of Baba added to home after |
-| 3 (#679) | The prose reader | Built and reviewed Dec 1 (a3dba89; [answers](docs/reviews/2026-12-01-reader-review.md)). Next: Nikhil reads chapters on his phone |
+| 3 (#679) | The prose reader | Done Dec 1 (a3dba89; reviewed, [answers](docs/reviews/2026-12-01-reader-review.md)). Nikhil read chapter 11 on his iPhone ("yes good") |
 | 4 (#680) | Avani Pandya's audio: copies, timings, R2 | Copies made and transcribed Dec 1 (48, AAC 128 kbps, -18 LUFS). Timings being built. R2 needs Nikhil's upload key |
 | 5 (#681) | Chapter 11 end to end on Nikhil's iPhone | To do |
 | 6 (#682) | The other five voices | To do |
@@ -42,8 +42,8 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 
 ## Next
 
-1. Step 1 (#677): when the transcripts finish, run `readers_wording.py` on all 48 readings and work through the review list.
-2. Step 3 (#679): the prose reader. The draft chapter titles go to Nikhil there.
+1. Step 4 (#680): Avani's timings, then the R2 bucket at audio.shirdivani.app and the upload. Nikhil makes the bucket's upload key, as for AmritBani.
+2. Step 5 (#681): chapter 11 end to end on Nikhil's iPhone.
 
 ## Notes for later steps
 
