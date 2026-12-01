@@ -1,0 +1,356 @@
+{
+ "chapters": [
+  1,
+  11
+ ],
+ "text_source": "https://saibaba.org/wp-content/uploads/saisatcharita/satcharitra/sai{n}.html",
+ "readers": {
+  "avani": {
+   "label": "Avani Pandya (shrisaikrupa.com)",
+   "apple_podcasts_id": 1513775027,
+   "feed": "https://anchor.fm/s/20273da8/podcast/rss",
+   "episodes": 49,
+   "hours": 12.8,
+   "first_episode": "Thu, 07 May 2020",
+   "last_episode": "Sun, 10 May 2020",
+   "chapters_1_to_50_missing": [],
+   "epilogue": true,
+   "chapters": {
+    "1": {
+     "episode": "01 Sai Chapter | Shri Sai Satchritra",
+     "seconds": 575,
+     "codec": "mp3",
+     "sample_rate": 44100,
+     "channels": 1,
+     "kbps": 128,
+     "loudness_lufs": -23.3,
+     "text_words": 1154,
+     "heard_words": 1159,
+     "text_heard_pct": 84.7,
+     "heard_in_text_pct": 84.4,
+     "big_differences": []
+    },
+    "11": {
+     "episode": "11 Sai Chapter | Shri Sai Satchritra",
+     "seconds": 784,
+     "codec": "mp3",
+     "sample_rate": 44100,
+     "channels": 1,
+     "kbps": 64,
+     "loudness_lufs": -19.9,
+     "text_words": 1793,
+     "heard_words": 1760,
+     "text_heard_pct": 82.8,
+     "heard_in_text_pct": 84.3,
+     "big_differences": []
+    }
+   }
+  },
+  "omsai": {
+   "label": "Om Sai SatCharitra (reader not named)",
+   "apple_podcasts_id": 1562274717,
+   "feed": "https://anchor.fm/s/55dd4258/podcast/rss",
+   "episodes": 48,
+   "hours": 11.4,
+   "first_episode": "Wed, 07 Apr 2021",
+   "last_episode": "Sun, 21 Sep 2025",
+   "chapters_1_to_50_missing": [],
+   "epilogue": true,
+   "chapters": {
+    "1": {
+     "episode": "Sai SatCharitra Chapter 1 Audio in English",
+     "seconds": 586,
+     "codec": "mp3",
+     "sample_rate": 44100,
+     "channels": 2,
+     "kbps": 260,
+     "loudness_lufs": -17.1,
+     "text_words": 1154,
+     "heard_words": 1260,
+     "text_heard_pct": 90.3,
+     "heard_in_text_pct": 82.7,
+     "big_differences": [
+      {
+       "kind": "replace",
+       "at_text_word": 0,
+       "text_words": 1,
+       "heard_words": 36
+      },
+      {
+       "kind": "replace",
+       "at_text_word": 1148,
+       "text_words": 1,
+       "heard_words": 37
+      }
+     ]
+    },
+    "11": {
+     "episode": "Sai SatCharitra Chapter 11 Audio in English",
+     "seconds": 746,
+     "codec": "mp3",
+     "sample_rate": 44100,
+     "channels": 2,
+     "kbps": 262,
+     "loudness_lufs": -8.4,
+     "text_words": 1793,
+     "heard_words": 1850,
+     "text_heard_pct": 86.9,
+     "heard_in_text_pct": 84.3,
+     "big_differences": [
+      {
+       "kind": "insert",
+       "at_text_word": 0,
+       "text_words": 0,
+       "heard_words": 36
+      },
+      {
+       "kind": "insert",
+       "at_text_word": 1793,
+       "text_words": 0,
+       "heard_words": 33
+      }
+     ]
+    }
+   }
+  },
+  "saianand": {
+   "label": "Sai Anand Foundation (reader not named)",
+   "apple_podcasts_id": 1807284154,
+   "feed": "https://anchor.fm/s/da470038/podcast/rss",
+   "episodes": 51,
+   "hours": 12.0,
+   "first_episode": "Sun, 05 Feb 2023",
+   "last_episode": "Fri, 10 Apr 2026",
+   "chapters_1_to_50_missing": [],
+   "epilogue": true,
+   "chapters": {
+    "1": {
+     "episode": "Chapter 1 - Sai Satcharitra English Audio Book",
+     "seconds": 545,
+     "codec": "aac",
+     "sample_rate": 44100,
+     "channels": 1,
+     "kbps": 128,
+     "loudness_lufs": -21.3,
+     "text_words": 1154,
+     "heard_words": 1211,
+     "text_heard_pct": 85.2,
+     "heard_in_text_pct": 81.2,
+     "big_differences": [
+      {
+       "kind": "replace",
+       "at_text_word": 0,
+       "text_words": 1,
+       "heard_words": 60
+      }
+     ]
+    },
+    "11": {
+     "episode": "Chapter 11 - Sai Satcharitra English Audio Book",
+     "seconds": 832,
+     "codec": "aac",
+     "sample_rate": 44100,
+     "channels": 1,
+     "kbps": 128,
+     "loudness_lufs": -22.0,
+     "text_words": 1793,
+     "heard_words": 1772,
+     "text_heard_pct": 86.1,
+     "heard_in_text_pct": 87.1,
+     "big_differences": []
+    }
+   }
+  },
+  "nergish": {
+   "label": "Nergish Nirmal Udhas",
+   "apple_podcasts_id": 1522577036,
+   "feed": "https://anchor.fm/s/2a9c9288/podcast/rss",
+   "episodes": 48,
+   "hours": 13.7,
+   "first_episode": "Tue, 07 Jul 2020",
+   "last_episode": "Mon, 30 Nov 2020",
+   "chapters_1_to_50_missing": [],
+   "epilogue": true,
+   "chapters": {
+    "1": {
+     "episode": "Sai Satcharitra Chapter 1",
+     "seconds": 578,
+     "codec": "aac",
+     "sample_rate": 48000,
+     "channels": 2,
+     "kbps": 134,
+     "loudness_lufs": -26.0,
+     "text_words": 1154,
+     "heard_words": 1172,
+     "text_heard_pct": 86.2,
+     "heard_in_text_pct": 84.9,
+     "big_differences": []
+    },
+    "11": {
+     "episode": "Sai Satcharitra Chapter 11",
+     "seconds": 793,
+     "codec": "aac",
+     "sample_rate": 48000,
+     "channels": 2,
+     "kbps": 133,
+     "loudness_lufs": -25.9,
+     "text_words": 1793,
+     "heard_words": 1784,
+     "text_heard_pct": 86.7,
+     "heard_in_text_pct": 87.1,
+     "big_differences": []
+    }
+   }
+  },
+  "surekha": {
+   "label": "Surekha Pandurangan",
+   "apple_podcasts_id": 1501840341,
+   "feed": "https://anchor.fm/s/14afd8b8/podcast/rss",
+   "episodes": 53,
+   "hours": 13.6,
+   "first_episode": "Sat, 29 Feb 2020",
+   "last_episode": "Mon, 30 Mar 2020",
+   "chapters_1_to_50_missing": [],
+   "epilogue": true,
+   "chapters": {
+    "1": {
+     "episode": "Sri Sai Satcharitra-Chapter 1",
+     "seconds": 520,
+     "codec": "aac",
+     "sample_rate": 44100,
+     "channels": 2,
+     "kbps": 128,
+     "loudness_lufs": -27.5,
+     "text_words": 1154,
+     "heard_words": 1156,
+     "text_heard_pct": 85.8,
+     "heard_in_text_pct": 85.6,
+     "big_differences": []
+    },
+    "11": {
+     "episode": "Sri Sai Satcharitra-Chapter 11",
+     "seconds": 714,
+     "codec": "aac",
+     "sample_rate": 44100,
+     "channels": 2,
+     "kbps": 128,
+     "loudness_lufs": -27.4,
+     "text_words": 1793,
+     "heard_words": 1773,
+     "text_heard_pct": 84.9,
+     "heard_in_text_pct": 85.9,
+     "big_differences": []
+    }
+   }
+  },
+  "mnm": {
+   "label": "Sai Deodhar (MnM Talkies)",
+   "apple_podcasts_id": 1650739087,
+   "feed": "https://anchor.fm/s/f7558334/podcast/rss",
+   "episodes": 49,
+   "hours": 12.1,
+   "first_episode": "Thu, 20 Oct 2022",
+   "last_episode": "Thu, 28 Sep 2023",
+   "chapters_1_to_50_missing": [],
+   "epilogue": true,
+   "chapters": {
+    "1": {
+     "episode": "Chapter 1",
+     "seconds": 508,
+     "codec": "mp3",
+     "sample_rate": 44100,
+     "channels": 2,
+     "kbps": 128,
+     "loudness_lufs": -16.7,
+     "text_words": 1154,
+     "heard_words": 1160,
+     "text_heard_pct": 84.5,
+     "heard_in_text_pct": 84.1,
+     "big_differences": [
+      {
+       "kind": "replace",
+       "at_text_word": 1050,
+       "text_words": 1,
+       "heard_words": 13
+      }
+     ]
+    },
+    "11": {
+     "episode": "Chapter 11",
+     "seconds": 758,
+     "codec": "mp3",
+     "sample_rate": 44100,
+     "channels": 2,
+     "kbps": 128,
+     "loudness_lufs": -15.1,
+     "text_words": 1793,
+     "heard_words": 1796,
+     "text_heard_pct": 86.3,
+     "heard_in_text_pct": 86.1,
+     "big_differences": []
+    }
+   }
+  },
+  "saai": {
+   "label": "Saai Lakshmi",
+   "apple_podcasts_id": 1517879888,
+   "feed": "https://anchor.fm/s/162da684/podcast/rss",
+   "episodes": 48,
+   "hours": 10.1,
+   "first_episode": "Fri, 27 Mar 2020",
+   "last_episode": "Mon, 06 Jul 2020",
+   "chapters_1_to_50_missing": [],
+   "epilogue": false,
+   "chapters": {
+    "1": {
+     "episode": "Sai Satcharitra - Chapter 1",
+     "seconds": 325,
+     "codec": "aac",
+     "sample_rate": 22050,
+     "channels": 1,
+     "kbps": 69,
+     "loudness_lufs": -35.0,
+     "text_words": 1154,
+     "heard_words": 828,
+     "text_heard_pct": 64.4,
+     "heard_in_text_pct": 89.7,
+     "big_differences": [
+      {
+       "kind": "delete",
+       "at_text_word": 10,
+       "text_words": 317,
+       "heard_words": 0
+      }
+     ]
+    },
+    "11": {
+     "episode": "Sai Satcharitra - Chapter 11",
+     "seconds": 662,
+     "codec": "aac",
+     "sample_rate": 22050,
+     "channels": 1,
+     "kbps": 69,
+     "loudness_lufs": -30.1,
+     "text_words": 1793,
+     "heard_words": 1688,
+     "text_heard_pct": 85.9,
+     "heard_in_text_pct": 91.3,
+     "big_differences": [
+      {
+       "kind": "delete",
+       "at_text_word": 0,
+       "text_words": 19,
+       "heard_words": 0
+      },
+      {
+       "kind": "replace",
+       "at_text_word": 20,
+       "text_words": 20,
+       "heard_words": 1
+      }
+     ]
+    }
+   }
+  }
+ }
+}
