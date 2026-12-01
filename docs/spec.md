@@ -119,6 +119,9 @@ The app icon is designed with Nikhil, as AmritBani's was.
 4. Where at least five of the six voices agree on wording that differs from the page, take their wording.
 5. List places where two to four voices agree for a by-ear check.
 6. Every change in steps 2 to 4 goes into `data/text/corrections.json` with the page's wording, the new wording and the reason (a slip, or how many voices agreed).
+7. Read every proposed change beside what all six voices say there, and keep, fix or reject it (`data/text/readers-check.json`, applied by `apply_readers_check.py`). Added Dec 1: the recognizer makes the same mistake in every voice often enough that counting alone let about 1 change in 12 through wrong.
+
+Results (Dec 1): `readers_wording.py` proposed 1,186 changes after its filters (sound-alike words, glosses in brackets, negations, names, words that move, sentence breaks). Read one by one: 951 kept, 171 fixed, 64 rejected. The text carries 1,122 of the readers' changes and 141 other corrections. About 3,400 places where the voices differ from the page but don't clearly agree stay as printed, listed in `data/text/readers-review.json`.
 
 **Units and IDs:**
 

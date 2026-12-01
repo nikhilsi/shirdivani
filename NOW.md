@@ -8,10 +8,10 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 
 | Step | What | State |
 |---|---|---|
-| 1 (#677) | Text and transcripts: pages, units, corrections, titles | Text pipeline done Dec 1 (d6cb1a2): 48 readings, 6,025 units, 141 corrections, 19 tests pass. The six readings (291 files) are downloaded and being transcribed. Next: the five-of-six wording corrections |
+| 1 (#677) | Text and transcripts: pages, units, corrections, titles | Text done Dec 1: 48 readings, 6,024 units, all 291 files transcribed, 1,122 readers' wording changes read and checked one by one (spec 4.1). Left: Nikhil's OK on the draft titles (with step 3) |
 | 2 (#678) | App shell from AmritBani: look, home layout, themes, settings | Done Dec 1 (420417b), 4 tests pass. Checked by Nikhil on his iPhone ("looking good"). The photograph of Baba added to home after |
-| 3 (#679) | The prose reader | To do |
-| 4 (#680) | Avani Pandya's audio: copies, timings, R2 | To do |
+| 3 (#679) | The prose reader | Built and reviewed Dec 1 (a3dba89; [answers](docs/reviews/2026-12-01-reader-review.md)). Next: Nikhil reads chapters on his phone |
+| 4 (#680) | Avani Pandya's audio: copies, timings, R2 | Copies made and transcribed Dec 1 (48, AAC 128 kbps, -18 LUFS). Timings being built. R2 needs Nikhil's upload key |
 | 5 (#681) | Chapter 11 end to end on Nikhil's iPhone | To do |
 | 6 (#682) | The other five voices | To do |
 | 7 (#683) | The whole book: chapter into chapter, voice picker, downloads, CarPlay check | To do |

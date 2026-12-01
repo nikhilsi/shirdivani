@@ -1,0 +1,7527 @@
+{
+ "about": "Each readers' wording change read beside what all six voices say there: keep, fix (with the corrected wording) or reject. Applied by scripts/apply_readers_check.py.",
+ "verdicts": [
+  {
+   "chapter": "1",
+   "page": "Baba's remedy against the same",
+   "proposed": "Baba's remedy for the same",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "1",
+   "page": "aside, took forcibly the peg",
+   "proposed": "aside, took the peg",
+   "verdict": "fix",
+   "fixed": "aside, forcibly took the peg",
+   "note": "voices keep 'forcibly', moved before 'took'"
+  },
+  {
+   "chapter": "1",
+   "page": "flour? Now please do this",
+   "proposed": "flour? Now do this",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "1",
+   "page": "remove them one per head",
+   "proposed": "remove them by taking one portion per head",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "1",
+   "page": "saying, \"Ladies, are you gone",
+   "proposed": "saying, \"Ladies, have you gone",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "1",
+   "page": "significance too. Sai Baba lived",
+   "proposed": "significance too. Baba lived",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "1",
+   "page": "themselves, went away to the",
+   "proposed": "themselves, went to the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "1",
+   "page": "to write out the work",
+   "proposed": "to write the work",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "Baba sat on the seat and Nanavalli",
+   "proposed": "Baba sat down and Nanavalli",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "Baba seemed outwardly to enjoy",
+   "proposed": "Baba seemed to enjoy",
+   "verdict": "reject",
+   "note": "voices move 'outwardly' outside snippet; dropping it loses a word"
+  },
+  {
+   "chapter": "10",
+   "page": "Baba to take His seat",
+   "proposed": "Baba to resume His seat",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "Baba took or take Him to",
+   "proposed": "Baba took Him to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "He was twenty years old",
+   "proposed": "He was about twenty years old",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "He, the beautiful and handsome",
+   "proposed": "He, the graceful and handsome",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "Sagun Manifestation of",
+   "proposed": "Manifestation of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "Though He possessed the human body, He",
+   "proposed": "Though He acted through the body, He",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "You may do or attend to",
+   "proposed": "You may attend to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "a minute without thinking. If you",
+   "proposed": "a minute. If you",
+   "verdict": "reject",
+   "note": "voices reorder outside snippet; proposal drops 'without thinking'"
+  },
+  {
+   "chapter": "10",
+   "page": "attentively the greatness, grandeur of",
+   "proposed": "attentively the, grandeur of",
+   "verdict": "fix",
+   "fixed": "attentively the grandeur of",
+   "note": "stray comma"
+  },
+  {
+   "chapter": "10",
+   "page": "being, were and are indeed miserable",
+   "proposed": "being, were indeed unfortunate",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "curiosity, many careful observers kept",
+   "proposed": "curiosity, many observers kept",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "desire, anger, and other feelings",
+   "proposed": "desire, anger, envy and other feelings",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "else one could have known",
+   "proposed": "else one have known",
+   "verdict": "fix",
+   "fixed": "else could one have known",
+   "note": "proposal dropped 'could'"
+  },
+  {
+   "chapter": "10",
+   "page": "language. Letters or learning they",
+   "proposed": "language. Letters of learning they",
+   "verdict": "reject",
+   "note": "or/of near-homophone; page reads correctly"
+  },
+  {
+   "chapter": "10",
+   "page": "love for the disciples. There",
+   "proposed": "love for his disciples. There",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "readers now hear, where and",
+   "proposed": "readers now read, where and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "should, minute my minute, practice",
+   "proposed": "should, minute by minute, practice",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "their devotees and quarrel among",
+   "proposed": "their devotees fall out and quarrel among",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "was a problem how they",
+   "proposed": "was a wonder how they",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "was calm, being thought-free",
+   "proposed": "was calm, and thought-free",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "which he occupied. After sitting",
+   "proposed": "which he had occupied. After sitting",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "will stand in good stead",
+   "proposed": "will stand us in good stead",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "10",
+   "page": "world as naught and Who",
+   "proposed": "world as an illusion and Who",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "11",
+   "page": "Brahman as Bliss. This we",
+   "proposed": "Brahman as pure Bliss. This we",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "11",
+   "page": "Falke felt much disconsolate, and",
+   "proposed": "Falke felt disconsolate, and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "11",
+   "page": "He was extremely forgiving, never",
+   "proposed": "He was ever forgiving, never",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "11",
+   "page": "a small beautiful bed by His",
+   "proposed": "a small mattress by His",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "11",
+   "page": "began to lower and slow down",
+   "proposed": "began to slow down",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "11",
+   "page": "bhaktas and has a bolster",
+   "proposed": "bhaktas and had a bolster",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "11",
+   "page": "fury and the calm.\" In",
+   "proposed": "fury and be calm.\" In",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "11",
+   "page": "going to butcher a goat",
+   "proposed": "going to cut a goat",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "11",
+   "page": "on His sweet will. Sidik",
+   "proposed": "on His will. Sidik",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "11",
+   "page": "simple-hearted devout, Dr. Pandit",
+   "proposed": "simple-hearted, Dr. Pandit",
+   "verdict": "fix",
+   "fixed": "simple-hearted Dr. Pandit",
+   "note": "stray comma"
+  },
+  {
+   "chapter": "11",
+   "page": "so Baba should be approached",
+   "proposed": "so Baba be approached",
+   "verdict": "fix",
+   "fixed": "so should Baba be approached",
+   "note": "proposal dropped 'should'"
+  },
+  {
+   "chapter": "11",
+   "page": "them, as a rest to His back",
+   "proposed": "them, as His back",
+   "verdict": "reject",
+   "note": "voices unclear ('rest as his back'); proposal garbled"
+  },
+  {
+   "chapter": "11",
+   "page": "to His throat. But this",
+   "proposed": "to His neck. But this",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "11",
+   "page": "to their help. So they",
+   "proposed": "to their rescue. So they",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "Baba there again. Being dismayed",
+   "proposed": "Baba there. Being dismayed",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "First they feel for the evil",
+   "proposed": "First they draw the evil",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "If their turn did not come, Baba did not",
+   "proposed": "If their appointed time did not come, they did not",
+   "verdict": "fix",
+   "fixed": "If their appointed time did not come, Baba did not",
+   "note": "'they did not' would make 'they did not remember them'; voices' 'remember Baba' is outside snippet"
+  },
+  {
+   "chapter": "12",
+   "page": "On seeing his wonderful Leela",
+   "proposed": "On seeing this wonderful Leela",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "Shastri chanted his Guru's name",
+   "proposed": "Shastri chanted loudly his Guru's name",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "They are like the Agasti",
+   "proposed": "They are the Agasti",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "Ultimately, leaving all doubt, he",
+   "proposed": "Ultimately, leaving aside all doubt, he",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "and the kernel was distributed",
+   "proposed": "and the pulp was distributed",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "and then getting up stood there",
+   "proposed": "and then stood there",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "awake; but though awake, how could",
+   "proposed": "awake; but, how could",
+   "verdict": "fix",
+   "fixed": "awake; but how could",
+   "note": "stray comma"
+  },
+  {
+   "chapter": "12",
+   "page": "bathed, wore sacred clothes, and",
+   "proposed": "bathed, wore fresh clothes, and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "caste and ideas about sacredness, he fell flat at his",
+   "proposed": "caste and sacredness, he fell at his",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "dependent.\" But as a great",
+   "proposed": "dependent.\" But since a great",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "devotees, He spent His stock",
+   "proposed": "devotees, He gave His stock",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "distance, and joining his hands",
+   "proposed": "distance, and after joining his hands",
+   "verdict": "fix",
+   "fixed": "distance, and after joining his palms",
+   "note": "voices say 'palms'"
+  },
+  {
+   "chapter": "12",
+   "page": "examine Baba's hand or palm and requested Him to",
+   "proposed": "examine Baba's palm and asked Him to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "existence) or like the Sun to the darkness",
+   "proposed": "existence) or the Sun to destroy the darkness",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "he so wished. They could",
+   "proposed": "he so. They could",
+   "verdict": "reject",
+   "note": "voices change 'even if' outside snippet; proposal garbled"
+  },
+  {
+   "chapter": "12",
+   "page": "him to make a bow, nor",
+   "proposed": "him to bow, nor",
+   "verdict": "fix",
+   "fixed": "him to bow down, nor",
+   "note": "voices say 'bow down'"
+  },
+  {
+   "chapter": "12",
+   "page": "his devotion to Sai Baba",
+   "proposed": "his devotion for Sai Baba",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "home when Baba ordered him",
+   "proposed": "home when he ordered him",
+   "verdict": "fix",
+   "fixed": "home when He ordered him",
+   "note": "He means Baba, capitalize"
+  },
+  {
+   "chapter": "12",
+   "page": "no Baba on the seat, but saw his late",
+   "proposed": "no Baba, but his late",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "so by Baba; so everything depended of Baba's will",
+   "proposed": "so by him; so everything depended on Baba's divine will",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "the afternoon. Very soon Baba sat",
+   "proposed": "the afternoon. Baba sat",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "this, he saw Sai Baba",
+   "proposed": "this, he again saw Sai Baba",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "to the persons present in",
+   "proposed": "to the people present in",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "town, where the experienced the same state of a fortnight",
+   "proposed": "town, where he remained in the same state for a fortnight",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "unfinished, he forthwith started with",
+   "proposed": "unfinished, he started with",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "12",
+   "page": "with divine lustre, He loved",
+   "proposed": "with divine aura, He loved",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "Doctors administered syringes which produced",
+   "proposed": "Doctors administered injections which produced",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "Laxmi temple, when he found",
+   "proposed": "Laxmi temple, where he found",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "Sai, the friend of those",
+   "proposed": "Sai, the welfare of those",
+   "verdict": "reject",
+   "note": "voices restructure the sentence; 'the welfare of those' is nonsense"
+  },
+  {
+   "chapter": "13",
+   "page": "Though I have become a Fakir",
+   "proposed": "Though I am a Fakir",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "a small bag of groundnuts",
+   "proposed": "a small pouch of groundnuts",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "ache for fourteen years. None",
+   "proposed": "ache for about fourteen years. None",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "and fell on Baba's Feet",
+   "proposed": "and fell at Baba's Feet",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "are well off, we do",
+   "proposed": "are well, we do",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "as a fatal aggravation of",
+   "proposed": "as a cause for fatal aggravation of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "at the force of Baba's",
+   "proposed": "at the power of Baba's",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "devotees, but grateful remembrance, unchanging",
+   "proposed": "devotees, but remembrance, unchanging",
+   "verdict": "fix",
+   "fixed": "devotees, but remembrance, unswerving",
+   "note": "voices say 'unswerving', not 'unchanging'"
+  },
+  {
+   "chapter": "13",
+   "page": "intense pain, and torture, by rolling",
+   "proposed": "intense pain, by rolling",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "it. Baba then said, \"Now your",
+   "proposed": "it. Baba declared, \"Now your",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "meanwhile other persons, who had",
+   "proposed": "meanwhile other people, who had",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "suffered from intense stomach-pain",
+   "proposed": "suffered from acute stomach-pain",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "the wonderful effect of Baba's",
+   "proposed": "the wonderful and potent effect of Baba's",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "these stories go to show, that",
+   "proposed": "these stories show, that",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "was not at first disposed to",
+   "proposed": "was not disposed to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "was to have recourse to",
+   "proposed": "was to take recourse to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "what Baba had said for",
+   "proposed": "what Baba has said for",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "when the bag was finished, Baba",
+   "proposed": "when the nuts were finished, Baba",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "13",
+   "page": "words of hope and mercy, the",
+   "proposed": "words of mercy, the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "He had got cattle, horses",
+   "proposed": "He had cattle, horses",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "If you daily hear the",
+   "proposed": "If you hear the",
+   "verdict": "reject",
+   "note": "voices move 'daily' outside snippet; dropping it loses a word"
+  },
+  {
+   "chapter": "14",
+   "page": "Ruttonji the yadi or memo of",
+   "proposed": "Ruttonji the memo of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "a few remarks about Dakshina",
+   "proposed": "a few points about Dakshina",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "after receiving thousands and thousands of Rupees",
+   "proposed": "after receiving 1000s and 1000s of Rupees",
+   "verdict": "reject",
+   "note": "recognizer numerals; same words"
+  },
+  {
+   "chapter": "14",
+   "page": "and Baba and provided in",
+   "proposed": "and Baba had provided in",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "and he pondered much over",
+   "proposed": "and he thought much over",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "asked it from certain devotees",
+   "proposed": "asked it of certain devotees",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "but inwardly, and really he was",
+   "proposed": "but inwardly, he was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "cautious and gain the object",
+   "proposed": "cautious and achieve the object",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "coolie-saint wellknown to the people of Nanded",
+   "proposed": "coolie-saint of Nanded",
+   "verdict": "fix",
+   "fixed": "a well-known saint of Nanded and worked as a porter",
+   "note": "voices: 'a well known saint of Nanded and worked as a porter'"
+  },
+  {
+   "chapter": "14",
+   "page": "did not accept anything. He",
+   "proposed": "did not take anything. He",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "due time afterwards, he was",
+   "proposed": "due time, he was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "from others. From some, He",
+   "proposed": "from others. Of some, He",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "fruits. With great respect he then",
+   "proposed": "fruits. With reverence he then",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "gain our end and aim of life",
+   "proposed": "gain our goal of life",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "give back hundred times more",
+   "proposed": "give back 100 times more",
+   "verdict": "reject",
+   "note": "recognizer numerals; same words"
+  },
+  {
+   "chapter": "14",
+   "page": "handed, and they, therefore, placed",
+   "proposed": "handed, and, therefore, placed",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "have sought anxiously Your Feet; please, therefore, do not",
+   "proposed": "have sought Your Feet; please, do not",
+   "verdict": "fix",
+   "fixed": "have anxiously sought Your Feet; please do not",
+   "note": "proposal dropped 'anxiously'; stray comma"
+  },
+  {
+   "chapter": "14",
+   "page": "he says amongst other things, as follows",
+   "proposed": "he says, as follows",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "holder without a male issue. Ruttonji",
+   "proposed": "holder without an issue. Ruttonji",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "holy place and to a",
+   "proposed": "holy place or to a",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "identify Himself heart and soul with anybody",
+   "proposed": "identify Himself with anybody",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "it, nor from all the",
+   "proposed": "it, nor of all the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "naturally sweet in and out. His various",
+   "proposed": "naturally sweet. His various",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "necklace, are ugly and useless",
+   "proposed": "necklace, are futile and useless",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "reminded him somehow of it",
+   "proposed": "reminded him of it",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "should ask them for it",
+   "proposed": "should ask for it",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "so is the house of a man",
+   "proposed": "so is a man",
+   "verdict": "reject",
+   "note": "voices say 'a householder'; result 'a man or house-holder' not spoken"
+  },
+  {
+   "chapter": "14",
+   "page": "something, preferably coin or money. In",
+   "proposed": "something, preferably money. In",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "that He has already received",
+   "proposed": "that He had already received",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "that he went to Shirdi",
+   "proposed": "that he had come to Shirdi",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "them to get or borrow",
+   "proposed": "them to beg or borrow",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "troubled Him by bringing all",
+   "proposed": "troubled Him with bringing all",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "very prosperous. To all outward",
+   "proposed": "very prosperous. In all outward",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "who brought costly and rich",
+   "proposed": "who brought any costly and rich",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "with those from whom He",
+   "proposed": "with those of whom He",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "14",
+   "page": "word did turn out true and",
+   "proposed": "word did come true and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "15",
+   "page": "Haridasas, while performing the Kirtan",
+   "proposed": "Haridasas, while doing the Kirtan",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "15",
+   "page": "am here bodily, still I",
+   "proposed": "am here physically, still I",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "15",
+   "page": "and some others, his main stories and so",
+   "proposed": "and some, his main theme and so",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "15",
+   "page": "as a candidate in the",
+   "proposed": "as a temporary employee in the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "15",
+   "page": "by his personal talks and by",
+   "proposed": "by his word of mouth and by",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "15",
+   "page": "name.\" As good luck would",
+   "proposed": "name.\" As luck would",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "15",
+   "page": "on his trunk and head",
+   "proposed": "on his torso and head",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "15",
+   "page": "pheta etc, doff all that",
+   "proposed": "pheta etc, lay off all that",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "15",
+   "page": "resolved to economize, cut down",
+   "proposed": "resolved to, cut down",
+   "verdict": "fix",
+   "fixed": "resolved to cut down",
+   "note": "stray comma"
+  },
+  {
+   "chapter": "15",
+   "page": "things while performing the Kirtan",
+   "proposed": "things while doing the Kirtan",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "15",
+   "page": "to place everywhere singing the",
+   "proposed": "to place singing the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "15",
+   "page": "was once performing his Kirtan",
+   "proposed": "was once doing his Kirtan",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "15",
+   "page": "wherever you will, over the",
+   "proposed": "wherever you wish, over the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "Baba, please show me the",
+   "proposed": "Baba, please give me the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "How can be, whose mind",
+   "proposed": "How can he, whose mind",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "I shall immediately show you",
+   "proposed": "I shall show you",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "Jnana. So I show to",
+   "proposed": "Jnana. So forthwith I show to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "Masjid at this time, could",
+   "proposed": "Masjid at that time, could",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "Self chooses, by him It is gained. To him",
+   "proposed": "Self chooses, gains It. To him",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "and behave in this world",
+   "proposed": "and behave living in this world",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "any other thinks, is qualified",
+   "proposed": "any other thing, is qualified",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "come and press Me for",
+   "proposed": "come and ask Me for",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "dearth of persons asking for",
+   "proposed": "dearth of people asking for",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "end;and who does not",
+   "proposed": "end;and does not",
+   "verdict": "fix",
+   "fixed": "end; and does not",
+   "note": "add missing space after semicolon"
+  },
+  {
+   "chapter": "16-17",
+   "page": "feeling of disgust with the",
+   "proposed": "feeling of non attachment with the",
+   "verdict": "fix",
+   "fixed": "feeling of non-attachment with the",
+   "note": "hyphenate non-attachment"
+  },
+  {
+   "chapter": "16-17",
+   "page": "get rid completely of your",
+   "proposed": "get rid of your",
+   "verdict": "fix",
+   "fixed": "completely get rid of your",
+   "note": "voices put 'completely' before 'get rid'"
+  },
+  {
+   "chapter": "16-17",
+   "page": "hermitages and remaining in solitude, try to get",
+   "proposed": "hermitages and in solitude, in order to get",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "is restrained, his senses being under control",
+   "proposed": "is restrained, has his senses under control",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "it a lucky and auspicious",
+   "proposed": "it a fortunate and auspicious",
+   "verdict": "fix",
+   "fixed": "it is a fortunate and auspicious",
+   "note": "all voices say 'it is a'"
+  },
+  {
+   "chapter": "16-17",
+   "page": "made in meek and humble spirit",
+   "proposed": "made in a humble spirit",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "no one could, by his",
+   "proposed": "no one can, by his",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "nor by much learning. He",
+   "proposed": "nor by learning. He",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "other talk or affair and thus",
+   "proposed": "other talk and thus",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "person more liberal and benevolent",
+   "proposed": "person more generous and benevolent",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "sense-objects their paths. He",
+   "proposed": "sense-objects are their paths. He",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "things, but as persons interested in",
+   "proposed": "things, but people interested in",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "to receive what I give. If you",
+   "proposed": "to receive my gift. If you",
+   "verdict": "fix",
+   "fixed": "to receive My gift. If you",
+   "note": "capitalize My (Baba speaking)"
+  },
+  {
+   "chapter": "16-17",
+   "page": "want to get to the Self",
+   "proposed": "want to reach the Self",
+   "verdict": "fix",
+   "fixed": "want to reach the goal of Self",
+   "note": "voices say 'reach the goal of'"
+  },
+  {
+   "chapter": "16-17",
+   "page": "wealth, houses, field and lands",
+   "proposed": "wealth, houses, and lands",
+   "verdict": "fix",
+   "fixed": "wealth, houses and lands",
+   "note": "drop serial comma left by deletion"
+  },
+  {
+   "chapter": "16-17",
+   "page": "who comes here to Me",
+   "proposed": "who comes to Me",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "with great labour and pains",
+   "proposed": "with great effort and pains",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "16-17",
+   "page": "without removing away his attachment",
+   "proposed": "without removing his attachment",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "Baba to feed the determination",
+   "proposed": "Baba to amplify the determination",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "Budhakowshik Rishi composed his celebrated",
+   "proposed": "Budhakowshik Rishi published his celebrated",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "Hemadpant bowed before Baba and",
+   "proposed": "Hemadpant bowed down to Baba and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "His instructions. To some, He gave them in person",
+   "proposed": "His instructions. He gave in person",
+   "verdict": "reject",
+   "note": "hybrid breaks sense with following 'To others by visions'"
+  },
+  {
+   "chapter": "18-19",
+   "page": "I shall just do my",
+   "proposed": "I shall do my",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "If his evil actions have come",
+   "proposed": "If his demerits have come",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "If you always tolerate such",
+   "proposed": "If you tolerate such",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "Just at that time the",
+   "proposed": "Just at this time the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "My Guru and served him. This Saburi",
+   "proposed": "My Guru. This Saburi",
+   "verdict": "reject",
+   "note": "fix drops 'served'; voices say 'and served My Guru', context before unclear"
+  },
+  {
+   "chapter": "18-19",
+   "page": "Who is Existence, Knowledge and",
+   "proposed": "Who is pure consciousness, Knowledge and",
+   "verdict": "fix",
+   "fixed": "Who is Pure Consciousness, Knowledge and",
+   "note": "capitalize to match Knowledge and Bliss"
+  },
+  {
+   "chapter": "18-19",
+   "page": "a way of obliges the",
+   "proposed": "a way he obliges the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "all this quantity into the",
+   "proposed": "all this into the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "and its luster. He, who",
+   "proposed": "and its sight. He, who",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "and was just passing Booty's",
+   "proposed": "and was passing Booty's",
+   "verdict": "fix",
+   "fixed": "and was passing by Booty's",
+   "note": "all voices say 'passing by'"
+  },
+  {
+   "chapter": "18-19",
+   "page": "are general and invaluable. If",
+   "proposed": "are general welfare and invaluable. If",
+   "verdict": "fix",
+   "fixed": "are of general welfare and invaluable. If",
+   "note": "voices say 'are of general welfare'"
+  },
+  {
+   "chapter": "18-19",
+   "page": "are. Standing or staying in your",
+   "proposed": "are. Standing in your",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "at once. If you say that",
+   "proposed": "at once. You may say that",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "at you similarly. Sitting in",
+   "proposed": "at you. Sitting in",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "bitter but wholesome medicines down",
+   "proposed": "bitter but beneficial medicines down",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "brings on hatred and ill-will",
+   "proposed": "brings on ill-will",
+   "verdict": "fix",
+   "fixed": "brings on ill feelings",
+   "note": "voices say 'ill feelings', not 'ill-will'"
+  },
+  {
+   "chapter": "18-19",
+   "page": "by addressing her as follows",
+   "proposed": "by addressing as follows",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "chunam and eat the pan",
+   "proposed": "chunam and have the pan",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "felt the want or absence of",
+   "proposed": "felt the absence of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "had talked and started to",
+   "proposed": "had talked about and started to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "have gone there. Immediately after",
+   "proposed": "have gone up there. Immediately after",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "if anyone trusting in this, sits",
+   "proposed": "if anyone believing this, sits",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "into His hand a handful",
+   "proposed": "into His palm a handful",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "it is gorging dung. Your conduct",
+   "proposed": "it is gulping filth. Your conduct",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "it to out heart's content",
+   "proposed": "it to our heart's content",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "limit, nor restriction to His",
+   "proposed": "limit, nor any restriction to His",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "lodging and left off taking any",
+   "proposed": "lodging and stopped taking any",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "many songs; and why was",
+   "proposed": "many songs; but why was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "means of earth, water and",
+   "proposed": "means of, water and",
+   "verdict": "fix",
+   "fixed": "means of water and",
+   "note": "stray comma left by deletion"
+  },
+  {
+   "chapter": "18-19",
+   "page": "meditate on the Lord, Who is",
+   "proposed": "meditate on god, Who is",
+   "verdict": "fix",
+   "fixed": "meditate on God, Who is",
+   "note": "capitalize God"
+  },
+  {
+   "chapter": "18-19",
+   "page": "of love nay, he was",
+   "proposed": "of love or say, he was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "of the river bank, by",
+   "proposed": "of the bank, by",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "on You entirely, She has",
+   "proposed": "on You, She has",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "six Shastras, are necessary. Have",
+   "proposed": "six Shastras, is necessary. Have",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "strangers for sitting and resting. If",
+   "proposed": "strangers for resting. If",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "that Baba read and understood all",
+   "proposed": "that Baba understood all",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "the other side. She gives",
+   "proposed": "the other. She gives",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "them; and gives His teachings",
+   "proposed": "them; and His teachings",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "to bed, be thought - \"To",
+   "proposed": "to bed, he thought - \"To",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "to feel a sort of joy while hearing them. Then Shama",
+   "proposed": "to feel joy on hearing all these. Then Shama",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "to tell what they had",
+   "proposed": "to tell baba what they had",
+   "verdict": "fix",
+   "fixed": "to tell Baba what they had",
+   "note": "capitalize Baba"
+  },
+  {
+   "chapter": "18-19",
+   "page": "unfinished portion turned up. He",
+   "proposed": "unfinished portion opened up. He",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "unnecessary tortures and hastening your death? You are really My Mother",
+   "proposed": "unnecessary tortures? You are My Mother",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "uttered these last words, the",
+   "proposed": "uttered these words, the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "was not limited. To remove",
+   "proposed": "was not localized. To remove",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "was omnipresent, occupying land, air, country, world, light",
+   "proposed": "was omnipresent, transcending land, air, world, light",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "were all loudly singing the",
+   "proposed": "were all singing the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "18-19",
+   "page": "your coming here. How should",
+   "proposed": "your coming over here. How should",
+   "verdict": "fix",
+   "fixed": "you are coming over here. How should",
+   "note": "voices say 'you are coming', not 'your'"
+  },
+  {
+   "chapter": "2",
+   "page": "Gujarathi; some Nos. of Sainath",
+   "proposed": "Gujarathi; some numbers. of Sainath",
+   "verdict": "reject",
+   "note": "'Nos.' is read aloud as 'numbers'; not a text change"
+  },
+  {
+   "chapter": "2",
+   "page": "His boundless and natural self-realization",
+   "proposed": "His boundless self-realization",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "2",
+   "page": "I forgot thirst and hunger",
+   "proposed": "I forgot my thirst and hunger",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "2",
+   "page": "Kathamrit, the sweet life and",
+   "proposed": "Kathamrit, the life and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "2",
+   "page": "Sai Baba, really all the world becomes or assumes the",
+   "proposed": "Sai Baba, all the world assumes the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "2",
+   "page": "as well measure the depth",
+   "proposed": "as well be able to measure the depth",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "2",
+   "page": "did not get down at Dadar",
+   "proposed": "did not stop at Dadar",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "2",
+   "page": "most difficult, though one may",
+   "proposed": "most difficult, one may",
+   "verdict": "fix",
+   "fixed": "most difficult; one may",
+   "note": "dropping 'though' leaves a comma splice"
+  },
+  {
+   "chapter": "2",
+   "page": "non-attachment of dispassion towards",
+   "proposed": "non-attachment or dispassion towards",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "2",
+   "page": "of these grand miracles of",
+   "proposed": "of these miracles of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "2",
+   "page": "other saints, then how can",
+   "proposed": "other saints, otherwise how can",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "2",
+   "page": "the aspiring public. The stories",
+   "proposed": "the aspiring people. The stories",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "2",
+   "page": "told him my plan. He",
+   "proposed": "told him about my plan. He",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "2",
+   "page": "was a Prant Officer, was",
+   "proposed": "was a divisional Officer, was",
+   "verdict": "fix",
+   "fixed": "was a Divisional Officer, was",
+   "note": "mixed capitalization"
+  },
+  {
+   "chapter": "20",
+   "page": "Bhau, go to take your",
+   "proposed": "Bhau, go home to take your",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "20",
+   "page": "Upanishads, which occur in the",
+   "proposed": "Upanishads, which are in the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "20",
+   "page": "V.Pradhan next day gave him",
+   "proposed": "V.Pradhan gave him",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "20",
+   "page": "and came with the old",
+   "proposed": "and came in the old",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "20",
+   "page": "and her jovial temperament, Das",
+   "proposed": "and her happy temperament, Das",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "20",
+   "page": "and the acceptance were all",
+   "proposed": "and the deal were all",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "20",
+   "page": "as she did the previous",
+   "proposed": "as she was the previous",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "20",
+   "page": "contains many hints which show",
+   "proposed": "contains many facts which show",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "20",
+   "page": "enjoy your dishes\". In this",
+   "proposed": "enjoy your meal\". In this",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "20",
+   "page": "help of the actress Maya, He",
+   "proposed": "help of Maya, He",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "20",
+   "page": "language, and brief out its",
+   "proposed": "language, and bring out its",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "20",
+   "page": "of this nature\", but Das",
+   "proposed": "of this mystic nature\", but Das",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "20",
+   "page": "part of the Actor in",
+   "proposed": "part of an Actor in",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "20",
+   "page": "people who went present then",
+   "proposed": "people who were present then",
+   "verdict": "fix",
+   "fixed": "people who were present there",
+   "note": "voices say 'there', not 'then'"
+  },
+  {
+   "chapter": "20",
+   "page": "performance. He therefore consulted some",
+   "proposed": "performance. He consulted some",
+   "verdict": "fix",
+   "fixed": "performance. On being dissatisfied, he consulted some",
+   "note": "voices add 'On being dissatisfied'"
+  },
+  {
+   "chapter": "20",
+   "page": "person getting luckily good dishes to",
+   "proposed": "person getting delicious dishes to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "20",
+   "page": "physical position advanced in it",
+   "proposed": "physical position given in it",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "20",
+   "page": "very kind and loving looks",
+   "proposed": "very kind gracious and loving looks",
+   "verdict": "fix",
+   "fixed": "very kind, gracious and loving looks",
+   "note": "add comma between adjectives"
+  },
+  {
+   "chapter": "20",
+   "page": "were its ends and borders etc",
+   "proposed": "were its borders etc",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "20",
+   "page": "with His fingers. The love",
+   "proposed": "with His own hands. The love",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "21",
+   "page": "Saints and profit thereby. In illustration of",
+   "proposed": "Saints and benefit thereby. As an illustration of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "21",
+   "page": "a time, night and day, for going",
+   "proposed": "a time, for going",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "21",
+   "page": "also took some part in",
+   "proposed": "also took part in",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "21",
+   "page": "but for some reason or",
+   "proposed": "but for one reason or",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "21",
+   "page": "eyes were appeased, he was",
+   "proposed": "eyes were satisfied and, he was",
+   "verdict": "fix",
+   "fixed": "eyes were satisfied and he was",
+   "note": "stray comma after 'and'"
+  },
+  {
+   "chapter": "21",
+   "page": "glance, and playful word; so",
+   "proposed": "glance, and potent word; so",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "21",
+   "page": "heart and profit thereby",
+   "proposed": "heart and benefit thereby",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "21",
+   "page": "judge, to have recourse to",
+   "proposed": "judge, to take recourse to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "21",
+   "page": "not get this contact of",
+   "proposed": "not get such contact of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "21",
+   "page": "of tears of joy and his",
+   "proposed": "of tears and his",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "21",
+   "page": "steep and impassible, and no",
+   "proposed": "steep and difficult, and no",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "21",
+   "page": "these significant signs and words, which",
+   "proposed": "these significant words, which",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "21",
+   "page": "wanted is Loving Devotion. Consider",
+   "proposed": "wanted is full Devotion. Consider",
+   "verdict": "fix",
+   "fixed": "wanted is Full Devotion. Consider",
+   "note": "match page capitalization of the phrase"
+  },
+  {
+   "chapter": "21",
+   "page": "when he went there, he",
+   "proposed": "when he reached there, he",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "Baba and taking His leave",
+   "proposed": "Baba and after taking His leave",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "Baba was deeply confirmed",
+   "proposed": "Baba was confirmed",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "Baba's name on the way",
+   "proposed": "Baba's name all the way",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "Following this clue, let us try to see Baba's Light. Look at",
+   "proposed": "Following this instance, let us see Baba's form. Look at",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "His wonderful natural knowledge and",
+   "proposed": "His wonderful knowledge and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "On the right toe are",
+   "proposed": "On the toe are",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "Tell him boldly \"Let us",
+   "proposed": "Tell him \"Let us",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "a bit moved here or",
+   "proposed": "a bit moving here or",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "and on a part of it a",
+   "proposed": "and on it a",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "and then, somehow or other, he got",
+   "proposed": "and then, he got",
+   "verdict": "fix",
+   "fixed": "and then he got",
+   "note": "drop stray comma left by deletion"
+  },
+  {
+   "chapter": "22",
+   "page": "aperture eagerly and after concentratedly, the distant",
+   "proposed": "aperture eagerly, the distant",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "by close and long contact the meaning of Baba's words and",
+   "proposed": "by close contact with baba the meaning of his words and",
+   "verdict": "fix",
+   "fixed": "by close contact with Baba the meaning of His words and",
+   "note": "capitalize Baba and His"
+  },
+  {
+   "chapter": "22",
+   "page": "cannot but know and look at",
+   "proposed": "cannot but only look at",
+   "verdict": "fix",
+   "fixed": "cannot know but only look at",
+   "note": "voices say 'cannot know but only'"
+  },
+  {
+   "chapter": "22",
+   "page": "could experience one or all of these. Sometimes",
+   "proposed": "could experience these. Sometimes",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "got down slowly from the waist",
+   "proposed": "got down the waist",
+   "verdict": "fix",
+   "fixed": "slowly came down the waist",
+   "note": "voices say 'slowly came down'"
+  },
+  {
+   "chapter": "22",
+   "page": "leave off adventurous fights and killings and",
+   "proposed": "leave off killings and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "night he ran back, remembering and",
+   "proposed": "night he retreated, remembering and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "of warning as follows:-\"Do you",
+   "proposed": "of warning:-\"Do you",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "others moved noiselessly and took",
+   "proposed": "others moved quietly and took",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "our mind, beyond our intellect and",
+   "proposed": "our mind, intellect and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "passed away. Then Amir was",
+   "proposed": "passed away. Now Amir was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "placed His protecting hand on",
+   "proposed": "placed His hand on",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "saw the coil of a serpent there, moving",
+   "proposed": "saw the serpent coiled up there, moving",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "some serpent had come there. Amir",
+   "proposed": "some serpent there. Amir",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "still and only moved its",
+   "proposed": "still and moved its",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "the left arm like fist He",
+   "proposed": "the left fist He",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "the only means of their happiness. They know",
+   "proposed": "the only refuge. They know",
+   "verdict": "fix",
+   "fixed": "their only refuge. They know",
+   "note": "voices say 'their only refuge'"
+  },
+  {
+   "chapter": "22",
+   "page": "the persons there felt relieved",
+   "proposed": "the persons present there felt relieved",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "they sat quiet in the",
+   "proposed": "they sat in the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "us turn for a moment to Baba's",
+   "proposed": "us turn to Baba's",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "very often easily. Amir stayed",
+   "proposed": "very often. Amir stayed",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "warded them off in time",
+   "proposed": "warded them in time",
+   "verdict": "reject",
+   "note": "'warded them in time' is broken; voices unclear (warn/want/bought)"
+  },
+  {
+   "chapter": "22",
+   "page": "was sitting unobserved. It began",
+   "proposed": "was sitting unnoticed. It began",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "was the deciding factor and the chief",
+   "proposed": "was the command the chief",
+   "verdict": "fix",
+   "fixed": "was the command, the chief",
+   "note": "add comma for apposition"
+  },
+  {
+   "chapter": "22",
+   "page": "was very plain. In this",
+   "proposed": "was very direct. In this",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "who can gauge or measure His",
+   "proposed": "who can measure His",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "with a rustling sound which",
+   "proposed": "with a hissing sound which",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "22",
+   "page": "without Baba's leave, and prayed",
+   "proposed": "without Baba's permission, and prayed",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "23",
+   "page": "After a time Baba became",
+   "proposed": "After a while when Baba became",
+   "verdict": "fix",
+   "fixed": "After a while Baba became",
+   "note": "fixed doubles 'when' with following text"
+  },
+  {
+   "chapter": "23",
+   "page": "Chapter we will deal with",
+   "proposed": "Chapter we deal with",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "23",
+   "page": "a desire in listening to",
+   "proposed": "a desire or interest in listening to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "23",
+   "page": "a story grander than that. Once Shama",
+   "proposed": "a story more interesting than this. Once Shama",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "23",
+   "page": "a thought arose in his mind",
+   "proposed": "a thought crossed his mind",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "23",
+   "page": "baba - \"Your nectarlike word is",
+   "proposed": "baba - \"Your word is",
+   "verdict": "fix",
+   "fixed": "Baba - \"Your word is",
+   "note": "capitalize Baba"
+  },
+  {
+   "chapter": "23",
+   "page": "kill it while this pure",
+   "proposed": "kill it but this pure",
+   "verdict": "fix",
+   "fixed": "kill it but this",
+   "note": "voices drop 'pure' too"
+  },
+  {
+   "chapter": "23",
+   "page": "little finger of the hand was stung and the",
+   "proposed": "little finger was bitten and the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "23",
+   "page": "noon, Baba respectfully called Bade",
+   "proposed": "noon, Baba called Bade",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "23",
+   "page": "not to go up and",
+   "proposed": "not to rise up and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "23",
+   "page": "of merits on our account",
+   "proposed": "of merits in our account",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "23",
+   "page": "of violence, he made himself",
+   "proposed": "of violence, still he made himself",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "23",
+   "page": "saw the Lord in all",
+   "proposed": "saw the god in all",
+   "verdict": "fix",
+   "fixed": "saw the God in all",
+   "note": "capitalize God"
+  },
+  {
+   "chapter": "23",
+   "page": "should move in the home, but should",
+   "proposed": "should move around in the house, but should",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "23",
+   "page": "the right hand of Sai",
+   "proposed": "the right side of Sai",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "23",
+   "page": "the way, how to behave",
+   "proposed": "the way, to behave",
+   "verdict": "fix",
+   "fixed": "the way to behave",
+   "note": "drop stray comma"
+  },
+  {
+   "chapter": "23",
+   "page": "their former limited life is",
+   "proposed": "their former bound and limited life is",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "23",
+   "page": "they do and eat etc. We",
+   "proposed": "they do etc. We",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "23",
+   "page": "to remember ever the Feet",
+   "proposed": "to remember the Feet",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "23",
+   "page": "was being removed to that",
+   "proposed": "was being taken to that",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "23",
+   "page": "was the most proper thing. None He",
+   "proposed": "was the virtue. None He",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "23",
+   "page": "whenever he was going away. Such",
+   "proposed": "whenever he went away. Such",
+   "verdict": "fix",
+   "fixed": "whenever he went away from the Masjid. Such",
+   "note": "all voices add 'from the Masjid'"
+  },
+  {
+   "chapter": "23",
+   "page": "would pass off soon. His",
+   "proposed": "would pass away soon. His",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "24",
+   "page": "Baba as the chooses, as",
+   "proposed": "Baba as he chooses, as",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "24",
+   "page": "Baba is close by, the question",
+   "proposed": "Baba is present, the question",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "24",
+   "page": "I just dreamt a dream",
+   "proposed": "I just had a dream",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "24",
+   "page": "a golden city to enjoy",
+   "proposed": "a golden estate to enjoy",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "24",
+   "page": "a way an offering to",
+   "proposed": "a way by making an offering to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "24",
+   "page": "accompained with gestures, it was",
+   "proposed": "accompained with good gestures, it was",
+   "verdict": "fix",
+   "fixed": "accompanied with good gestures, it was",
+   "note": "fix 'accompained' typo"
+  },
+  {
+   "chapter": "24",
+   "page": "and he was here chewing",
+   "proposed": "and he came here chewing",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "24",
+   "page": "and stalls on the street, and",
+   "proposed": "and stalls in the open street, and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "24",
+   "page": "and was snoring. Seeing this",
+   "proposed": "and was soon snoring. Seeing this",
+   "verdict": "fix",
+   "fixed": "and was soon snoring. On seeing this",
+   "note": "voices say 'On seeing this'"
+  },
+  {
+   "chapter": "24",
+   "page": "do you thrust this bad",
+   "proposed": "do you shoulder this bad",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "24",
+   "page": "even repeat distinctly Vishnu-Sahastra",
+   "proposed": "even repeat Vishnu-Sahastra",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "24",
+   "page": "had known a bit of the Omniscient",
+   "proposed": "had known the Omniscient",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "24",
+   "page": "he should first be remembered",
+   "proposed": "he should be remembered",
+   "verdict": "fix",
+   "fixed": "first He should be remembered",
+   "note": "voices put 'first' before; capitalize He"
+  },
+  {
+   "chapter": "24",
+   "page": "in them, sees God nowhere",
+   "proposed": "in them, finds God nowhere",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "24",
+   "page": "in this catastrophe; and they",
+   "proposed": "in this crisis; and they",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "24",
+   "page": "is there is this matter",
+   "proposed": "is there in this matter",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "24",
+   "page": "matter was, when to the",
+   "proposed": "matter was, and to the",
+   "verdict": "fix",
+   "fixed": "matter was, and to",
+   "note": "page doubles 'the' after the snippet; drop one"
+  },
+  {
+   "chapter": "24",
+   "page": "not mind, if they were",
+   "proposed": "not mind, even if they were",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "24",
+   "page": "others present near me",
+   "proposed": "others present around me",
+   "verdict": "fix",
+   "fixed": "others present around me at the time of my meals",
+   "note": "voices add 'at the time of my meals'"
+  },
+  {
+   "chapter": "24",
+   "page": "stand before or face Baba. Then",
+   "proposed": "stand before Baba. Then",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "24",
+   "page": "wait and see. Fortunately, Baba's",
+   "proposed": "wait and watch. Fortunately, Baba's",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "24",
+   "page": "want to gain their welfare",
+   "proposed": "want to accomplish or gain their welfare",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "24",
+   "page": "was crowded more or less; but on",
+   "proposed": "was crowded; but on",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "24",
+   "page": "was simple, rough and straightforward",
+   "proposed": "was simple, rustic and straightforward",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "25",
+   "page": "He thought about this and",
+   "proposed": "He thought over this and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "25",
+   "page": "Self), and who is the able refuge of",
+   "proposed": "Self), and the sole refuge of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "25",
+   "page": "a mistake in consulting Baba",
+   "proposed": "a mistake by consulting Baba",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "25",
+   "page": "began and from that time",
+   "proposed": "began and since that time",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "25",
+   "page": "box and prayed for pardon",
+   "proposed": "box and asked for pardon",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "25",
+   "page": "done and ultimately in due",
+   "proposed": "done and in due",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "25",
+   "page": "flesh, but wonder of wonders! It did",
+   "proposed": "flesh, but! It did",
+   "verdict": "fix",
+   "fixed": "flesh, but it did",
+   "note": "fixed garbled ('but! It'); voices 'but it did'"
+  },
+  {
+   "chapter": "25",
+   "page": "me very much",
+   "proposed": "me very disturbed",
+   "verdict": "reject",
+   "note": "hybrid 'upset me very disturbed' is ungrammatical"
+  },
+  {
+   "chapter": "25",
+   "page": "now and let him not bother",
+   "proposed": "now and not bother",
+   "verdict": "fix",
+   "fixed": "and not bother",
+   "note": "voices drop 'now' too"
+  },
+  {
+   "chapter": "25",
+   "page": "our thoughts, good or otherwise and make",
+   "proposed": "our thoughts, and make",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "25",
+   "page": "read it please. I speak",
+   "proposed": "read it. I speak",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "25",
+   "page": "salvation and happiness. Destroy completely",
+   "proposed": "salvation and bliss. Destroy completely",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "25",
+   "page": "sweets, but its mother gives",
+   "proposed": "sweets, but his mother gives",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "25",
+   "page": "to your junior wife. This",
+   "proposed": "to your younger wife. This",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "25",
+   "page": "trading in grain, rice, wheat",
+   "proposed": "trading in, rice, wheat",
+   "verdict": "fix",
+   "fixed": "trading in rice, wheat",
+   "note": "stray comma left by deletion"
+  },
+  {
+   "chapter": "25",
+   "page": "up. The rice in the",
+   "proposed": "up. The rise in the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "25",
+   "page": "wants to catch the sky",
+   "proposed": "wants to reach the sky",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "25",
+   "page": "when he came with it",
+   "proposed": "when he went with it",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "25",
+   "page": "year 1895, when the Rama",
+   "proposed": "year 1895, ad when the Rama",
+   "verdict": "fix",
+   "fixed": "year 1895 A.D., when the Rama",
+   "note": "write A.D., not recognizer 'ad'"
+  },
+  {
+   "chapter": "26",
+   "page": "Baba's grace and with pitchers of water which they poured over his",
+   "proposed": "Baba's grace after sprinkling water over his",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "Pitale family, husband, wife and others",
+   "proposed": "Pitale family, and others",
+   "verdict": "fix",
+   "fixed": "Pitale family and others",
+   "note": "drop stray comma"
+  },
+  {
+   "chapter": "26",
+   "page": "You must enjoy the fruit",
+   "proposed": "You must bear the fruit",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "a very Sattwik lady, simple",
+   "proposed": "a very pious lady, simple",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "about his behaviour",
+   "proposed": "about his conduct",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "and taking presents and fruit",
+   "proposed": "and taking offerings and fruit",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "as You will and wish. Let",
+   "proposed": "as You wish. Let",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "assured him fearlessness and confirmed",
+   "proposed": "assured him and confirmed",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "began to foam and his",
+   "proposed": "began to throw foam and his",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "best to bring him to his senses",
+   "proposed": "best to revive his senses",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "desperate and to end his",
+   "proposed": "desperate and in order to end his",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "finish up your store of the fruit",
+   "proposed": "finish up the fruit",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "for His help. Baba then",
+   "proposed": "for His kind help. Baba then",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "henceforth, leave off all doubts",
+   "proposed": "henceforth, leave all doubts",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "many friends and relations bound for",
+   "proposed": "many friends bound for",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "nervous and excited. The boy",
+   "proposed": "nervous and upset. The boy",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "omniscient and liberal. Your father was pure, devout and",
+   "proposed": "omniscient and gracious. Your father was, devout and",
+   "verdict": "fix",
+   "fixed": "omniscient and gracious. Your father was devout and",
+   "note": "stray comma left by deletion"
+  },
+  {
+   "chapter": "26",
+   "page": "our head on his toes",
+   "proposed": "our head at his toes",
+   "verdict": "fix",
+   "fixed": "our head at His feet",
+   "note": "voices say 'at his feet', not 'toes'"
+  },
+  {
+   "chapter": "26",
+   "page": "our mind, turn it inward, give",
+   "proposed": "our mind, inward, give",
+   "verdict": "reject",
+   "note": "hybrid 'Introvert our mind, inward' is broken; voices change 'Introvert' outside snippet"
+  },
+  {
+   "chapter": "26",
+   "page": "remind you to your duties",
+   "proposed": "remind you of your duties",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "says, use hot water in",
+   "proposed": "says, use water in",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "scale and gave Baba excellent",
+   "proposed": "scale and offered to Baba excellent",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "seriously about that, she was",
+   "proposed": "seriously about this, she was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "sick son on Baba's Feet",
+   "proposed": "sick son at Baba's Feet",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "smilingly said - \"Are not all",
+   "proposed": "smilingly said - \"have not all",
+   "verdict": "fix",
+   "fixed": "smilingly said - \"Have not all",
+   "note": "capitalize Have"
+  },
+  {
+   "chapter": "26",
+   "page": "that as that was his first trip to Shirdi",
+   "proposed": "that as this was his first visit to Shirdi",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "the rupees, appraise properly and take",
+   "proposed": "the rupees, and take",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "therefrom and from others that Baba, by His touch",
+   "proposed": "therefrom and others that Baba, with His touch",
+   "verdict": "fix",
+   "fixed": "from the kirtans and others that Baba, with His touch",
+   "note": "voices say 'from the kirtans', not 'therefrom'"
+  },
+  {
+   "chapter": "26",
+   "page": "worshipped them accordingly till his",
+   "proposed": "worshipped them till his",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "26",
+   "page": "worst and be decided to",
+   "proposed": "worst and he decided to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "His seat, came to the",
+   "proposed": "His seat, to the",
+   "verdict": "reject",
+   "note": "hybrid 'descended from His seat, to the' is broken"
+  },
+  {
+   "chapter": "27",
+   "page": "Nam, and coming to His",
+   "proposed": "Nam, and after coming back to His",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "Ramadasi you are! You ought",
+   "proposed": "Ramadasi you! You ought",
+   "verdict": "fix",
+   "fixed": "Ramadasi are you! You ought",
+   "note": "voices say 'are you'; fixed dropped the verb"
+  },
+  {
+   "chapter": "27",
+   "page": "Shama with all fury. He",
+   "proposed": "Shama with full fury. He",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "While reading daily such books",
+   "proposed": "While reading such books",
+   "verdict": "fix",
+   "fixed": "While reading such books daily",
+   "note": "voices move 'daily' after 'books'"
+  },
+  {
+   "chapter": "27",
+   "page": "after a some days came",
+   "proposed": "after a few days came",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "all the sattwik emotions, viz",
+   "proposed": "all the true and pious emotions, viz",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "and prostrated himself before Baba",
+   "proposed": "and prostrated before Baba",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "and stayed for some time",
+   "proposed": "and stayed there for some time",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "and the study of Vishnu",
+   "proposed": "and the significance of Vishnu",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "and thus got the book",
+   "proposed": "and thus took away the book",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "appear as affair, but really",
+   "proposed": "appear as a polite gesture, but really",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "before Baba. Really a man",
+   "proposed": "before Baba. A man",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "closed his reading and went",
+   "proposed": "closed his book and went",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "disciple. How forcible and effective were",
+   "proposed": "disciple. How effective were",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "had this procedure been not gone through, the importance",
+   "proposed": "had this incident not happened, the importance",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "heart and found lodgement there",
+   "proposed": "heart and remained there",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "his head on the Guru's",
+   "proposed": "his head at the Guru's",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "in plenty for money, but",
+   "proposed": "in plenty with money, but",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "in us regard for Your",
+   "proposed": "in us reverence for Your",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "it and profit thereby, and",
+   "proposed": "it and benefit thereby, and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "let their prana be steady",
+   "proposed": "let their breath be steady",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "mind is impure and your",
+   "proposed": "mind is agitated and your",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "of this woman so sweet",
+   "proposed": "of this lady so sweet",
+   "verdict": "fix",
+   "fixed": "brought by this lady so sweet",
+   "note": "voices say 'brought by this lady'"
+  },
+  {
+   "chapter": "27",
+   "page": "of, what in technically called",
+   "proposed": "of, what is technically called",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "present and who wanted to",
+   "proposed": "present and wanted to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "soft and sweet words? You",
+   "proposed": "soft and tender words? You",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "that critical time, I hugged",
+   "proposed": "that critical moment, I hugged",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "the book be not returned",
+   "proposed": "the book was not returned",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "these emotions develop in you",
+   "proposed": "these emotions grow in you",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "to take some religious books",
+   "proposed": "to take to baba some religious books",
+   "verdict": "reject",
+   "note": "would duplicate 'to Baba', which stays later in the sentence"
+  },
+  {
+   "chapter": "27",
+   "page": "to the goal of self",
+   "proposed": "to the path of self",
+   "verdict": "fix",
+   "fixed": "the path of self",
+   "note": "voices say 'on the path', drop 'to'"
+  },
+  {
+   "chapter": "27",
+   "page": "was a mad, obstinate and",
+   "proposed": "was a bad tempered, obstinate and",
+   "verdict": "fix",
+   "fixed": "was a bad-tempered, obstinate and",
+   "note": "hyphenate bad-tempered"
+  },
+  {
+   "chapter": "27",
+   "page": "was ultimately compromised. The question",
+   "proposed": "was ultimately settled. The question",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "will be gained, your mind",
+   "proposed": "will be achieved, your mind",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "27",
+   "page": "you should covet this book",
+   "proposed": "you should possess this book",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "Megha was surprised to see",
+   "proposed": "Megha was pleasantly surprised to see",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "a vision. Early one morning",
+   "proposed": "a vision. One morning",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "and he pined to go",
+   "proposed": "and he decided to go",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "audience while making the kirtan",
+   "proposed": "audience while doing the kirtan",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "carry on, as a wirepuller, all the",
+   "proposed": "carry on, all the",
+   "verdict": "reject",
+   "note": "voices move 'as a wirepuller' before 'I', outside snippet; change would drop it"
+  },
+  {
+   "chapter": "28",
+   "page": "clerk). He got the contact of",
+   "proposed": "clerk). He came in baba's contact of",
+   "verdict": "reject",
+   "note": "garbled ('baba's contact of Baba'); following 'Baba' is outside the snippet"
+  },
+  {
+   "chapter": "28",
+   "page": "coming here. So get away",
+   "proposed": "coming here. Just get away",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "curtain was let down, but",
+   "proposed": "curtain was down, but",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "expense the usual funeral dinner",
+   "proposed": "expense the funeral dinner",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "got him taught the Sandhya",
+   "proposed": "got him the Sandhya",
+   "verdict": "fix",
+   "fixed": "taught him the Sandhya",
+   "note": "voices: 'taught him', not 'got him'"
+  },
+  {
+   "chapter": "28",
+   "page": "head was only drenched but the body",
+   "proposed": "head was drenched while the body",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "over his corpse and said",
+   "proposed": "over his mortal remains and said",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "people to run into debt for taking His darshan",
+   "proposed": "people to borrow or take loan for His darshan",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "purchased some select fruits, when",
+   "proposed": "purchased some fruits, when",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "sent him again, saying that",
+   "proposed": "sent him back again, saying that",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "the third and bigger 'sparrow'. Megha",
+   "proposed": "the third 'sparrow'. Megha",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "thought it was a vision",
+   "proposed": "thought it to be a vision",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "to be freed from his bath saying",
+   "proposed": "to be spared from this bath saying",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "to the full or whole bath",
+   "proposed": "to the whole bath",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "undergo this operation, but at",
+   "proposed": "undergo this, but at",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "wait. She threw up the curtain with her hand and entered",
+   "proposed": "wait. She lifted up the curtain and entered",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "was so much enrapt with the scenery",
+   "proposed": "was so wrapped in the scenery",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "were a surprise to both",
+   "proposed": "were a pleasant surprise to both",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "28",
+   "page": "were devout, decided to go",
+   "proposed": "were devout, persons decided to go",
+   "verdict": "fix",
+   "fixed": "were devout persons, decided to go",
+   "note": "comma misplaced around 'persons'"
+  },
+  {
+   "chapter": "28",
+   "page": "what was passing in Lakshamichand's mind",
+   "proposed": "what was going on in the mind",
+   "verdict": "fix",
+   "fixed": "what was going on in the mind of Lakshamichand",
+   "note": "fixed dropped the name voices keep"
+  },
+  {
+   "chapter": "28",
+   "page": "worshipped Baba in two places",
+   "proposed": "worshipped Baba at two places",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "Baba exhibit for His Bhaktas",
+   "proposed": "Baba exhibit towards His Bhaktas",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "Baba so near, he said",
+   "proposed": "Baba so close, he said",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "Baba with a hope that",
+   "proposed": "Baba with the hope that",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "Baba's Feet sprang in his mind",
+   "proposed": "Baba's Feet descended on his mind",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "Your Feet and why should",
+   "proposed": "Your Feet then why should",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "a great sage named Sai",
+   "proposed": "a great saint named Sai",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "and devout, and her seeing",
+   "proposed": "and devout, woman and her seeing",
+   "verdict": "reject",
+   "note": "voices add 'a' before 'very', outside snippet; 'very simple and devout woman' alone is ungrammatical"
+  },
+  {
+   "chapter": "29",
+   "page": "appease on your marriage and other",
+   "proposed": "appease on marriage occasion and other",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "as they had not to",
+   "proposed": "as they did not to",
+   "verdict": "fix",
+   "fixed": "as they did not",
+   "note": "voices: 'did not suffer'; 'to' dropped"
+  },
+  {
+   "chapter": "29",
+   "page": "be a hallucination of her",
+   "proposed": "be a creation of her",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "began to stare at it",
+   "proposed": "began to gaze at it",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "but the chief lady or",
+   "proposed": "but the lady or",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "down, and opening his eyes",
+   "proposed": "down, and after opening his eyes",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "got a wonderful vision in",
+   "proposed": "got a strange vision in",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "he turned, lo, Ramadas was",
+   "proposed": "he turned, around lo, Ramadas was",
+   "verdict": "fix",
+   "fixed": "he turned around, lo, Ramadas was",
+   "note": "comma misplaced after 'turned'"
+  },
+  {
+   "chapter": "29",
+   "page": "home safe and sound, thinking of",
+   "proposed": "home safe, thinking of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "house a coin of rupee consecrated",
+   "proposed": "house a rupee consecrated",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "how could it be saved",
+   "proposed": "how could he be saved",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "inwardly they craved for money. Three",
+   "proposed": "inwardly they desired money. Three",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "mind. He poohpoohed her, saying",
+   "proposed": "mind. He ignored her, saying",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "one night as follows :- He was",
+   "proposed": "one night:- He was",
+   "verdict": "fix",
+   "fixed": "one night. He was",
+   "note": "'as follows' dropped, so ':-' no longer fits"
+  },
+  {
+   "chapter": "29",
+   "page": "opened them, he saw that",
+   "proposed": "opened them, again he saw that",
+   "verdict": "fix",
+   "fixed": "opened them again, he saw that",
+   "note": "'again' belongs with 'opened them'; comma misplaced"
+  },
+  {
+   "chapter": "29",
+   "page": "presence, as dry grass before",
+   "proposed": "presence, as happens to dry grass before",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "showed their skill there. A",
+   "proposed": "showed their talent there. A",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "successful in both. Thus he",
+   "proposed": "successful in it also. Thus he",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "the police had fallen down",
+   "proposed": "the police fallen down",
+   "verdict": "reject",
+   "note": "weak 'had' after 'police' likely swallowed by recognizer; result ungrammatical"
+  },
+  {
+   "chapter": "29",
+   "page": "this, his grabbing and doubting tendencies",
+   "proposed": "this, his doubting tendencies",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "to 20 and even Rs",
+   "proposed": "to 20 or even Rs",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "vegetables, and arranging 'shidha' (ghee",
+   "proposed": "vegetables, and after arranging 'shidha' (ghee",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "was very liberal and who distributed money",
+   "proposed": "was very generous and distributed money",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "when all the persons assembled in",
+   "proposed": "when all assembled in",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "when he heard of this from",
+   "proposed": "when he learned this from",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "29",
+   "page": "who was calm and composed, and who",
+   "proposed": "who was god realized, and who",
+   "verdict": "fix",
+   "fixed": "who was God-realized, and who",
+   "note": "capitalize God, hyphen as in book's 'God-realization'"
+  },
+  {
+   "chapter": "3",
+   "page": "I took up the pen",
+   "proposed": "I took the pen",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "3",
+   "page": "They suffered in silence this nuisance",
+   "proposed": "They suffered this nuisance",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "3",
+   "page": "a difficult job? Who can",
+   "proposed": "a difficult task? Who can",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "3",
+   "page": "and solely devoted my self to the",
+   "proposed": "and solely to the",
+   "verdict": "fix",
+   "fixed": "and devoted my self solely to the",
+   "note": "proposal dropped 'devoted my self'"
+  },
+  {
+   "chapter": "3",
+   "page": "at peace and happy. In fact",
+   "proposed": "at peace. In fact",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "3",
+   "page": "but he always thinks of",
+   "proposed": "but he constantly thinks of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "3",
+   "page": "complete faith, it will be",
+   "proposed": "complete faith, he will be",
+   "verdict": "reject",
+   "note": "'if it has' upstream stays; 'it has ... he will be' mismatches"
+  },
+  {
+   "chapter": "3",
+   "page": "her child and feeds it",
+   "proposed": "her child beforehand and feeds it",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "3",
+   "page": "her child beautifully dressed and",
+   "proposed": "her child well dressed and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "3",
+   "page": "knows the knack of getting",
+   "proposed": "knows the ways of getting",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "3",
+   "page": "should be meek and humble",
+   "proposed": "should be modest and humble",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "3",
+   "page": "some days, and when they",
+   "proposed": "some days, in silence and when they",
+   "verdict": "fix",
+   "fixed": "some days in silence, and when they",
+   "note": "comma belongs after 'in silence'"
+  },
+  {
+   "chapter": "3",
+   "page": "their fields by day and",
+   "proposed": "their fields during the day and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "3",
+   "page": "tried to come in and trouble the",
+   "proposed": "tried to trouble the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "30",
+   "page": "Her who that Baba was",
+   "proposed": "Her who this Baba was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "30",
+   "page": "Tree). Drinking this nectar of",
+   "proposed": "Tree). Drinking in or devouring this nectar of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "30",
+   "page": "Vani and searching for the",
+   "proposed": "Vani and while searching for the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "30",
+   "page": "after meals when Baba appeared",
+   "proposed": "after meals Baba appeared",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "30",
+   "page": "as he knew not His",
+   "proposed": "as he did not His",
+   "verdict": "fix",
+   "fixed": "as he did not have His",
+   "note": "voices: 'did not have His address'; 'have' dropped"
+  },
+  {
+   "chapter": "30",
+   "page": "aspirants. Now to the story",
+   "proposed": "aspirants. Now we come to the story",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "30",
+   "page": "calls anybody for an interview makes the",
+   "proposed": "calls anybody to him also makes the",
+   "verdict": "fix",
+   "fixed": "calls anybody to Him also makes the",
+   "note": "Him capitalized for Baba"
+  },
+  {
+   "chapter": "30",
+   "page": "dream, exactly tallied with those",
+   "proposed": "dream, exactly with those",
+   "verdict": "fix",
+   "fixed": "dream, tallied exactly with those",
+   "note": "voices: 'tallied exactly'; proposal dropped 'tallied'"
+  },
+  {
+   "chapter": "30",
+   "page": "elder brother promised to fulfill",
+   "proposed": "elder brother had promised to fulfill",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "30",
+   "page": "for the saint's visit, the",
+   "proposed": "for the visit, the",
+   "verdict": "fix",
+   "fixed": "for the visit to the saint, the",
+   "note": "voices keep 'to the saint'; proposal dropped it"
+  },
+  {
+   "chapter": "30",
+   "page": "had he and who would undertake this",
+   "proposed": "had he to undertake this",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "30",
+   "page": "might be that Baba, to",
+   "proposed": "might be this Baba, to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "30",
+   "page": "more devotees that were drawn",
+   "proposed": "more devotees who were drawn",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "30",
+   "page": "offer them in person at the",
+   "proposed": "offer them at the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "30",
+   "page": "said that he was taking",
+   "proposed": "said that while he was taking",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "30",
+   "page": "that if the son got",
+   "proposed": "that if her son got",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "30",
+   "page": "the Goddess. Then after taking",
+   "proposed": "the Goddess. Thus after taking",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "30",
+   "page": "the priest came to Kakaji's house",
+   "proposed": "the priest reached Kakaji's house",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "30",
+   "page": "was told that his mother's",
+   "proposed": "was told about his mother's",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "30",
+   "page": "whence he had come, and",
+   "proposed": "whence he come, and",
+   "verdict": "fix",
+   "fixed": "whence did he come, and",
+   "note": "voices: 'whence did he come'; proposal ungrammatical"
+  },
+  {
+   "chapter": "30",
+   "page": "will go himself and see",
+   "proposed": "will go on his own wish and see",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "30",
+   "page": "with all that, he was",
+   "proposed": "with all this, he was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "30",
+   "page": "wonderful coincidence is this",
+   "proposed": "wonderful coincidence was this",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "Baba prescribed that remedy and",
+   "proposed": "Baba prescribed this remedy and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "Derveshis were first much dejected",
+   "proposed": "Derveshis were much dejected",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "and he that meditates otherwise",
+   "proposed": "and he who meditates otherwise",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "and was just taking out",
+   "proposed": "and was taking out",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "at any or the last moment. All",
+   "proposed": "at any moment. All",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "fierce, besides, disease ridden. So",
+   "proposed": "fierce, besides, being disease ridden. So",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "for a good reason. The",
+   "proposed": "for a reason. The",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "for being saved. It is",
+   "proposed": "for being delivered from demerits. It is",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "here to rest your unsteady",
+   "proposed": "here to bring your unsteady",
+   "verdict": "reject",
+   "note": "voices add 'to rest' after 'mind', outside snippet; change alone breaks the sense"
+  },
+  {
+   "chapter": "31",
+   "page": "not be puzzled when the",
+   "proposed": "not be perplexed or perturbed when the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "of certain persons and a",
+   "proposed": "of certain devotees and a",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "of the people of Bhutan",
+   "proposed": "of the local people of Bhutan",
+   "verdict": "fix",
+   "fixed": "of the local people",
+   "note": "all voices drop 'of Bhutan'"
+  },
+  {
+   "chapter": "31",
+   "page": "realise the end of your life. Being desireless, begin from",
+   "proposed": "realise the goal of your life. Begin from",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "some urgent business here, I",
+   "proposed": "some urgent work here, I",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "steps, it was taken aback on account",
+   "proposed": "steps, it retreated on account",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "terrified by many causes. Hence constant",
+   "proposed": "terrified by death. Hence constant",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "that he up his ghost",
+   "proposed": "that he gave up his ghost",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "the presence, and with the blessings of Baba",
+   "proposed": "the presence, of Baba",
+   "verdict": "fix",
+   "fixed": "the presence of Baba",
+   "note": "stray comma"
+  },
+  {
+   "chapter": "31",
+   "page": "unique. Even a cruel animal like",
+   "proposed": "unique. Even an animal like",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "what he looks for.\" We",
+   "proposed": "what he longs for.\" We",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "will get peace.\" Seeing that",
+   "proposed": "will get eternal peace.\" Seeing that",
+   "verdict": "fix",
+   "fixed": "will get eternal peace.\" On seeing that",
+   "note": "voices: 'On seeing that'"
+  },
+  {
+   "chapter": "31",
+   "page": "with its fierce face turned",
+   "proposed": "with its agonized face turned",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "with the lovely sight, pure water",
+   "proposed": "with the serenity, pure water",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "words, Mankar came to the",
+   "proposed": "words, Mankar went to the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "31",
+   "page": "you and destroy your sorrows",
+   "proposed": "you and will destroy your sorrows",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "Baba made one Mrs. Ghokhale",
+   "proposed": "Baba made Mrs. Ghokhale",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "If there is no moisture of food in",
+   "proposed": "If there be no food in",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "In the Darbar of Shri",
+   "proposed": "In the life story of Shri",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "Offers of bread and food should",
+   "proposed": "Offers of food should",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "Then to! The Guru at once came and",
+   "proposed": "Then lo! The Guru came and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "beyond, treading which there is",
+   "proposed": "beyond, treading where there is",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "bookish knowledge is worthless and",
+   "proposed": "bookish knowledge alone is worthless and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "can only he had with",
+   "proposed": "can only be had with",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "he cannot go to his destination",
+   "proposed": "he cannot reach his destination",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "his offer and went away. Without doing",
+   "proposed": "his offer. Without doing",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "my home and property, mother and",
+   "proposed": "my home, mother and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "of God turned up, and",
+   "proposed": "of God came up, and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "of my Bhagwan, the aptitude",
+   "proposed": "of my lord and, the aptitude",
+   "verdict": "fix",
+   "fixed": "of my Lord, and the aptitude",
+   "note": "comma misplaced; Lord capitalized"
+  },
+  {
+   "chapter": "32",
+   "page": "patient. Again we did not",
+   "proposed": "patient. Again my companions did not",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "returned and taking me out",
+   "proposed": "returned and after taking me out",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "should embrace his neck and remain staring at",
+   "proposed": "should embrace him and keep staring at",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "strangers to pity and kindness. The",
+   "proposed": "strangers to kindness. The",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "stroking my body with his",
+   "proposed": "stroking my head with his",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "suitable reception. Biding his own time, the Vanjari",
+   "proposed": "suitable reception. The Vanjari",
+   "verdict": "reject",
+   "note": "voices put 'at the right time' after 'appeared', outside snippet; change would drop the timing"
+  },
+  {
+   "chapter": "32",
+   "page": "this matter, the story which",
+   "proposed": "this matter, through the story which",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "to seek anything, but everything became clear to me",
+   "proposed": "to seek everything became to me",
+   "verdict": "reject",
+   "note": "voices: 'nothing to seek ... to me as clear as'; changes fall outside snippet, result garbled"
+  },
+  {
+   "chapter": "32",
+   "page": "twice the whole of this",
+   "proposed": "twice the total of this",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "was moved with the Vanjari's",
+   "proposed": "was moved by the Vanjari's",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "you going?\". \"To search the woods",
+   "proposed": "you going?\". \"In the woods",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "32",
+   "page": "yourselves unnecessarily at this sultry noon-time",
+   "proposed": "yourselves unnecessarily during this hot noon-time",
+   "verdict": "fix",
+   "fixed": "yourselves unnecessarily during this hot noon sun",
+   "note": "all six voices say 'noon sun', not 'noon-time'"
+  },
+  {
+   "chapter": "33",
+   "page": "83) dated Ist June 1936",
+   "proposed": "83) dated first June 1936",
+   "verdict": "fix",
+   "fixed": "83) dated 1st June 1936",
+   "note": "'first' is the reading of '1st'; keep numeral form"
+  },
+  {
+   "chapter": "33",
+   "page": "He spent a lot on charity",
+   "proposed": "He spent on charity",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "I attended my call of",
+   "proposed": "I attended call of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "Rs. nine to one Laxmibai",
+   "proposed": "Rs. nine coins to one Laxmibai",
+   "verdict": "fix",
+   "fixed": "nine coins to one Laxmibai",
+   "note": "voices: 'gave nine coins', no 'Rs.'"
+  },
+  {
+   "chapter": "33",
+   "page": "So much about the spiritual",
+   "proposed": "So besides the spiritual",
+   "verdict": "reject",
+   "note": "'besides' needs the period after 'Udi' (outside snippet) to become a comma; fragment otherwise"
+  },
+  {
+   "chapter": "33",
+   "page": "Udi. The burden of the",
+   "proposed": "Udi. The meaning of the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "all the evil taints of our",
+   "proposed": "all the blemishes of our",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "and next by cart from Jalgaon",
+   "proposed": "and next from Jalgaon",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "applied on the seat of pain, and",
+   "proposed": "applied on the point of pain, and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "as he took out his fingers",
+   "proposed": "as he moved his fingers",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "brooklet. The drive took the",
+   "proposed": "brooklet. The man took the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "clear and sweet tones",
+   "proposed": "clear and tender tones",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "could not come. Within a",
+   "proposed": "could not. Within a",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "devotion and bhajan, was called",
+   "proposed": "devotion and style, was called",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "did not get the darshan",
+   "proposed": "did not have the darshan",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "fuel He threw in the",
+   "proposed": "fuel He put in the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "gave him again three rupees",
+   "proposed": "gave him three rupees",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "him and that amount was",
+   "proposed": "him and this amount was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "him by signs that as",
+   "proposed": "him by gesture that as",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "him, but the peon satisfied him",
+   "proposed": "him, but he satisfied him",
+   "verdict": "fix",
+   "fixed": "him, but he satisfied Ramgirbuva",
+   "note": "voices name Ramgirbuva, not 'him'"
+  },
+  {
+   "chapter": "33",
+   "page": "in a hard plight. To",
+   "proposed": "in a plight. To",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "is more that 100 miles distant from Shirdi",
+   "proposed": "is more than 100 miles from Shirdi",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "many times forty rupees per month and also",
+   "proposed": "many times more and also",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "me on. I was in terror. On the",
+   "proposed": "me on. On the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "most serious and all were",
+   "proposed": "most serious condition and all were",
+   "verdict": "reject",
+   "note": "voices add 'in the/a' before 'most', article unclear; proposal ungrammatical"
+  },
+  {
+   "chapter": "33",
+   "page": "much. All ordinary remedies gave",
+   "proposed": "much. All possible remedies gave",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "need not worry, as everything",
+   "proposed": "need not care, as everything",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "on us imperishable happiness. Their",
+   "proposed": "on us invaluable happiness. Their",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "one and shows how they",
+   "proposed": "one and illustrates how they",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "remedies but they proved in vain",
+   "proposed": "remedies but in vain",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "take some little of it",
+   "proposed": "take some of it",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "talisman and always wore it",
+   "proposed": "talisman and wore it",
+   "verdict": "fix",
+   "fixed": "talisman and wore it always",
+   "note": "voices: 'wore it always'; proposal dropped 'always'"
+  },
+  {
+   "chapter": "33",
+   "page": "than rupees ten. Then he",
+   "proposed": "than rupees. Then he",
+   "verdict": "fix",
+   "fixed": "than ten rupees. Then he",
+   "note": "voices: 'ten rupees'; proposal dropped 'ten'"
+  },
+  {
+   "chapter": "33",
+   "page": "the body, and was He",
+   "proposed": "the body, or was He",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "the time mentioned in the",
+   "proposed": "the time indicated in the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "them and the peon asked Ramgirbuva",
+   "proposed": "them and he asked Ramgirbuva",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "to return within a week",
+   "proposed": "to return after a week",
+   "verdict": "reject",
+   "note": "voices also drop 'not' before 'expected', outside snippet; alone this reverses the meaning"
+  },
+  {
+   "chapter": "33",
+   "page": "to sit just inside the",
+   "proposed": "to sit inside the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "to their Bhaktas! I merely",
+   "proposed": "to their devotees! I merely",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "to write the well-known",
+   "proposed": "to write a well-known",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "turban and well equipped with",
+   "proposed": "turban and equipped with",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "turning to get up when Shama",
+   "proposed": "turning to climb up again when Shama",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "up some earth from the",
+   "proposed": "up some dust from the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "visit. He smarted in his mind as he",
+   "proposed": "visit. He got very restless as he",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "wanted to din into the",
+   "proposed": "wanted to repeat into the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "was very clever he got",
+   "proposed": "was very efficient he got",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "33",
+   "page": "with water in the mouth as holy",
+   "proposed": "with water as holy",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "God nor Lord. I am",
+   "proposed": "God nor master. I am",
+   "verdict": "fix",
+   "fixed": "God nor Master. I am",
+   "note": "capitalized like the page's 'Lord'"
+  },
+  {
+   "chapter": "34",
+   "page": "Him to stop the pain",
+   "proposed": "Him to seize the pain",
+   "verdict": "fix",
+   "fixed": "Him to cease the pain",
+   "note": "'seize' is the recognizer's spelling of 'cease'"
+  },
+  {
+   "chapter": "34",
+   "page": "a voice crying out,\"Still you",
+   "proposed": "a voice,\"Still you",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "an intimate Bhakta of Baba",
+   "proposed": "an intimate devotee of Baba",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "and Protector, always think of",
+   "proposed": "and Protector, think of",
+   "verdict": "reject",
+   "note": "voices move 'always' after 'Him', outside snippet; change would drop it"
+  },
+  {
+   "chapter": "34",
+   "page": "and even an operation. There was",
+   "proposed": "and even surgery. There was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "and rest yourself in the",
+   "proposed": "and rest in the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "but he found no relief",
+   "proposed": "but he had no relief",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "days as predicted by Baba",
+   "proposed": "days as assured by Baba",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "determination was taken, the fever",
+   "proposed": "determination was done, the fever",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "down and ease us\". Baba",
+   "proposed": "down and comfort us\". Baba",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "ears. He therefore, dropped the",
+   "proposed": "ears. He, dropped the",
+   "verdict": "fix",
+   "fixed": "ears. Therefore he dropped the",
+   "note": "voices: 'Therefore he'; stray comma"
+  },
+  {
+   "chapter": "34",
+   "page": "from and mixing it with",
+   "proposed": "from and after mixing it with",
+   "verdict": "fix",
+   "fixed": "from him and after mixing it with",
+   "note": "voices: 'from him'; 'him' missing"
+  },
+  {
+   "chapter": "34",
+   "page": "going on, one Abdul, who",
+   "proposed": "going on, Abdul, who",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "had a good sleep. Next",
+   "proposed": "had a sound sleep. Next",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "her limbs got shrunk and contracted and",
+   "proposed": "her limbs contracted and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "himself and his brothers, the medical practitioners",
+   "proposed": "himself and medical practitioners",
+   "verdict": "fix",
+   "fixed": "along with his relatives and medical practitioners",
+   "note": "voices: 'the doctor along with his relatives'; comma after this span is now stray"
+  },
+  {
+   "chapter": "34",
+   "page": "his work of training, his foot",
+   "proposed": "his work, his foot",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "in his bladder. Such stones",
+   "proposed": "in his kidney. Such stones",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "our father and master; she will",
+   "proposed": "our father; she will",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "relief and there was no end",
+   "proposed": "relief and no end",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "remember Him often. He, who",
+   "proposed": "remember Him constantly. He, who",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "said,\"Lie calmly here and",
+   "proposed": "said,\"Lie down calmly here and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "see her at the hearth and preparing tea",
+   "proposed": "see her in the kitchen preparing tea",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "taken in, than perspiration set",
+   "proposed": "taken in, perspiration set",
+   "verdict": "reject",
+   "note": "weak 'than' after 'No sooner... taken in' likely swallowed by recognizer; result ungrammatical"
+  },
+  {
+   "chapter": "34",
+   "page": "that exactly at the time",
+   "proposed": "that exactly from the time",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "there at this time. He",
+   "proposed": "there at that time. He",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "today, I start for Shirdi",
+   "proposed": "today, I will start for Shirdi",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "34",
+   "page": "transfer the working of my",
+   "proposed": "transfer the balance of my",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "He rendered most excellent and disinterested service. Every",
+   "proposed": "He rendered excellent and selfless service. Every",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "Though He did all those things He was",
+   "proposed": "Though He conducted all that He was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "a little of it to his forehead",
+   "proposed": "a little on his forehead",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "a thrill of joy through his",
+   "proposed": "a thrill through his",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "advice, \"You do away, destroy the",
+   "proposed": "advice, \"You, destroy the",
+   "verdict": "fix",
+   "fixed": "advice, \"You destroy the",
+   "note": "stray comma after 'You'"
+  },
+  {
+   "chapter": "35",
+   "page": "ask Baba Himself\" was Kaka's",
+   "proposed": "ask Baba yourself\" was Kaka's",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "at once up and, forgetting",
+   "proposed": "at once went up and, forgetting",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "by another female devotee named",
+   "proposed": "by another devotee named",
+   "verdict": "fix",
+   "fixed": "by another devotee",
+   "note": "all voices drop 'named' as well as 'female'"
+  },
+  {
+   "chapter": "35",
+   "page": "confirm his growing faith Thakkar",
+   "proposed": "confirm his faith Thakkar",
+   "verdict": "fix",
+   "fixed": "confirm his faith further Thakkar",
+   "note": "all voices: 'his faith further'"
+  },
+  {
+   "chapter": "35",
+   "page": "did not like the raisins",
+   "proposed": "did not want to have the raisins",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "did not like to eat",
+   "proposed": "did not want to eat",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "disregarded. He transcended the pairs",
+   "proposed": "disregarded. He had transcended the pairs",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "do you miss and make noise? Do you",
+   "proposed": "do you hiss like this? Do you",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "does He omit me?\" You",
+   "proposed": "does He ignore me?\" You",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "forgot altogether his past trouble",
+   "proposed": "forgot altogether",
+   "verdict": "fix",
+   "fixed": "forgot his trouble altogether",
+   "note": "voices: 'forgot his trouble altogether'; proposal dropped the object"
+  },
+  {
+   "chapter": "35",
+   "page": "gave him and maintained himself",
+   "proposed": "gave him back and maintained himself",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "happened that at Balaji's death anniversary day, a certain",
+   "proposed": "happened that on Balaji's death anniversary, a certain",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "he sat close by unperturbed. The other",
+   "proposed": "he sat down close by. The other",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "know that, that was an",
+   "proposed": "know that, this was an",
+   "verdict": "fix",
+   "fixed": "know that this was an",
+   "note": "stray comma; voices: 'that this was'"
+  },
+  {
+   "chapter": "35",
+   "page": "neither bow to Baba, (2",
+   "proposed": "neither bow down to Baba, (2",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "no pain because He was",
+   "proposed": "no pain if He was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "no pleasure because He was",
+   "proposed": "no pleasure if He was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "packet under the pillow. He",
+   "proposed": "packet under his pillow. He",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "people invited had turned up",
+   "proposed": "people invited turned up",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "raisins and could He force",
+   "proposed": "raisins and how could He force",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "said, \"Now please keep your",
+   "proposed": "said, \"Now keep your",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "severely. This broke his sleep",
+   "proposed": "severely. This disturbed his sleep",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "should they bend their heads",
+   "proposed": "should they bow down their heads",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "that Kaka was often going to Shirdi",
+   "proposed": "that Kaka would often go to Shirdi",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "that he got sound sleep",
+   "proposed": "that he had a sound sleep",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "the importance of the Udi",
+   "proposed": "the importance and effectiveness of the Udi",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "though a search was made",
+   "proposed": "though a thorough search was made",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "two sparrows fallen dead on",
+   "proposed": "two sparrows dead on",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "35",
+   "page": "with him as an associate. The three",
+   "proposed": "with him for his company. The three",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "36",
+   "page": "As first he",
+   "proposed": "At first he",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "36",
+   "page": "Baba never, in fact, actually begged any",
+   "proposed": "Baba never, begged any",
+   "verdict": "fix",
+   "fixed": "In fact, Baba never begged for any",
+   "note": "voices: 'in fact Baba never begged for any'; stray comma in proposal"
+  },
+  {
+   "chapter": "36",
+   "page": "I got any service, I would",
+   "proposed": "I got a job, I would",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "36",
+   "page": "In a choking voice they",
+   "proposed": "In a choked voice they",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "36",
+   "page": "Why this distinction? Baba replied",
+   "proposed": "Why this discrimination? Baba replied",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "36",
+   "page": "a God that will give",
+   "proposed": "a God who will give",
+   "verdict": "fix",
+   "fixed": "a God who will always love us and give",
+   "note": "all voices: 'who will always love us and give'"
+  },
+  {
+   "chapter": "36",
+   "page": "a fortnight on the verandah",
+   "proposed": "a fortnight in the verandah",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "36",
+   "page": "a towel when the latter",
+   "proposed": "a towel the latter",
+   "verdict": "reject",
+   "note": "dropping 'when' leaves a run-on; voices change the clause outside snippet ('wiping')"
+  },
+  {
+   "chapter": "36",
+   "page": "and being infatuated, I forgot",
+   "proposed": "and being ignorant, I forgot",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "36",
+   "page": "did not allow him to",
+   "proposed": "did not permit him to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "36",
+   "page": "he forgot clean the vow",
+   "proposed": "he forgot completely the vow",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "36",
+   "page": "her a string or series of",
+   "proposed": "her a series of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "36",
+   "page": "nut was therefore broken into",
+   "proposed": "nut was broken into",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "36",
+   "page": "of the unbroken fruit to",
+   "proposed": "of the entire fruit to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "36",
+   "page": "people are foolish and fancy such",
+   "proposed": "people are to fancy such",
+   "verdict": "fix",
+   "fixed": "foolish people are to fancy such",
+   "note": "voices: 'how foolish people are to fancy'; 'foolish' dropped"
+  },
+  {
+   "chapter": "36",
+   "page": "she found it full and Baba surrounded",
+   "proposed": "she found Baba surrounded",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "36",
+   "page": "son in one year's time",
+   "proposed": "son in a year's time",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "36",
+   "page": "the train and came here. Surely I",
+   "proposed": "the train. Surely I",
+   "verdict": "reject",
+   "note": "voices: 'I came by train'; 'got in' lies outside snippet, result mismatched"
+  },
+  {
+   "chapter": "36",
+   "page": "up, bowed and presented the",
+   "proposed": "up, bowed down and presented the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "36",
+   "page": "want any respect from You",
+   "proposed": "want any reward from You",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "36",
+   "page": "will get back your money",
+   "proposed": "will get your money",
+   "verdict": "fix",
+   "fixed": "will get your money back",
+   "note": "voices: 'your money back'; proposal dropped 'back'"
+  },
+  {
+   "chapter": "37",
+   "page": "Baba knew the heart of",
+   "proposed": "Baba knew what the heart of",
+   "verdict": "reject",
+   "note": "voices: 'knew what the Bhaktas wished for'; 'them all' lies outside snippet, result garbled"
+  },
+  {
+   "chapter": "37",
+   "page": "Guard Me, go if you",
+   "proposed": "Guard Me, properly go if you",
+   "verdict": "fix",
+   "fixed": "Guard Me properly, go if you",
+   "note": "comma misplaced"
+  },
+  {
+   "chapter": "37",
+   "page": "He was calling somebody. All the",
+   "proposed": "He was signaling something. All the",
+   "verdict": "fix",
+   "fixed": "He was signalling something. All the",
+   "note": "British doubling as in the book's 'cancelled', 'travelled'"
+  },
+  {
+   "chapter": "37",
+   "page": "His right arm up and",
+   "proposed": "His right hand up and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "Jog washed the feet of",
+   "proposed": "Jog washed his feet of",
+   "verdict": "reject",
+   "note": "voices: 'washed His feet in a silver dish'; 'Baba' lies outside snippet, result garbled"
+  },
+  {
+   "chapter": "37",
+   "page": "Then Tatya threw a golden",
+   "proposed": "Then Tatya placed a golden",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "They put on His head",
+   "proposed": "They put a crown on His head",
+   "verdict": "reject",
+   "note": "'a mugut (crown)' follows outside snippet, so crown would appear twice"
+  },
+  {
+   "chapter": "37",
+   "page": "When the turn of retiring",
+   "proposed": "When the day of retiring",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "all their methods without objection",
+   "proposed": "all their ways without objection",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "alternate sleeping in both these buildings went on",
+   "proposed": "alternate sleeping at both these places went on",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "as the placid sea, He",
+   "proposed": "as the sea, He",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "beamed with steady and added radiance and",
+   "proposed": "beamed with radiance and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "do) they started at Him",
+   "proposed": "do) they gazed at Him",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "front Baba, and between these the devotees",
+   "proposed": "front Baba, adorned his seat and there were the devotees",
+   "verdict": "fix",
+   "fixed": "front Baba adorned His seat and there were the devotees",
+   "note": "no comma between subject and verb; His for Baba"
+  },
+  {
+   "chapter": "37",
+   "page": "fully decorated red horse, named",
+   "proposed": "fully decorated horse, named",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "gave out their different sounds",
+   "proposed": "gave out different sounds",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "in the open sun and",
+   "proposed": "in the sun and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "instruments played their music while",
+   "proposed": "instruments played music while",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "let us ever love His name",
+   "proposed": "let us constantly remember His name",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "musical instruments playing their auspicious",
+   "proposed": "musical instruments played their auspicious",
+   "verdict": "reject",
+   "note": "voices add 'and' before 'the', outside snippet; 'played' alone makes a comma splice"
+  },
+  {
+   "chapter": "37",
+   "page": "of burning lamps shed their",
+   "proposed": "of burning oil lamps shed their",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "of flowers for smelling. Baba who was dispassion or",
+   "proposed": "of flowers. Baba who was an incarnation of dispassion or",
+   "verdict": "reject",
+   "note": "voices drop 'or non-attachment incarnate', which runs past the snippet; result duplicates 'incarnate'"
+  },
+  {
+   "chapter": "37",
+   "page": "of flowers on His neck",
+   "proposed": "of flowers around His neck",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "of music rent the skies as also",
+   "proposed": "of music as also",
+   "verdict": "reject",
+   "note": "drops the main verb 'rent the skies'; voices' 'being chanted' lies outside snippet, result is a fragment"
+  },
+  {
+   "chapter": "37",
+   "page": "other times content with Self knowledge. Doing so",
+   "proposed": "other times completely Self absorbed while. Doing so",
+   "verdict": "reject",
+   "note": "proposal garbled ('while. Doing'); voices merge sentences and the text after the snippet also differs"
+  },
+  {
+   "chapter": "37",
+   "page": "right, holding with his hand",
+   "proposed": "right, holding in his hand",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "the persons drank this lustre",
+   "proposed": "the persons viewed this lustre",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "this Baba, moving a little the bundle of fuel-sticks",
+   "proposed": "this Baba, himself put a few fuel-sticks",
+   "verdict": "reject",
+   "note": "sentence is rewritten past the snippet ('into the ...'); change leaves 'lying behind with His right toe' garbled"
+  },
+  {
+   "chapter": "37",
+   "page": "to Him there. Outside in",
+   "proposed": "to Him. Outside in",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "to dance being possessed or obsessed by some",
+   "proposed": "to dance as if possessed by some",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "various flags and standards. The Bhaldars",
+   "proposed": "various flags. The Bhaldars",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "with a party of men",
+   "proposed": "with a group of men",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "with buntings. Round about the Masjid",
+   "proposed": "with buntings. In the Masjid",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "37",
+   "page": "works exhibited their different and various coloured",
+   "proposed": "works exhibited various coloured",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "Baba distribute vegetable and animal food as prasad alike to all",
+   "proposed": "Baba distribute vegetarian and non vegetarian food as prasad to all",
+   "verdict": "fix",
+   "fixed": "Baba distribute vegetarian and non-vegetarian food as prasad to all",
+   "note": "hyphenate non-vegetarian, page style"
+  },
+  {
+   "chapter": "38",
+   "page": "Baba's regard and respect for local",
+   "proposed": "Baba's regard for local",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "Brahmin and kept all orthodox",
+   "proposed": "Brahmin and adhered to all orthodox",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "Dada sent servant Pandu for",
+   "proposed": "Dada sent his own servant Pandu for",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "Having Himself attained all objects",
+   "proposed": "Having Himself all objects",
+   "verdict": "fix",
+   "fixed": "After having attained Himself all objects",
+   "note": "voices: 'after having attained Himself'; proposal dropped 'attained'"
+  },
+  {
+   "chapter": "38",
+   "page": "He have been spent money",
+   "proposed": "He have spent money",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "His devotees desireless and free",
+   "proposed": "His devotees established on the path",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "If He were a Moslem",
+   "proposed": "If He was a Moslem",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "Just take out the lid",
+   "proposed": "Just take off the lid",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "Neither you have seen it",
+   "proposed": "Neither you seen it",
+   "verdict": "fix",
+   "fixed": "Neither have you seen it",
+   "note": "grammar: have restored"
+  },
+  {
+   "chapter": "38",
+   "page": "Seeing him starting, Baba asked Dada",
+   "proposed": "Seeing him going he asked Dada",
+   "verdict": "fix",
+   "fixed": "When Baba saw him going, He asked Dada",
+   "note": "voices: when Baba saw him going, He asked"
+  },
+  {
+   "chapter": "38",
+   "page": "You, Who have given happiness",
+   "proposed": "You, Who has given happiness",
+   "verdict": "reject",
+   "note": "'You, Who has' is ungrammatical; page's 'have' is correct"
+  },
+  {
+   "chapter": "38",
+   "page": "a fire underneath kept a",
+   "proposed": "a fire he kept a",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "a principle well established that when",
+   "proposed": "a principle that when",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "all preparations from beginning to end, Himself. He",
+   "proposed": "all preparations, Himself. He",
+   "verdict": "fix",
+   "fixed": "all preparations Himself. He",
+   "note": "stray comma"
+  },
+  {
+   "chapter": "38",
+   "page": "and added, \"Draw out your arm and taking a ladle",
+   "proposed": "and added, \"take some out of this leaving aside your orthodox ways and taste a ladle",
+   "verdict": "reject",
+   "note": "voices rewrite the whole sentence past the snippet; taste a little, not ladle; partial edit garbles"
+  },
+  {
+   "chapter": "38",
+   "page": "and some that He was",
+   "proposed": "and some said that He was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "and who were His parents",
+   "proposed": "and who His parents",
+   "verdict": "fix",
+   "fixed": "and who His parents were",
+   "note": "voices keep were after parents"
+  },
+  {
+   "chapter": "38",
+   "page": "as stars are without the",
+   "proposed": "as stars without the",
+   "verdict": "fix",
+   "fixed": "just as stars without the",
+   "note": "all voices: 'just as stars'"
+  },
+  {
+   "chapter": "38",
+   "page": "before Baba talking, the latter",
+   "proposed": "before Baba, the latter",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "born and having been born, by food",
+   "proposed": "born and, by food",
+   "verdict": "fix",
+   "fixed": "born and by food",
+   "note": "stray comma"
+  },
+  {
+   "chapter": "38",
+   "page": "cauldron without the least fear, and",
+   "proposed": "cauldron without fear, and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "gave them nutrition and satisfaction",
+   "proposed": "gave them fulfillment and satisfaction",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "have pierced ears and could",
+   "proposed": "have pierced and could",
+   "verdict": "fix",
+   "fixed": "have ears pierced and could",
+   "note": "voices say have ears pierced; ears was dropped"
+  },
+  {
+   "chapter": "38",
+   "page": "her child with her hand and when it begins to cry and shout, she hugs it close to",
+   "proposed": "her child and when he begins to cry, she hugs him close to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "him, but he was afraid that there was",
+   "proposed": "him, but there was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "his full in this company",
+   "proposed": "his full capacity in this company",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "however, took a sip which proved very tasty. Seeing his",
+   "proposed": "however, took only a sip on. Seeing his",
+   "verdict": "fix",
+   "fixed": "however, took only a sip. On seeing his",
+   "note": "sentence break: sip. On seeing"
+  },
+  {
+   "chapter": "38",
+   "page": "in this fashion. Really no",
+   "proposed": "in this way. Really no",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "is our bounden duty to",
+   "proposed": "is our duty to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "live, and having departed, into",
+   "proposed": "live, and after having departed, into",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "no space inside for it",
+   "proposed": "no space for it",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "nor tasted in with your",
+   "proposed": "nor tasted it with your",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "passed away soon",
+   "proposed": "passed away after a brief period",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "raise a doubt here and",
+   "proposed": "raise a point here and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "said casually and formally that it",
+   "proposed": "said casually that it",
+   "verdict": "fix",
+   "fixed": "replied casually that it",
+   "note": "voices say replied, not said"
+  },
+  {
+   "chapter": "38",
+   "page": "similarly under similar circumstances. Knowing",
+   "proposed": "similarly under such circumstances. Knowing",
+   "verdict": "fix",
+   "fixed": "similarly under such circumstances. After knowing",
+   "note": "all voices: 'after knowing this'"
+  },
+  {
+   "chapter": "38",
+   "page": "that Shrine, to avoid delay",
+   "proposed": "that Shrine, in order to avoid delay",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "that was the slight punishment",
+   "proposed": "that was a slight punishment",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "to oblige the people and do",
+   "proposed": "to oblige mankind and do",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "to see how any disciple",
+   "proposed": "to see whether any disciple",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "us drink cups and cups of this nectar and be",
+   "proposed": "us drink this nectar to our heart's content and be",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "water and mixing it with",
+   "proposed": "water and later mixing it with",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "38",
+   "page": "which became in a few days a place",
+   "proposed": "which became very soon a place",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "Baba came close to him",
+   "proposed": "Baba came to him",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "Baba had solitary talks at the",
+   "proposed": "Baba had individual meetings at the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "Bhaktas and Gurus, He refers",
+   "proposed": "Bhaktas and disciples, He refers",
+   "verdict": "fix",
+   "fixed": "Gurus and disciples, He refers",
+   "note": "voices: such Gurus and disciples"
+  },
+  {
+   "chapter": "39",
+   "page": "Guru imparts in hundreds of births the teaching",
+   "proposed": "Guru imparts the teaching",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "Jiva, a creature, humble and poor.\" The",
+   "proposed": "Jiva, a creature, meek and poor.\" The",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "Lendi suggested certain improvements. Further",
+   "proposed": "Lendi suggested some improvements. Further",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "Pranipata implies surrender. (2) Surrender",
+   "proposed": "Pranipata implies complete surrender. (2) Surrender",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "a new thing turned up",
+   "proposed": "a new situation turned up",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "a vision. Bava appeared in",
+   "proposed": "a vision. Baba appeared in",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "an open room or platform",
+   "proposed": "an open space or platform",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "are doing always",
+   "proposed": "are doing to you",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "by giving a good interpretation of",
+   "proposed": "by giving an interpretation of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "he realizes a bit that he",
+   "proposed": "he realizes that he",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "instruction) of Jnana",
+   "proposed": "instruction) of knowledge",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "is an error inherited from",
+   "proposed": "is an ignorance inherited from",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "make prostration merely",
+   "proposed": "make prostration",
+   "verdict": "fix",
+   "fixed": "merely make prostration",
+   "note": "merely moves before make, not dropped"
+  },
+  {
+   "chapter": "39",
+   "page": "mind if it does not",
+   "proposed": "mind if he does not",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "must be serious and with a",
+   "proposed": "must be earnest with a",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "not Sanskrit, and the interpretation",
+   "proposed": "not Sanskrit, but by the interpretation",
+   "verdict": "reject",
+   "note": "voices rewrite beyond the snippet (had little knowledge of); result garbled"
+  },
+  {
+   "chapter": "39",
+   "page": "shrine meant or designed for Murlidhar",
+   "proposed": "shrine meant for Murlidhar",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "the Shrine. The latter answered in",
+   "proposed": "the Shrine. Baba answered in",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "the circumstances and surroundings that the",
+   "proposed": "the circumstances that the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "to achieve moksha or spiritual progress",
+   "proposed": "to achieve spiritual progress",
+   "verdict": "fix",
+   "fixed": "to achieve spiritual progress or liberation",
+   "note": "voices add or liberation"
+  },
+  {
+   "chapter": "39",
+   "page": "was also given for making",
+   "proposed": "was also placed for making",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "was knocked on the head. Then Baba",
+   "proposed": "was knocked down. Then Baba",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "39",
+   "page": "what this Jnana is. Then, those Jnanis that have attained",
+   "proposed": "what this knowledge is. Then, those who have attained",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "4",
+   "page": "Chavadi was commenced. The Wada",
+   "proposed": "Chavadi was started. The Wada",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "4",
+   "page": "He had an ass with him",
+   "proposed": "He had a donkey with him",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "4",
+   "page": "Mandir had formerly a garden",
+   "proposed": "Mandir had a garden",
+   "verdict": "fix",
+   "fixed": "Mandir formerly had a garden",
+   "note": "proposal dropped 'formerly'"
+  },
+  {
+   "chapter": "4",
+   "page": "One hawker from outside, came there",
+   "proposed": "One hawker, came there",
+   "verdict": "fix",
+   "fixed": "A hawker came there",
+   "note": "voices say 'a hawker'; stray comma"
+  },
+  {
+   "chapter": "4",
+   "page": "Wadas thus sprang up, where",
+   "proposed": "Wadas thus came up, where",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "4",
+   "page": "Who appear here at proper",
+   "proposed": "Who appear at proper",
+   "verdict": "fix",
+   "fixed": "Who appear at appropriate",
+   "note": "voices say 'appropriate', not 'proper'"
+  },
+  {
+   "chapter": "4",
+   "page": "adoration and was full of tears. Inwardly",
+   "proposed": "adoration and tears. Inwardly",
+   "verdict": "reject",
+   "note": "proposal garbled; voices split 'my'/'his eyes'"
+  },
+  {
+   "chapter": "4",
+   "page": "at once quiet. They got",
+   "proposed": "at once. They got",
+   "verdict": "fix",
+   "fixed": "quiet at once. They got",
+   "note": "voices say 'quiet at once'; proposal dropped 'quiet'"
+  },
+  {
+   "chapter": "4",
+   "page": "dilapidated and wanted repairs. The",
+   "proposed": "dilapidated and needed repairs. The",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "4",
+   "page": "figure, that appeared in Kakasaheb",
+   "proposed": "figure, that had appeared in Kakasaheb",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "4",
+   "page": "his leg by an accident",
+   "proposed": "his leg in an accident",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "4",
+   "page": "his mind than that of",
+   "proposed": "his mind rather than that of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "4",
+   "page": "meditation after the bath, and",
+   "proposed": "meditation after his bath, and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "4",
+   "page": "of money were spent on",
+   "proposed": "of money was spent on",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "4",
+   "page": "rights of the higher classes, when",
+   "proposed": "rights of other classes, when",
+   "verdict": "fix",
+   "fixed": "duties of other classes, when",
+   "note": "voices say 'duties', not 'rights'"
+  },
+  {
+   "chapter": "4",
+   "page": "salvation, then do Saints appear",
+   "proposed": "salvation, then Saints appear",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "4",
+   "page": "self-realization easy. The darshana",
+   "proposed": "self-realization. The darshana",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "4",
+   "page": "the garden, attended to by",
+   "proposed": "the garden, which was attended to by",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "4",
+   "page": "the orthodox their religious practices",
+   "proposed": "the orthodox leave their religious practices",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "4",
+   "page": "the same sort of unparalleled joy",
+   "proposed": "the same unparalleled joy",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "4",
+   "page": "them off the scent by telling",
+   "proposed": "them off by telling",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "4",
+   "page": "they could easily kiss the",
+   "proposed": "they could kiss the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "4",
+   "page": "to cure rather the lameness",
+   "proposed": "to cure the lameness",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "4",
+   "page": "used to stare at Baba and say, \"This is",
+   "proposed": "used to gaze at Baba saying, \"This is",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "Sai Baba kept up and fulfilled His",
+   "proposed": "Sai Baba fulfilled His",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "Then the door was closed and chained; the anna",
+   "proposed": "Then the entrance was closed; the anna",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "Udyapan ceremony of Mr.B",
+   "proposed": "Udyapan ceremony organized by Mr.B",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "a third will go and",
+   "proposed": "a third person will go and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "about it some time afterwards and",
+   "proposed": "about it afterwards and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "aeroplane. I run and manifest myself",
+   "proposed": "aeroplane. I manifest myself",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "already been opened by the",
+   "proposed": "already been prepared by the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "and after the due offering",
+   "proposed": "and after making the due offering",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "at all? Tell him that he thought",
+   "proposed": "at all? He thought",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "convenience.\" So saying he took",
+   "proposed": "convenience.\" So he took",
+   "verdict": "fix",
+   "fixed": "convenience.\" Saying so he took",
+   "note": "voices: saying so, not so"
+  },
+  {
+   "chapter": "40",
+   "page": "deceived him. Inform him that",
+   "proposed": "deceived him. Tell him that",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "him a pleasing reply that",
+   "proposed": "him a reply that",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "it was quite ready at",
+   "proposed": "it was ready at",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "joined the dinner party and",
+   "proposed": "joined the party and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "meals were ready and all",
+   "proposed": "meals were laid out and all",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "occupied their proper seats and",
+   "proposed": "occupied their seats and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "old newspaper cover and placed",
+   "proposed": "old newspaper and placed",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "or 30 different vows and",
+   "proposed": "or 30 religious vows and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "out from his arm-pit",
+   "proposed": "out from under his arm-pit",
+   "verdict": "fix",
+   "fixed": "out from under his arm",
+   "note": "all voices: under his arm, no pit"
+  },
+  {
+   "chapter": "40",
+   "page": "relate all the wonderful tale about it",
+   "proposed": "relate all about it",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "rows were put up with a",
+   "proposed": "rows were arranged with a",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "take this your Thing and",
+   "proposed": "take this Thing and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "tears ran from his eyes",
+   "proposed": "tears ran down from his eyes",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "the house is yours.\" The Sannyasi",
+   "proposed": "the house.\" The Sannyasi",
+   "verdict": "fix",
+   "fixed": "in the house.\" The Sannyasi",
+   "note": "voices: welcome in the house"
+  },
+  {
+   "chapter": "40",
+   "page": "the various articles commenced. While",
+   "proposed": "the various items commenced. While",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "time and take their meals",
+   "proposed": "time and have their meals",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "to collect subscriptions. The latter told him",
+   "proposed": "to collect donations. The station master told him",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "was and whence he was",
+   "proposed": "was and where he was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "was finished, Deo wrote a",
+   "proposed": "was finished, they wrote a",
+   "verdict": "reject",
+   "note": "they is the recognizer mishearing Deo"
+  },
+  {
+   "chapter": "40",
+   "page": "was impossible to Baba as",
+   "proposed": "was impossible for Baba as",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "was not good to start",
+   "proposed": "was not proper to start",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "with 'Rangoli' marks around them",
+   "proposed": "with 'Rangoli' around them",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "without His attendance the ceremony",
+   "proposed": "without His presence the ceremony",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "wonder and surprise, a big",
+   "proposed": "wonder and pleasant surprise, a big",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "worship was gone through and",
+   "proposed": "worship was through and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "40",
+   "page": "years and though he always meditated",
+   "proposed": "years and always meditated",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "Baba, he daily took darshana",
+   "proposed": "Baba, he took darshana",
+   "verdict": "fix",
+   "fixed": "Baba, daily he took darshana",
+   "note": "daily moves, not dropped"
+  },
+  {
+   "chapter": "41",
+   "page": "Deo denied all knowledge of",
+   "proposed": "Deo denied any knowledge of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "Go on daily reading the",
+   "proposed": "Go on reading the",
+   "verdict": "reject",
+   "note": "daily moves after Jnaneshwari, outside snippet; change would drop it"
+  },
+  {
+   "chapter": "41",
+   "page": "He got a small",
+   "proposed": "He had a small",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "Him. When Deo went to",
+   "proposed": "Him. When they went to",
+   "verdict": "reject",
+   "note": "they is the recognizer mishearing Deo"
+  },
+  {
+   "chapter": "41",
+   "page": "Wada, read something regularly every",
+   "proposed": "Wada, read regularly every",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "a boat, went in it and drowned it in",
+   "proposed": "a boat, took it and immersed it in",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "asked him when and with whom",
+   "proposed": "asked him with whom",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "came crowding in his mind",
+   "proposed": "came crowding up in his mind",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "could read there other books",
+   "proposed": "could read other books",
+   "verdict": "fix",
+   "fixed": "could read other books there",
+   "note": "there moves after books, not dropped"
+  },
+  {
+   "chapter": "41",
+   "page": "did not 'harass and scold' him",
+   "proposed": "did not ' scold' him",
+   "verdict": "fix",
+   "fixed": "did not 'scold' him",
+   "note": "stray space in quote"
+  },
+  {
+   "chapter": "41",
+   "page": "effort. Try however he might, he was",
+   "proposed": "effort. Try as much as he could, he was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "for He asked him to",
+   "proposed": "for He directly asked him to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "for all and Deo also, and said",
+   "proposed": "for all of them, and said",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "had them thrown by a fisherman in the",
+   "proposed": "had them immersed in the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "his eyes and was awakened. We",
+   "proposed": "his eyes he was fully awakened. We",
+   "verdict": "fix",
+   "fixed": "his eyes, he was fully awakened. We",
+   "note": "comma needed before he"
+  },
+  {
+   "chapter": "41",
+   "page": "in matters spiritual and that",
+   "proposed": "in matters and that",
+   "verdict": "fix",
+   "fixed": "in spiritual matters and that",
+   "note": "spiritual was dropped; voices say spiritual matters"
+  },
+  {
+   "chapter": "41",
+   "page": "is mere worry and the",
+   "proposed": "is mere burden and the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "men dispersed, Deo saw again",
+   "proposed": "men dispersed, they saw again",
+   "verdict": "reject",
+   "note": "they is the recognizer mishearing Deo; word order change crosses snippet end"
+  },
+  {
+   "chapter": "41",
+   "page": "met their fate, but how",
+   "proposed": "met their end, but how",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "more difficult. I say this definitely.\" Baba - \"While",
+   "proposed": "more difficult.\" Baba - \"While",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "much those persons who took",
+   "proposed": "much those who took",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "of the saints in the",
+   "proposed": "of the other saints in the",
+   "verdict": "fix",
+   "fixed": "of the other saints also in the",
+   "note": "all voices add also"
+  },
+  {
+   "chapter": "41",
+   "page": "pictures of the famous Baba Abdul",
+   "proposed": "pictures of Baba Abdul",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "scoldings as flowers and blessings and",
+   "proposed": "scoldings as blessings and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "silent and watching, and thought that he",
+   "proposed": "silent and apprehended that he",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "that he lost so much",
+   "proposed": "that he spent so much",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "that he talked with Balakram",
+   "proposed": "that he was with Balakram",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "the incident depicted in the",
+   "proposed": "the incident described in the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "then he framed and set",
+   "proposed": "then he got it framed and set",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "therefore He harassed and scolded him",
+   "proposed": "therefore He scolded him",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "41",
+   "page": "to find Baba's picture on",
+   "proposed": "to find sai Baba's picture on",
+   "verdict": "fix",
+   "fixed": "to find Sai Baba's picture on",
+   "note": "capitalize Sai"
+  },
+  {
+   "chapter": "41",
+   "page": "to reply when Baba sent",
+   "proposed": "to reply Baba sent",
+   "verdict": "reject",
+   "note": "voices add While before Balakram, outside snippet; result ungrammatical"
+  },
+  {
+   "chapter": "41",
+   "page": "was crowded, Deo went aside",
+   "proposed": "was crowded, they went aside",
+   "verdict": "reject",
+   "note": "they is the recognizer mishearing Deo"
+  },
+  {
+   "chapter": "41",
+   "page": "would soon drown the pictures",
+   "proposed": "would soon immerse the pictures",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "42",
+   "page": "Ashwin was in sight. True to",
+   "proposed": "Ashwin was approaching. True to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "42",
+   "page": "She was working in the",
+   "proposed": "She was serving in the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "42",
+   "page": "a slight attack of fever on",
+   "proposed": "a slight fever on",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "42",
+   "page": "and brought prominently to her",
+   "proposed": "and brought to her",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "42",
+   "page": "could not forget Him. They",
+   "proposed": "could not leave Him. They",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "42",
+   "page": "day Baba at once got into",
+   "proposed": "day Baba all of a sudden got into",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "42",
+   "page": "did not fall down on the",
+   "proposed": "did not collapse on the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "42",
+   "page": "garland of flowers studded with Lord Hari's",
+   "proposed": "garland of Lord Hari's",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "42",
+   "page": "near his pillow. Patil held",
+   "proposed": "near his bed. Patil held",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "42",
+   "page": "own hand threw off the mortal",
+   "proposed": "own hand left the mortal",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "42",
+   "page": "sat up erect without anybody's",
+   "proposed": "sat up without anybody's",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "42",
+   "page": "that Baba's case was very",
+   "proposed": "that Baba's condition was very",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "42",
+   "page": "this as an axiomatic Truth.\" This",
+   "proposed": "this as Truth.\" This",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "42",
+   "page": "took it up and gave",
+   "proposed": "took it and gave",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "42",
+   "page": "will ever remember",
+   "proposed": "will ever",
+   "verdict": "reject",
+   "note": "word order only (remember ever); unclear if ever starts next sentence"
+  },
+  {
+   "chapter": "42",
+   "page": "you here, please go there",
+   "proposed": "you here, go there",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "43-44",
+   "page": "Baba seemed just to open",
+   "proposed": "Baba seemed to open",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "43-44",
+   "page": "How to dispose off Baba's body",
+   "proposed": "How to lay Baba's body",
+   "verdict": "fix",
+   "fixed": "How to lay Baba's body to rest",
+   "note": "voices add to rest"
+  },
+  {
+   "chapter": "43-44",
+   "page": "Me Who am seated in",
+   "proposed": "Me Who is seated in",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "43-44",
+   "page": "Me, he tells no stories",
+   "proposed": "Me, he who tells no stories",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "43-44",
+   "page": "and all the people unanimously voted",
+   "proposed": "and all unanimously voted",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "43-44",
+   "page": "and was about to die",
+   "proposed": "and was to die",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "43-44",
+   "page": "be nowhere placed except in",
+   "proposed": "be nowhere except in",
+   "verdict": "fix",
+   "fixed": "be placed nowhere except in",
+   "note": "placed moves, not dropped"
+  },
+  {
+   "chapter": "43-44",
+   "page": "fell down broken into two",
+   "proposed": "fell down and got broken into two",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "43-44",
+   "page": "form now, still if we",
+   "proposed": "form now, onwards but if we",
+   "verdict": "fix",
+   "fixed": "form now onwards, but if we",
+   "note": "comma misplaced"
+  },
+  {
+   "chapter": "43-44",
+   "page": "go far or anywhere in search",
+   "proposed": "go far in search",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "43-44",
+   "page": "has no body now, He",
+   "proposed": "has no gross body now, He",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "43-44",
+   "page": "in matters spiritual, so that",
+   "proposed": "in matters, so that",
+   "verdict": "fix",
+   "fixed": "in spiritual matters, so that",
+   "note": "spiritual was dropped; voices say spiritual matters"
+  },
+  {
+   "chapter": "43-44",
+   "page": "left His body for good",
+   "proposed": "left His mortal body for good",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "43-44",
+   "page": "lust and palate, and getting",
+   "proposed": "lust and sense of taste, and getting",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "43-44",
+   "page": "many devotees went and are going now",
+   "proposed": "many devotees since then have been going now",
+   "verdict": "fix",
+   "fixed": "many devotees since then have been going",
+   "note": "voices drop now"
+  },
+  {
+   "chapter": "43-44",
+   "page": "one was smitten with sorrow",
+   "proposed": "one was filled with sorrow",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "43-44",
+   "page": "other places turned up and they",
+   "proposed": "other places and they",
+   "verdict": "reject",
+   "note": "voices reorder (others turned up from other places) across snippet start"
+  },
+  {
+   "chapter": "43-44",
+   "page": "regarding this point went on",
+   "proposed": "regarding this went on",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "43-44",
+   "page": "retirement from Govt. Service (He",
+   "proposed": "retirement from government. Service (He",
+   "verdict": "reject",
+   "note": "Govt. is an abbreviation readers expand; fixed text garbled"
+  },
+  {
+   "chapter": "43-44",
+   "page": "soon, He ordered one Mr",
+   "proposed": "soon, He asked one Mr",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "43-44",
+   "page": "the readers and requests them humbly and",
+   "proposed": "the readers humbly and",
+   "verdict": "reject",
+   "note": "voices drop makes a bow to, before snippet; change would lose requests"
+  },
+  {
+   "chapter": "43-44",
+   "page": "wallowed on in the streets and some",
+   "proposed": "wallowed on and some",
+   "verdict": "reject",
+   "note": "in the streets moves after senseless, outside snippet; change would drop it"
+  },
+  {
+   "chapter": "45",
+   "page": "His Feet in water. I",
+   "proposed": "His Feet submerged in water. I",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "45",
+   "page": "and bowed to them. On",
+   "proposed": "and bowed down to them. On",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "45",
+   "page": "burning at the four corners",
+   "proposed": "burning at its four corners",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "45",
+   "page": "characteristic of 'saving' devotion and",
+   "proposed": "characteristic of '' devotion and",
+   "verdict": "fix",
+   "fixed": "characteristic of devotion and",
+   "note": "empty quotes left in"
+  },
+  {
+   "chapter": "45",
+   "page": "dhotar was handed over to, and accepted by",
+   "proposed": "dhotar was accepted by",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "45",
+   "page": "for them. Then we know",
+   "proposed": "for them. When we know",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "45",
+   "page": "in him can do so",
+   "proposed": "in him only can do so",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "45",
+   "page": "it was sheerly their ill",
+   "proposed": "it was their ill",
+   "verdict": "fix",
+   "fixed": "it was their sheer ill",
+   "note": "sheer moves, not dropped"
+  },
+  {
+   "chapter": "45",
+   "page": "to sleep up on the",
+   "proposed": "to sleep on the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "45",
+   "page": "to sleep, sleep high up",
+   "proposed": "to sleep, can sleep high up",
+   "verdict": "reject",
+   "note": "can sleep clashes with How can he earlier in the sentence"
+  },
+  {
+   "chapter": "45",
+   "page": "was then wanted and is now wanted is the",
+   "proposed": "was then desired and is still desired is the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "45",
+   "page": "what is another's is with",
+   "proposed": "what is others is with",
+   "verdict": "reject",
+   "note": "voices also change him to them, outside snippet; result inconsistent"
+  },
+  {
+   "chapter": "45",
+   "page": "you will profit, thereby",
+   "proposed": "you will benefit, thereby",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "46",
+   "page": "There he wanted Baba's portrait",
+   "proposed": "There he was attracted by Baba's portrait",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "46",
+   "page": "You are at their back to help",
+   "proposed": "You are behind them to help",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "46",
+   "page": "accommodation provided for him, but",
+   "proposed": "accommodation provided to him, but",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "46",
+   "page": "darshana which frees us from",
+   "proposed": "darshana which liberates us from",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "46",
+   "page": "do things and pose yourself",
+   "proposed": "do things but pose yourself",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "46",
+   "page": "each other at first, but later",
+   "proposed": "each other initially, but later",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "46",
+   "page": "for looking to the convenience",
+   "proposed": "for looking after the convenience",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "46",
+   "page": "him a right royal welcome",
+   "proposed": "him a royal welcome",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "46",
+   "page": "his guest then. Then they",
+   "proposed": "his guest now. Then they",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "46",
+   "page": "kill his brother and take",
+   "proposed": "kill his younger brother and take",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "46",
+   "page": "no home, and any family to",
+   "proposed": "no home, or family to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "46",
+   "page": "of him whence he got",
+   "proposed": "of him how he got",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "46",
+   "page": "remembered this former incident. The",
+   "proposed": "remembered this incident. The",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "46",
+   "page": "said He should not store money",
+   "proposed": "said He did not care to store money",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "46",
+   "page": "them and that \"after doing",
+   "proposed": "them and said \"after doing",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "46",
+   "page": "to be My companions and sit",
+   "proposed": "to be with me and sit",
+   "verdict": "fix",
+   "fixed": "to be with Me and sit",
+   "note": "capitalize Me (Baba speaking)"
+  },
+  {
+   "chapter": "46",
+   "page": "which you reprove me. As",
+   "proposed": "which you blame me. As",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "47",
+   "page": "Veerbhadrappa was wroth with Me",
+   "proposed": "Veerbhadrappa was annoyed with Me",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "47",
+   "page": "after sharing a few puffs",
+   "proposed": "after sharing again a few puffs",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "47",
+   "page": "against him? Fie upon you, be ashamed, give up",
+   "proposed": "against him? Be ashamed, of yourself give up",
+   "verdict": "fix",
+   "fixed": "against him? Be ashamed of yourself, give up",
+   "note": "comma misplaced"
+  },
+  {
+   "chapter": "47",
+   "page": "and disappeared at the words uttered, who was",
+   "proposed": "and disappeared on hearing the words, who was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "47",
+   "page": "and sought my refuge. I",
+   "proposed": "and sought refuge. I",
+   "verdict": "fix",
+   "fixed": "and sought refuge in Me. I",
+   "note": "four voices: refuge in Me"
+  },
+  {
+   "chapter": "47",
+   "page": "and the endowment land was",
+   "proposed": "and the land was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "47",
+   "page": "best to appease them and",
+   "proposed": "best to pacify them and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "47",
+   "page": "brings destruction on him and",
+   "proposed": "brings destruction for him and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "47",
+   "page": "devotion and appreciation. Some days",
+   "proposed": "devotion and gratitude. Some days",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "47",
+   "page": "gave a field to God",
+   "proposed": "gave a barren field to God",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "47",
+   "page": "goats. This describes more such",
+   "proposed": "goats. This chapter describes more such",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "47",
+   "page": "her with their feet and",
+   "proposed": "her with the touch of their feet and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "47",
+   "page": "him in some expenses and",
+   "proposed": "him in expenses and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "47",
+   "page": "mystery to his as follows",
+   "proposed": "mystery to him as follows",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "47",
+   "page": "serpent, still maintain bitter enmity",
+   "proposed": "serpent, still hold bitter enmity",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "47",
+   "page": "side, bowed to Me and",
+   "proposed": "side, bowed down to Me and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "47",
+   "page": "that this accumulation can only",
+   "proposed": "that this can only",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "47",
+   "page": "to him and tell him",
+   "proposed": "to him in the dream and tell him",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "47",
+   "page": "was also at first devoted to Me as I",
+   "proposed": "was also devoted to Me initially as I",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "47",
+   "page": "we walked on to the",
+   "proposed": "we walked up to the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "48",
+   "page": "Baba with pure feeling (devotion",
+   "proposed": "Baba with feeling (devotion",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "48",
+   "page": "Shirdi, placed it at Baba's",
+   "proposed": "Shirdi, placed him at Baba's",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "48",
+   "page": "and sat looking at him",
+   "proposed": "and sat down looking at him",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "48",
+   "page": "but this is unique. Unless",
+   "proposed": "but this one is unique. Unless",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "48",
+   "page": "by his spacious wordy knowledge explains",
+   "proposed": "by his lengthy gross knowledge explains",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "48",
+   "page": "final examination also with His grace",
+   "proposed": "final examination by His grace",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "48",
+   "page": "flesh, are even to-day",
+   "proposed": "flesh, are felt even to-day",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "48",
+   "page": "go away at ease without the",
+   "proposed": "go away without the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "48",
+   "page": "hand on it and Sapatnekar",
+   "proposed": "hand on him and Sapatnekar",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "48",
+   "page": "his head, who was sitting at",
+   "proposed": "his head, sitting at",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "48",
+   "page": "how to redeem Your obligations",
+   "proposed": "how to repay Your obligations",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "48",
+   "page": "made preparations of worship and",
+   "proposed": "made preparations for worship and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "48",
+   "page": "massaging Baba's waist. Baba in",
+   "proposed": "massaging Baba's back. Baba in",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "48",
+   "page": "months the pair came to",
+   "proposed": "months the couple came to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "48",
+   "page": "of love follow devotion, dispassion",
+   "proposed": "of love come devotion, dispassion",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "48",
+   "page": "peculiar characteristic fashion to a",
+   "proposed": "peculiar characteristic manner to a",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "48",
+   "page": "this chapter. Let a man go to",
+   "proposed": "this chapter. A man should go to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "48",
+   "page": "to Baba daily and accepted",
+   "proposed": "to Baba and accepted",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "Baba Himself that inspires these",
+   "proposed": "Baba Himself who inspires these",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "His devotees that kept up",
+   "proposed": "His devotees who kept up",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "Home from which there is",
+   "proposed": "Home from where there is",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "Masjid and took Baba's darshan",
+   "proposed": "Masjid and had Baba's darshan",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "Pheta\" and told him that \"If",
+   "proposed": "Pheta\" and that \"If",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "Sai's name by mouth, think over",
+   "proposed": "Sai's name, think over",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "a stick, on the top of which was suspended a pair",
+   "proposed": "a stick, at the end of which was hanging a pair",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "after objects, but we should",
+   "proposed": "after objects, of desire but we should",
+   "verdict": "fix",
+   "fixed": "after objects of desire, but we should",
+   "note": "comma misplaced"
+  },
+  {
+   "chapter": "49",
+   "page": "and sat for meals, but",
+   "proposed": "and sat down for meals, but",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "as he was a doubting Thomas. He wanted to test Baba himself",
+   "proposed": "as he had a doubting mind. He wanted to see Baba himself",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "but the good qualities of",
+   "proposed": "but the divine qualities of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "can we, who are ignorant, describe",
+   "proposed": "can we, ignorant, describe",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "come so long? If your",
+   "proposed": "come so far? If your",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "form, feel real love for",
+   "proposed": "form, feel true love for",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "give them to him.\" Hearing",
+   "proposed": "give them over to him.\" Hearing",
+   "verdict": "fix",
+   "fixed": "give them over to him.\" On hearing",
+   "note": "all voices: on hearing"
+  },
+  {
+   "chapter": "49",
+   "page": "his mind saying that his",
+   "proposed": "his mind that his",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "mind and will not allow",
+   "proposed": "mind and shall not allow",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "our mouth. Good dishes taste flat if there be no company",
+   "proposed": "our mouth. Tasteful dishes lose their taste if there is no company",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "pleased and charmed.' He wished",
+   "proposed": "pleased and settled.' He wished",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "saw two high flags floating",
+   "proposed": "saw two flags floating",
+   "verdict": "fix",
+   "fixed": "saw two flags floating high",
+   "note": "high moves after floating, not dropped"
+  },
+  {
+   "chapter": "49",
+   "page": "sight; we should fearlessly look",
+   "proposed": "sight; we may fearlessly look",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "stop his crooked way of",
+   "proposed": "stop his inconsistent way of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "the senses, but they cannot",
+   "proposed": "the senses, though they cannot",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "to do with his new sandals. Still going to some corner outside in the",
+   "proposed": "to do about his new sandals. After going to one corner in the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "49",
+   "page": "with her rare beauty that",
+   "proposed": "with her beauty that",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "5",
+   "page": "Jnani. Many persons, namely Tatya",
+   "proposed": "Jnani. Many people, namely Tatya",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "5",
+   "page": "Shirdi) was lucky and meritorious",
+   "proposed": "Shirdi) was fortunate and meritorious",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "5",
+   "page": "come in numbers to see",
+   "proposed": "come in large numbers to see",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "5",
+   "page": "details. Had be known them",
+   "proposed": "details. Had he known them",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "5",
+   "page": "ground, from whence water began",
+   "proposed": "ground, from where water began",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "5",
+   "page": "he found out the mare",
+   "proposed": "he found the mare",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "5",
+   "page": "he was once wrestling, a",
+   "proposed": "he was wrestling, a",
+   "verdict": "reject",
+   "note": "voices move 'once' outside snippet; dropping it loses a word"
+  },
+  {
+   "chapter": "5",
+   "page": "his sincere worship there; but",
+   "proposed": "his sincere prayer there; but",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "5",
+   "page": "knew the defects of the",
+   "proposed": "knew the shortcomings of the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "5",
+   "page": "made of raw earth and not",
+   "proposed": "made of mud and not",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "5",
+   "page": "now frequented and used by so",
+   "proposed": "now frequented by so",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "5",
+   "page": "on some items, and both",
+   "proposed": "on some points, and both",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "5",
+   "page": "or 11 came to Shirdi",
+   "proposed": "or 11 years came to Shirdi",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "5",
+   "page": "pass by the way, He called",
+   "proposed": "pass by, He called",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "5",
+   "page": "showed by actual conduct how",
+   "proposed": "showed by his conduct how",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "5",
+   "page": "the stream at the outskirts",
+   "proposed": "the stream on the outskirts",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "5",
+   "page": "this matter be made known",
+   "proposed": "this matter was made known",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "5",
+   "page": "toil and labour, there grew",
+   "proposed": "toil and effort, there grew",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "5",
+   "page": "took water in the tin",
+   "proposed": "took water from the tin",
+   "verdict": "fix",
+   "fixed": "took the water from the tin",
+   "note": "voices say 'the water'"
+  },
+  {
+   "chapter": "5",
+   "page": "was some discussion and altercation",
+   "proposed": "was some hot discussion and altercation",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "5",
+   "page": "with two earthen pitchers. With",
+   "proposed": "with two unbaked earthen pitchers. With",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "50",
+   "page": "Chivda tasted pungent and in",
+   "proposed": "Chivda tasted most pungent and in",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "50",
+   "page": "Unfortunately the fruit broken, turned out",
+   "proposed": "Unfortunately the coconut, turned out",
+   "verdict": "fix",
+   "fixed": "Unfortunately the coconut turned out",
+   "note": "stray comma"
+  },
+  {
+   "chapter": "50",
+   "page": "again came to the Masjid",
+   "proposed": "again came back to the Masjid",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "50",
+   "page": "also thinking in their house about a",
+   "proposed": "also thinking about a",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "50",
+   "page": "as tears, horripilation, choking, etc",
+   "proposed": "as tears, choking, etc",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "50",
+   "page": "bowed with his hands; and taking",
+   "proposed": "bowed with reverence; and taking",
+   "verdict": "fix",
+   "fixed": "joined hands with reverence; and taking",
+   "note": "all voices: joined hands, not bowed"
+  },
+  {
+   "chapter": "50",
+   "page": "brothers were meek and modest",
+   "proposed": "brothers were gentle and modest",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "50",
+   "page": "brothers- \"We are acquainted with each",
+   "proposed": "brothers- \"We have been with each",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "50",
+   "page": "by another one. Baba also",
+   "proposed": "by another. Baba also",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "50",
+   "page": "by far, many times more, than",
+   "proposed": "by far, more, than",
+   "verdict": "fix",
+   "fixed": "far more than",
+   "note": "voices: was far more than; stray commas"
+  },
+  {
+   "chapter": "50",
+   "page": "him, how when he was",
+   "proposed": "him, how while he was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "50",
+   "page": "if he be not Baba's",
+   "proposed": "if he was not Baba's",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "50",
+   "page": "it reverentially with a bow. This was",
+   "proposed": "it reverentially. This was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "50",
+   "page": "joined hands, staring at Baba's",
+   "proposed": "joined hands, looking at Baba's",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "50",
+   "page": "overcrowded; and then there was",
+   "proposed": "overcrowded; and that there was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "50",
+   "page": "philosophical and other metaphysical works",
+   "proposed": "philosophical and metaphysical works",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "50",
+   "page": "saw the lusture of pandurang",
+   "proposed": "saw the glow of pandurang",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "50",
+   "page": "take the fruit and his",
+   "proposed": "take the coconut and his",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "50",
+   "page": "we try hundreds of means",
+   "proposed": "we try 100s of means",
+   "verdict": "reject",
+   "note": "100s is recognizer number formatting"
+  },
+  {
+   "chapter": "6",
+   "page": "Him, then unsolicited, all the",
+   "proposed": "Him, then, all the",
+   "verdict": "fix",
+   "fixed": "Him, then all the",
+   "note": "stray comma after 'then'"
+  },
+  {
+   "chapter": "6",
+   "page": "Sai Baba went to sleep",
+   "proposed": "Sai Baba had gone to sleep",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "6",
+   "page": "Sai Baba, assumes the form",
+   "proposed": "Sai Baba, who assumes the form",
+   "verdict": "reject",
+   "note": "needs 'and' removed too (outside snippet); reads as two people"
+  },
+  {
+   "chapter": "6",
+   "page": "and took a leading part in",
+   "proposed": "and took part in",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "6",
+   "page": "by the world dissolving fire, is",
+   "proposed": "by the gross fire, is",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "6",
+   "page": "every alternate day in the",
+   "proposed": "every alternate night in the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "6",
+   "page": "greatest festival celebrated at Shirdi",
+   "proposed": "greatest festival at Shirdi",
+   "verdict": "fix",
+   "fixed": "most celebrated festival at Shirdi",
+   "note": "voices say 'most celebrated festival'"
+  },
+  {
+   "chapter": "6",
+   "page": "hand, and giving him His",
+   "proposed": "hand, and gives him His",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "6",
+   "page": "in this affair",
+   "proposed": "in this",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "6",
+   "page": "into sweet one by Sai",
+   "proposed": "into sweet water by Sai",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "6",
+   "page": "love overflows through my eyes",
+   "proposed": "love overflows my eyes",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "6",
+   "page": "makes him gain His object",
+   "proposed": "makes him achieve His object",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "6",
+   "page": "object was achieved",
+   "proposed": "object was duly achieved",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "6",
+   "page": "supply another embroidered flag. Both",
+   "proposed": "supply another flag. Both",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "6",
+   "page": "temporary shops had to be",
+   "proposed": "temporary shops were to be",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "6",
+   "page": "the two ends or corners of",
+   "proposed": "the two corners of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "6",
+   "page": "the two fairs of festivals, the",
+   "proposed": "the two festivals, the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "6",
+   "page": "them turned out on the occasion",
+   "proposed": "them turned up for the occasion",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "6",
+   "page": "though he married two wives",
+   "proposed": "though he had two wives",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "6",
+   "page": "was a Circle Inspector at Kopergaon",
+   "proposed": "was a surveyor in survey department at Kopergaon",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "6",
+   "page": "was to wash out and clean and",
+   "proposed": "was to clean and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "7",
+   "page": "He was much terrified; and",
+   "proposed": "He was terrified; and",
+   "verdict": "fix",
+   "fixed": "He was terrified;",
+   "note": "voices drop 'and'"
+  },
+  {
+   "chapter": "7",
+   "page": "If you think Him to",
+   "proposed": "If you thought Him to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "7",
+   "page": "about his nationality, were dumb",
+   "proposed": "about his caste, were dumb",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "7",
+   "page": "and burnt immediately. This was",
+   "proposed": "and burnt. This was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "7",
+   "page": "etc. If you think that He was",
+   "proposed": "etc. If you thought that He was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "7",
+   "page": "got their legs. Nobody could",
+   "proposed": "got their limbs. Nobody could",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "7",
+   "page": "he left, immediately, for the",
+   "proposed": "he left, for the",
+   "verdict": "fix",
+   "fixed": "he left for the",
+   "note": "stray comma"
+  },
+  {
+   "chapter": "7",
+   "page": "is only an instance in",
+   "proposed": "is only one instance in",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "7",
+   "page": "me now make a halt here, reserving",
+   "proposed": "me now stop here, reserving",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "7",
+   "page": "of love to His devotee",
+   "proposed": "of love for His devotee",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "7",
+   "page": "on her waist, she ran hastily and",
+   "proposed": "on her lap, she got up hastily and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "7",
+   "page": "proceed. Nobody dreamt of Nanasaheb",
+   "proposed": "proceed. Nobody knew of Nanasaheb",
+   "verdict": "fix",
+   "fixed": "proceed further. Nobody knew of Nanasaheb",
+   "note": "voices say 'proceed further'"
+  },
+  {
+   "chapter": "7",
+   "page": "programme of loosening the Pattis, massaging he",
+   "proposed": "programme of untying the bandages, massaging he",
+   "verdict": "fix",
+   "fixed": "programme of untying the bandages, massaging the",
+   "note": "'he arm' typo; voices say 'the arm'"
+  },
+  {
+   "chapter": "7",
+   "page": "thought that he would be",
+   "proposed": "thought that perhaps he would be",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "7",
+   "page": "tie a white turban on",
+   "proposed": "tie a small white turban on",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "7",
+   "page": "us merrily sing.\" Then they",
+   "proposed": "us merrily.\" Then they",
+   "verdict": "fix",
+   "fixed": "us sing merrily.\" Then they",
+   "note": "proposal dropped 'sing'"
+  },
+  {
+   "chapter": "7",
+   "page": "was brightly burning. A little",
+   "proposed": "was brightly. A little",
+   "verdict": "fix",
+   "fixed": "was burning brightly. A little",
+   "note": "proposal dropped 'burning'"
+  },
+  {
+   "chapter": "7",
+   "page": "was seen to vomit out his intestines",
+   "proposed": "was seen throwing up his intestines",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "7",
+   "page": "water) were always allowed there",
+   "proposed": "water) were allowed there",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "7",
+   "page": "were immensely benefited by having",
+   "proposed": "were immensely by having",
+   "verdict": "fix",
+   "fixed": "benefited immensely by having",
+   "note": "proposal dropped 'benefited'"
+  },
+  {
+   "chapter": "8",
+   "page": "Baba as if His tongue",
+   "proposed": "Baba as His tongue",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "8",
+   "page": "One such instance is given",
+   "proposed": "One such person's account is given",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "8",
+   "page": "any other birth. It is",
+   "proposed": "any other species. It is",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "8",
+   "page": "cloth. He daily visited certain",
+   "proposed": "cloth. He visited certain",
+   "verdict": "reject",
+   "note": "voices move 'daily' outside snippet; dropping it loses a word"
+  },
+  {
+   "chapter": "8",
+   "page": "collected was thrown in a",
+   "proposed": "collected was kept in a",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "8",
+   "page": "created various sorts of creatures",
+   "proposed": "created various kinds of creatures",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "8",
+   "page": "different things collected together? whatever",
+   "proposed": "different things mixed up together? whatever",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "8",
+   "page": "hearing religious lectures and study",
+   "proposed": "hearing religious discourses and study",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "8",
+   "page": "inscrutable. Still even in that",
+   "proposed": "inscrutable. Still in that",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "8",
+   "page": "of his pony on the",
+   "proposed": "of his horse on the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "8",
+   "page": "opportunity of having recourse to Sai",
+   "proposed": "opportunity of being close to Sai",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "8",
+   "page": "out, \"Oh Lassie, give Me",
+   "proposed": "out, \"Oh my, give Me",
+   "verdict": "reject",
+   "note": "likely 'Mai' heard as 'my'; recognizer spelling"
+  },
+  {
+   "chapter": "8",
+   "page": "sermons cannot infuse. His movements",
+   "proposed": "sermons cannot do. His movements",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "8",
+   "page": "so long a time as they",
+   "proposed": "so long as they",
+   "verdict": "fix",
+   "fixed": "as long as they",
+   "note": "voices say 'for as long as'"
+  },
+  {
+   "chapter": "9",
+   "page": "Arati was just about to",
+   "proposed": "Arati was about to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "9",
+   "page": "Me sumptuously up to my throat",
+   "proposed": "Me sumptuously my throat",
+   "verdict": "fix",
+   "fixed": "Me sumptuously",
+   "note": "voices drop 'up to my throat' entirely"
+  },
+  {
+   "chapter": "9",
+   "page": "Shirdi on one Friday night",
+   "proposed": "Shirdi on a Friday night",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "9",
+   "page": "The lady could not understand",
+   "proposed": "The lady did not understand",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "9",
+   "page": "are the fit persons, who have",
+   "proposed": "are the people, who have",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "9",
+   "page": "at first understand the meaning",
+   "proposed": "at first the meaning",
+   "verdict": "fix",
+   "fixed": "understand at first the meaning",
+   "note": "proposal dropped 'understand'"
+  },
+  {
+   "chapter": "9",
+   "page": "been satisfied. always act like",
+   "proposed": "been satisfied. ever act like",
+   "verdict": "fix",
+   "fixed": "been satisfied. Ever act like",
+   "note": "capitalize sentence start"
+  },
+  {
+   "chapter": "9",
+   "page": "began to cry, Mrs. Tarkhad",
+   "proposed": "began to bark, Mrs. Tarkhad",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "9",
+   "page": "by, understood that there was",
+   "proposed": "by, understood the whole thing that there was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "9",
+   "page": "exactly as the son was",
+   "proposed": "exactly as his son was",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "9",
+   "page": "feeding them rests on the",
+   "proposed": "feeding them is laid on the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "9",
+   "page": "formal drill.\" After he performed",
+   "proposed": "formal drill.\" Saying so he performed",
+   "verdict": "reject",
+   "note": "voices also change ', he offered' to 'and offered' outside snippet; comma splice"
+  },
+  {
+   "chapter": "9",
+   "page": "hints, when Bhaktas went to",
+   "proposed": "hints, when devotees went to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "9",
+   "page": "horses ran at first all right",
+   "proposed": "horses ran all right",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "9",
+   "page": "in mourning. Still out of",
+   "proposed": "in mourning. Out of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "9",
+   "page": "lay it before Baba's feet",
+   "proposed": "lay it at Baba's feet",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "9",
+   "page": "personage - God in fact, why should",
+   "proposed": "personage - God manifest, why should",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "9",
+   "page": "persons, who, getting rid of",
+   "proposed": "persons, who, after getting rid of",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "9",
+   "page": "ready and dishes were being served",
+   "proposed": "ready and being served",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "9",
+   "page": "this not astonishing",
+   "proposed": "this not wonderful",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "9",
+   "page": "treatment of the injuries. Because of such experiences",
+   "proposed": "treatment of his injuries. Such experiences",
+   "verdict": "fix",
+   "fixed": "treatment of his injuries. Because of such experiences",
+   "note": "'Such experiences all people learnt' is garbled; voices' 'were legion' lies outside snippet, so only 'his' applied"
+  },
+  {
+   "chapter": "9",
+   "page": "was dragged some distance. He",
+   "proposed": "was dragged over some distance. He",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "E",
+   "page": "Chapter and made it ready",
+   "proposed": "Chapter and make it ready",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "E",
+   "page": "all our desires and makes",
+   "proposed": "all our wishes and makes",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "E",
+   "page": "and devotees get complete and",
+   "proposed": "and devotees have complete and",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "E",
+   "page": "beat high there against the",
+   "proposed": "beat high against the",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "E",
+   "page": "found. The chief topics dealt",
+   "proposed": "found. The main topics dealt",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "E",
+   "page": "get, from a study of this work",
+   "proposed": "get, from this work",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "E",
+   "page": "has his welfare at heart",
+   "proposed": "has his own welfare at heart",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "E",
+   "page": "of all ideas and get",
+   "proposed": "of all futile ideas and get",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "E",
+   "page": "of time disappear and lead you",
+   "proposed": "of time lead you",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "E",
+   "page": "on through the work with love, all your",
+   "proposed": "on through it with love, and reverence all your",
+   "verdict": "fix",
+   "fixed": "through it with love and reverence, all your",
+   "note": "voices drop on; comma misplaced"
+  },
+  {
+   "chapter": "E",
+   "page": "the river in the sea",
+   "proposed": "the river becomes one with the sea",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "E",
+   "page": "we also make our bow to",
+   "proposed": "we also bow to",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "E",
+   "page": "we fall flat before Sai",
+   "proposed": "we fall before Sai",
+   "verdict": "keep"
+  },
+  {
+   "chapter": "E",
+   "page": "will get unconsciously interested in",
+   "proposed": "will get interested in",
+   "verdict": "keep"
+  }
+ ]
+}
