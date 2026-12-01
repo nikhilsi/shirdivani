@@ -8,7 +8,7 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 
 | Step | What | State |
 |---|---|---|
-| 1 (#677) | Text and transcripts: pages, units, corrections, titles | Started Dec 1. The text structure comes first; the audio downloads wait for the approval line |
+| 1 (#677) | Text and transcripts: pages, units, corrections, titles | Started Dec 1. The text structure is being built. The six readings (291 files) are downloading and being transcribed |
 | 2 (#678) | App shell from AmritBani: look, home layout, themes, settings | To do |
 | 3 (#679) | The prose reader | To do |
 | 4 (#680) | Avani Pandya's audio: copies, timings, R2 | To do |
@@ -33,10 +33,16 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 - The spec's nine open questions take their leans (Nikhil, Dec 1: "yes to all").
 - AmritBani's look and feel and home layout, without over-fixating on design (Nikhil, Dec 1).
 
+## Approvals (Nikhil, Dec 1)
+
+- Commits, pushes and testing in this repo, without stopping to ask.
+- The steps Claude can't take alone: downloading the six readings, the R2 bucket and uploads (about 2 GB past the free 10 GB, about 3 cents a month), the website deploy and its DNS, and the TestFlight upload.
+- Still a check with Nikhil right before it: the App Store submission. Anything else paid needs his go.
+
 ## Next
 
-1. The approval line from Nikhil: downloads, R2 uploads with the storage for six voices, the website and its DNS, TestFlight.
-2. Step 1 (#677): the text structure, splitter and tests now. Then the audio downloads and transcripts, once the approval line is in.
+1. Step 1 (#677): review the text structure and commit it. When the transcripts are done, correct the text to the wording the voices share and list every change.
+2. Step 2 (#678): the app shell from AmritBani.
 
 ## Notes for later steps
 
