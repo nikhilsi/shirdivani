@@ -104,7 +104,7 @@ struct HomeView: View {
     /// The first words of the sentence where reading stopped (spec 3.1).
     private func continueWords(_ place: ContinuePlace) -> String? {
         dataService.chapter(key: place.chapter)?.units.first { $0.id == place.unit }
-            .map { ReaderLogic.firstWords($0.text) }
+            .flatMap(ReaderLogic.continueWords)
     }
 
     /// A row for something not built yet: shown in its place, greyed, not a link.

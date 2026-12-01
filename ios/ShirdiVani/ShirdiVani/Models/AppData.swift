@@ -49,9 +49,17 @@ nonisolated struct TextUnit: Decodable, Identifiable, Hashable {
     /// Which paragraph of the chapter it belongs to. Sentences of one paragraph share it.
     let paragraph: Int
     let text: String
+    /// For a summary or closing line: its parts, one per line in the reader, split by the data build
+    /// (scripts/textlib.py display_parts; reader review finding 7). Nil for other kinds.
+    let displayParts: [String]?
 
     enum Kind: String, Decodable {
         case title, summary, heading, sentence, note, closing
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, kind, paragraph, text
+        case displayParts = "parts"
     }
 }
 
@@ -71,11 +79,19 @@ nonisolated extension Chapter {
 }
 
 nonisolated extension TextUnit {
-    /// The book's summaries and closing lines join their parts with "--" on the page. The reader shows each
-    /// part on its own line instead (NOW, notes for later steps).
+    /// The parts the reader shows one per line: the data build's split when there is one (it knows the
+    /// page's " - " breaks and compound words), otherwise the text split at "--".
     var parts: [String] {
-        text.components(separatedBy: "--")
+        if let displayParts, !displayParts.isEmpty { return displayParts }
+        return text.components(separatedBy: "--")
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
+    }
+}
+
+nonisolated extension TextUnit {
+    /// A unit without display parts (sentences, headings, notes, titles; and tests).
+    init(id: String, kind: Kind, paragraph: Int, text: String) {
+        self.init(id: id, kind: kind, paragraph: paragraph, text: text, displayParts: nil)
     }
 }

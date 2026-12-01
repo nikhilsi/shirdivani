@@ -72,11 +72,16 @@ struct ContentView: View {
             // Test aid for debug builds: launch with "-SVOpen <screen>" to open a screen, for screenshots.
             // Screens: settings, help, about, chapter:<key>. "-hasSeenOnboarding YES" skips onboarding and
             // "-selectedTheme dusk" picks a theme, through UserDefaults' launch arguments.
+            // "-SVPlace <unit>" sets the Continue place, as if reading had stopped there.
             // "-SVLight <unit>" highlights a unit as if it were being read (e.g. 11.12), and "-SVTapLights YES"
             // makes a tap on a sentence highlight it, standing in for the player's "play from here" (step 5).
             let args = ProcessInfo.processInfo.arguments
             if loaded, let i = args.firstIndex(of: "-SVLight"), i + 1 < args.count {
                 nowReading.light(args[i + 1])
+            }
+            if loaded, let i = args.firstIndex(of: "-SVPlace"), i + 1 < args.count,
+               let chapter = ReaderLogic.chapterKey(ofUnit: args[i + 1]) {
+                settings.continuePlace = ContinuePlace(chapter: chapter, unit: args[i + 1])
             }
             if loaded, UserDefaults.standard.bool(forKey: "SVTapLights") {
                 nowReading.playFrom = { [nowReading] _, unit in nowReading.light(unit) }

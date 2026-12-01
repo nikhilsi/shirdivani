@@ -35,7 +35,10 @@ class AppSettings {
     init() {
         let defaults = UserDefaults.standard
         let defaultFontSize: Double = UIDevice.current.userInterfaceIdiom == .pad ? 24.0 : 20.0
-        fontSize = defaults.object(forKey: "fontSize") as? Double ?? defaultFontSize
+        // double(forKey:) also reads a launch argument such as "-fontSize 34", which arrives as a string
+        // (reader review finding 1); "as? Double" ignored it.
+        let saved = defaults.object(forKey: "fontSize") != nil ? defaults.double(forKey: "fontSize") : defaultFontSize
+        fontSize = min(max(saved > 0 ? saved : defaultFontSize, Self.fontSizeRange.lowerBound), Self.fontSizeRange.upperBound)
         continuePlace = defaults.data(forKey: "continuePlace").flatMap { try? JSONDecoder().decode(ContinuePlace.self, from: $0) }
     }
 }

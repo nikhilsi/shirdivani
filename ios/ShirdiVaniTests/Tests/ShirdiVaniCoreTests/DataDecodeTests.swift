@@ -78,4 +78,20 @@ final class DataDecodeTests: XCTestCase {
         let plain = TextUnit(id: "11.3", kind: .sentence, paragraph: 3, text: "Let us now describe Sai.")
         XCTAssertEqual(plain.parts, ["Let us now describe Sai."])
     }
+
+    /// The data build's split wins over the "--" split: it knows the page's " - " breaks and the compound
+    /// words (reader review finding 7). Every summary and closing line in the data carries one.
+    func testBuiltPartsSplitEverySummaryAndClosing() throws {
+        let json = #"{"id": "3.2", "kind": "summary", "paragraph": 2, "text": "Beacon - Light - His Motherly Love", "parts": ["Beacon-Light", "His Motherly Love"]}"#
+        let unit = try JSONDecoder().decode(TextUnit.self, from: Data(json.utf8))
+        XCTAssertEqual(unit.parts, ["Beacon-Light", "His Motherly Love"])
+        for key in ["2", "3", "8", "E"] {
+            let c = try chapter(key)
+            for u in c.units where u.kind == .summary || u.kind == .closing {
+                XCTAssertNotNil(u.displayParts, "\(u.id) has no built parts")
+            }
+            let closing = try XCTUnwrap(c.units.first { $0.kind == .closing })
+            XCTAssertEqual(closing.parts.count, 2, "\(key)'s closing line is two lines")
+        }
+    }
 }

@@ -9,8 +9,9 @@ final class NowReading {
     var unit: String?
 
     /// "Play from here": called with a chapter key and a unit ID when a sentence is tapped. Nil until the
-    /// player exists; while it is nil the sentences aren't links.
-    @ObservationIgnored var playFrom: ((_ chapter: String, _ unit: String) -> Void)?
+    /// player exists; while it is nil the sentences aren't links. Observed, so a chapter already on screen
+    /// turns its sentences into links when the player sets it (reader review finding 9).
+    var playFrom: ((_ chapter: String, _ unit: String) -> Void)?
 
     var canPlayFrom: Bool { playFrom != nil }
 

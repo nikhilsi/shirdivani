@@ -1,8 +1,10 @@
 import SwiftUI
 
 /// GitaVani's four themes by way of AmritBani, plus a highlight and a margin bar for the sentence being read (spec 3.2).
-/// The colors are AmritBani's, which its scripts/check_theme_contrast.py checks (text at least 4.5:1, the bar at least 3:1
-/// against the highlight).
+/// The page and text colors are AmritBani's. The highlights are stronger than AmritBani's: a lit sentence inside a long
+/// paragraph is marked by its tint and its underline, not by the margin bar (reader review finding 2). Checked by
+/// scripts/check_theme_contrast.py: text at least 4.5:1 on the page and 7:1 on the highlight, the highlight at least
+/// 1.4:1 against the page, the bar and underline at least 3:1 against the highlight and the page.
 struct AppTheme {
     let name: String
     let displayName: String
@@ -13,7 +15,8 @@ struct AppTheme {
     let cardBackgroundColor: Color
     /// Behind the sentence being read.
     let highlightColor: Color
-    /// The bar in the margin of the sentence being read, so the highlight never relies on color alone.
+    /// The bar in the margin of the block being read and the underline under the sentence being read, so the
+    /// highlight never relies on the tint alone.
     let highlightBarColor: Color
 }
 
@@ -26,7 +29,7 @@ extension AppTheme {
         secondaryTextColor: Color(red: 0.4, green: 0.4, blue: 0.4),
         accentColor: Color(red: 0.0, green: 0.502, blue: 0.502),
         cardBackgroundColor: Color(red: 0.96, green: 0.96, blue: 0.96),
-        highlightColor: Color(red: 0.851, green: 0.941, blue: 0.937),
+        highlightColor: Color(red: 0.675, green: 0.877, blue: 0.87),
         highlightBarColor: Color(red: 0.0, green: 0.502, blue: 0.502)
     )
 
@@ -38,7 +41,7 @@ extension AppTheme {
         secondaryTextColor: Color(red: 0.478, green: 0.396, blue: 0.322),
         accentColor: Color(red: 0.757, green: 0.471, blue: 0.09),
         cardBackgroundColor: Color(red: 0.929, green: 0.906, blue: 0.867),
-        highlightColor: Color(red: 0.965, green: 0.875, blue: 0.718),
+        highlightColor: Color(red: 0.943, green: 0.762, blue: 0.476),
         highlightBarColor: Color(red: 0.62, green: 0.37, blue: 0.05)
     )
 
@@ -50,7 +53,7 @@ extension AppTheme {
         secondaryTextColor: Color(red: 0.659, green: 0.596, blue: 0.502),
         accentColor: Color(red: 0.831, green: 0.659, blue: 0.263),
         cardBackgroundColor: Color(red: 0.157, green: 0.157, blue: 0.231),
-        highlightColor: Color(red: 0.227, green: 0.2, blue: 0.314),
+        highlightColor: Color(red: 0.29, green: 0.243, blue: 0.435),
         highlightBarColor: Color(red: 0.831, green: 0.659, blue: 0.263)
     )
 
@@ -62,7 +65,7 @@ extension AppTheme {
         secondaryTextColor: Color(red: 0.47, green: 0.37, blue: 0.27),
         accentColor: Color(red: 0.86, green: 0.33, blue: 0.0),
         cardBackgroundColor: Color(red: 0.976, green: 0.929, blue: 0.863),
-        highlightColor: Color(red: 0.988, green: 0.851, blue: 0.69),
+        highlightColor: Color(red: 0.989, green: 0.766, blue: 0.577),
         highlightBarColor: Color(red: 0.74, green: 0.27, blue: 0.0)
     )
 

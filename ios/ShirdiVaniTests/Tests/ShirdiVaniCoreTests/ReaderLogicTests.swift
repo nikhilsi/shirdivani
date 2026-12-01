@@ -120,6 +120,65 @@ final class ReaderLogicTests: XCTestCase {
 
     // MARK: The Continue place
 
+    /// At the largest sizes a sentence can be taller than the screen. When the top edge cuts it and the next
+    /// sentence starts below the screen, the cut sentence is the place, not the one screens further on
+    /// (reader review finding 4).
+    func testACutSentenceIsKeptWhenTheNextStartsBelowTheScreen() {
+        let blocks = ReaderLogic.blocks(chapter)
+        // The paragraph (63 characters) is 6,300 points tall: 100 points a character. The top edge is at 500
+        // inside "There are two aspects." (0 to 22, so 0 to 2,200); the next sentence starts at 2,300.
+        let frames: [Int: BlockFrame] = [3: BlockFrame(top: -500, bottom: 5_800), 4: BlockFrame(top: 5_820, bottom: 5_900)]
+        XCTAssertEqual(ReaderLogic.firstUnit(atOrBelow: 0, bottom: 800, blocks: blocks, frames: frames), "11.4")
+        // Without the screen's bottom, the old rule: the next sentence to start.
+        XCTAssertEqual(ReaderLogic.firstUnit(atOrBelow: 0, blocks: blocks, frames: frames), "11.5")
+        // With a screen tall enough to show that start, it is the place.
+        XCTAssertEqual(ReaderLogic.firstUnit(atOrBelow: 0, bottom: 3_000, blocks: blocks, frames: frames), "11.5")
+        // The paragraph's last sentence cut, and the next block starting below the screen: keep the cut one.
+        let tail: [Int: BlockFrame] = [3: BlockFrame(top: -5_000, bottom: 1_300), 4: BlockFrame(top: 1_320, bottom: 1_400)]
+        XCTAssertEqual(ReaderLogic.firstUnit(atOrBelow: 0, bottom: 800, blocks: blocks, frames: tail), "11.6")
+        XCTAssertEqual(ReaderLogic.firstUnit(atOrBelow: 0, bottom: 2_000, blocks: blocks, frames: tail), "11.7")
+    }
+
+    /// The text size cap and the pieces a long paragraph is cut into (reader review finding 1).
+    func testTheFontCapAndTheParagraphPieces() {
+        XCTAssertEqual(ReaderLogic.readerFontSize(20), 20)
+        XCTAssertEqual(ReaderLogic.readerFontSize(106), ReaderLogic.maxFontSize)
+        // At the default size on a phone the budget is more than the longest paragraph (5,144 characters).
+        XCTAssertGreaterThan(ReaderLogic.chunkBudget(fontSize: 20, width: 361), 5_144)
+        XCTAssertLessThan(ReaderLogic.chunkBudget(fontSize: 48, width: 361), 1_000)
+        XCTAssertLessThan(ReaderLogic.chunkBudget(fontSize: 48, width: 361), ReaderLogic.chunkBudget(fontSize: 30, width: 361))
+        let units = chapter.units.filter { $0.paragraph == 4 }      // 22, 23 and 16 characters
+        XCTAssertEqual(ReaderLogic.chunks(units, budget: 1_000).map { $0.map(\.id) }, [["11.4", "11.5", "11.6"]])
+        XCTAssertEqual(ReaderLogic.chunks(units, budget: 46).map { $0.map(\.id) }, [["11.4", "11.5"], ["11.6"]])
+        XCTAssertEqual(ReaderLogic.chunks(units, budget: 10).map { $0.map(\.id) }, [["11.4"], ["11.5"], ["11.6"]],
+                       "a sentence over the budget is a piece of its own")
+        XCTAssertEqual(ReaderLogic.chunks(units, budget: 46).flatMap { $0 }.map(\.id), units.map(\.id), "nothing lost")
+    }
+
+    /// Opening at a place lands the sentence's start about two lines below the top (reader review finding 5).
+    func testOpeningLandsTwoLinesDown() {
+        XCTAssertEqual(ReaderLogic.openTarget(fontSize: 20, screenHeight: 700), 2 * 20 * 1.4 / 700, accuracy: 1e-9)
+        XCTAssertEqual(ReaderLogic.openTarget(fontSize: 48, screenHeight: 600), 2 * 48 * 1.4 / 600, accuracy: 1e-9)
+        XCTAssertEqual(ReaderLogic.openTarget(fontSize: 48, screenHeight: 200), 0.4, "never past 40% of the screen")
+        XCTAssertEqual(ReaderLogic.openTarget(fontSize: 20, screenHeight: nil), 0.1)
+    }
+
+    /// The Continue banner shows the chapter's title for a title or summary, not its line again (finding 8).
+    func testTheBannersWords() {
+        XCTAssertNil(ReaderLogic.continueWords(chapter.units[0]))
+        XCTAssertNil(ReaderLogic.continueWords(chapter.units[1]))
+        XCTAssertEqual(ReaderLogic.continueWords(chapter.units[3]), "There are two aspects.")
+    }
+
+    /// A place saved before the seconds existed still decodes, and one with seconds keeps them (finding 6).
+    func testOldPlacesStillDecode() throws {
+        let old = try JSONDecoder().decode(ContinuePlace.self, from: Data(#"{"chapter":"6","unit":"6.105"}"#.utf8))
+        XCTAssertEqual(old, ContinuePlace(chapter: "6", unit: "6.105"))
+        XCTAssertNil(old.seconds)
+        let timed = ContinuePlace(chapter: "11", unit: "11.12", seconds: 92.5)
+        XCTAssertEqual(try JSONDecoder().decode(ContinuePlace.self, from: JSONEncoder().encode(timed)), timed)
+    }
+
     func testOpeningAtTheContinuePlace() {
         XCTAssertEqual(ReaderLogic.startUnit(for: ContinuePlace(chapter: "11", unit: "11.5"), in: chapter), "11.5")
         XCTAssertNil(ReaderLogic.startUnit(for: ContinuePlace(chapter: "12", unit: "12.5"), in: chapter), "another chapter opens at the top")

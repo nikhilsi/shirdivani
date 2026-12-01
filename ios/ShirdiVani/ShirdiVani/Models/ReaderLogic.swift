@@ -48,10 +48,12 @@ nonisolated struct BlockFrame: Hashable {
     let bottom: Double
 }
 
-/// A place in the book: the chapter and the unit to pick up at (spec 3.4).
+/// A place in the book: the chapter, the unit to pick up at and, when the player saved it, the seconds into
+/// the recording (spec 3.4). The seconds are optional so places saved before they existed still decode.
 nonisolated struct ContinuePlace: Codable, Hashable {
     let chapter: String
     let unit: String
+    var seconds: Double? = nil
 }
 
 nonisolated enum ReaderLogic {
@@ -69,8 +71,9 @@ nonisolated enum ReaderLogic {
 
     enum Point { case start, middle }
 
-    /// Where a unit sits in its block, from 0 (the block's top) to 1 (its bottom), by characters. Following the
-    /// voice scrolls to the middle of the sentence being read; opening at a place scrolls to its start.
+    /// Where a unit sits in its block, from 0 (the block's top) to 1 (its bottom), by characters: its start, or
+    /// its middle. The reader uses the start both for Follow and for opening at a place, so the sentence's
+    /// first words are what lands where the scroll aims.
     static func position(of unit: String, in block: ReaderBlock, at point: Point = .middle) -> Double {
         guard let r = block.ranges.first(where: { $0.id == unit }) else { return 0 }
         let at = point == .start ? Double(r.start) : Double(r.start + r.end) / 2
@@ -93,18 +96,85 @@ nonisolated enum ReaderLogic {
     /// the top of the reading area. Blocks wholly above it are passed over. In a block cut by the top edge,
     /// the line is placed by its share of the block's height, and the first unit starting at or after that
     /// point is the answer; if none does, the next block's first unit is. Blocks without a frame (not laid out)
-    /// are skipped. Nil when no block qualifies.
-    static func firstUnit(atOrBelow top: Double, blocks: [ReaderBlock], frames: [Int: BlockFrame]) -> String? {
+    /// are skipped.
+    ///
+    /// With `bottom`, the bottom of the reading area: when that next unit starts below the screen, the unit cut
+    /// by the top edge is kept instead. At the largest text sizes a sentence can be taller than the screen, and
+    /// the next one can start screens further on (reader review finding 4). Nil when no block qualifies.
+    static func firstUnit(atOrBelow top: Double, bottom: Double? = nil, blocks: [ReaderBlock],
+                          frames: [Int: BlockFrame]) -> String? {
+        var cutUnit: String?        // the unit the top edge cuts, when the block ends inside it
         for block in blocks {
             guard let f = frames[block.index] else { continue }
             if f.bottom <= top { continue }
-            if f.top >= top { return block.units.first?.id }
+            if f.top >= top {
+                if let bottom, let cutUnit, f.top > bottom { return cutUnit }
+                return block.units.first?.id
+            }
             let height = f.bottom - f.top
             guard height > 0 else { continue }
             let cut = (top - f.top) / height * Double(block.length)
-            if let r = block.ranges.first(where: { Double($0.start) >= cut }) { return r.id }
+            let ranges = block.ranges
+            if let r = ranges.first(where: { Double($0.start) >= cut }) {
+                let y = f.top + Double(r.start) / Double(block.length) * height
+                if let bottom, y > bottom { return ranges.last(where: { Double($0.start) < cut })?.id ?? r.id }
+                return r.id
+            }
+            cutUnit = ranges.last?.id
         }
-        return nil
+        return cutUnit
+    }
+
+    // MARK: Text size
+
+    /// The largest text the reader draws, in points (reader review finding 1). At the system's largest
+    /// accessibility size with the app's largest font, the text reached about 106 pt: whole paragraphs drew
+    /// blank and words broke in the middle. At 48 pt every word in chapters 6 and 26 fits a 375 pt wide
+    /// phone; across the book 19 pieces don't fit a 393 pt wide one (long Sanskrit compounds such as
+    /// "Kalpavrikshadhikam"), against 226 at 60 pt (measured Dec 1 with New York, the reader's serif).
+    static let maxFontSize = 48.0
+
+    static func readerFontSize(_ scaled: Double) -> Double { min(scaled, maxFontSize) }
+
+    /// How many characters of a paragraph go in one text view (reader review finding 1). In the reviewer's runs a
+    /// single text view of chapter 26's or 6's longest paragraph drew nothing at about 100 to 106 pt and drew at
+    /// about 94 pt; by the estimate below that is a view roughly 85,000 to 110,000 points tall. The budget keeps
+    /// each piece under about 4,000 points, estimating 0.5 em per character and 1.4 em per line. With the text
+    /// 361 points wide (a 393-point phone) that is 5,157 characters at the default 20 pt, so only the longest
+    /// paragraph in the book (5,144 characters) comes near it, and 895 at 48 pt.
+    static func chunkBudget(fontSize: Double, width: Double) -> Int {
+        let size = max(8, fontSize)
+        let lines = 4_000 / (size * 1.4)
+        let perLine = max(1, width) / (size * 0.5)
+        return max(300, Int(lines * perLine))
+    }
+
+    /// A flowing block's units cut into pieces of whole sentences, each within `budget` characters. A sentence
+    /// longer than the budget is a piece on its own. The pieces stack with no gap, so the paragraph reads on.
+    static func chunks(_ units: [TextUnit], budget: Int) -> [[TextUnit]] {
+        var out: [[TextUnit]] = []
+        var current: [TextUnit] = []
+        var length = 0
+        for unit in units {
+            let add = unit.text.count + (current.isEmpty ? 0 : 1)
+            if !current.isEmpty, length + add > budget {
+                out.append(current)
+                current = []
+                length = 0
+            }
+            current.append(unit)
+            length += unit.text.count + (current.count > 1 ? 1 : 0)
+        }
+        if !current.isEmpty { out.append(current) }
+        return out
+    }
+
+    /// Where a chapter opened at a place puts the sentence's start, as a share of the screen's height: about two
+    /// lines below the top (reader review finding 5). Positions inside a paragraph are estimated by characters
+    /// and can be a line or two off, so landing right at the top could hide the sentence's first words.
+    static func openTarget(fontSize: Double, screenHeight: Double?) -> Double {
+        guard let v = screenHeight, v > 0 else { return 0.1 }
+        return min(0.4, 2 * fontSize * 1.4 / v)
     }
 
     /// The unit a chapter opens at: the Continue place when it is in this chapter and the unit still exists.
@@ -139,6 +209,12 @@ nonisolated enum ReaderLogic {
               !id.isEmpty
         else { return nil }
         return id
+    }
+
+    /// The words the Continue banner shows under the chapter line: the unit's first words, or nil for a title
+    /// or summary, so the banner shows the chapter's title instead of repeating its line (reader review finding 8).
+    static func continueWords(_ unit: TextUnit) -> String? {
+        unit.kind == .title || unit.kind == .summary ? nil : firstWords(unit.text)
     }
 
     /// The first words of a unit, for the Continue banner (spec 3.1).

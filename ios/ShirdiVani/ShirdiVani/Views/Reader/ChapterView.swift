@@ -3,8 +3,9 @@ import SwiftUI
 /// The prose reader (spec 3.2, 3.4). A chapter's units are drawn in the book's blocks: the title, the summary,
 /// story headings, paragraphs of flowing sentences, notes and the closing line (ReaderLogic).
 ///
-/// - The unit being read (NowReading) is highlighted. A sentence gets the theme's highlight behind it and its
-///   block gets a bar in the margin, so the highlight doesn't rely on color alone, as in AmritBani.
+/// - The unit being read (NowReading) is highlighted. A sentence gets the theme's highlight behind it and an
+///   underline in the bar color, and its block gets a bar in the margin, so the highlight doesn't rely on color
+///   alone even inside a paragraph taller than the screen (reader review finding 2).
 /// - Follow keeps the highlighted unit in view. It jumps instead of gliding under Reduce Motion.
 /// - When the player sets a "play from here" hook, every sentence is a link to itself, so a tap gives its ID.
 /// - Reading without audio moves the Continue place, when leaving the chapter or the app: the first unit at or
@@ -24,15 +25,21 @@ struct ChapterView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// The blocks' frames on screen. A plain class, so scrolling updates it without redrawing the reader.
     @State private var frames = FrameStore()
-    /// The top of the screen right after opening at the Continue place. If it hasn't moved when the reader
-    /// closes, the place is kept as it was: a tall paragraph would otherwise walk the place back a little
-    /// each time the chapter is opened and closed.
+    /// The top of the screen right after the chapter opened, fresh or at the Continue place. If it hasn't moved
+    /// when the reader closes, the place is kept as it was: just opening a chapter doesn't move Continue, and a
+    /// tall paragraph doesn't walk the place back a little each time (reader review finding 3).
     @State private var openedAt: String?
+    /// True until that opening position is recorded. Leaving before then (before the first scroll lands) keeps
+    /// the place too.
+    @State private var opening = true
+    /// The reading area's width, for cutting long paragraphs into pieces (reader review finding 1).
+    @State private var readingWidth: Double = 360
 
     private static let viewport = "reader.viewport"
 
     private var lit: String? { nowReading.chapter == key ? nowReading.unit : nil }
-    private var size: CGFloat { CGFloat(settings.scaledFontSize) }
+    /// The text size, capped so the largest accessibility sizes still draw and words don't break (finding 1).
+    private var size: CGFloat { CGFloat(ReaderLogic.readerFontSize(settings.scaledFontSize)) }
 
     var body: some View {
         Group {
@@ -75,6 +82,11 @@ struct ChapterView: View {
             }
             .coordinateSpace(.named(Self.viewport))
             .onGeometryChange(for: Double.self) { $0.size.height } action: { frames.screenHeight = $0 }
+            .onGeometryChange(for: Double.self) { $0.size.width } action: { width in
+                // The text's width: the stack's and each block's padding come off.
+                let w = max(200, width - 32)
+                if abs(w - readingWidth) > 1 { readingWidth = w }
+            }
             .environment(\.openURL, OpenURLAction { url in
                 guard let id = ReaderLogic.unitID(from: url) else { return .systemAction }
                 nowReading.playFrom?(key, id)
@@ -154,35 +166,51 @@ struct ChapterView: View {
             .multilineTextAlignment(.center)
             .padding(.top, 6)
         case .note:
-            flowing(block, color: theme.secondaryTextColor)
-                .font(.system(size: size * 0.8, design: .serif))
-                .lineSpacing(size * 0.15)
+            flowing(block, color: theme.secondaryTextColor, fontSize: size * 0.8, lineSpacing: size * 0.15)
         case .sentence:
-            flowing(block, color: theme.primaryTextColor)
-                .font(.system(size: size, design: .serif))
-                .lineSpacing(size * 0.2)
+            flowing(block, color: theme.primaryTextColor, fontSize: size, lineSpacing: size * 0.2)
         }
     }
 
-    /// A paragraph's sentences as one flowing text. The sentence being read gets the highlight, in the
-    /// primary text color, which passes contrast on the highlight in every theme where the secondary color
-    /// does not (AmritBani review finding 5). With a play hook, each sentence is a link to its own ID.
-    private func flowing(_ block: ReaderBlock, color: Color) -> Text {
+    /// A paragraph's sentences as flowing text. A long paragraph is cut into a few text views of whole
+    /// sentences, stacked with the paragraph's own line gap, so it still reads as one paragraph: one text view
+    /// that tall drew blank at the largest sizes (reader review finding 1). At the default size most
+    /// paragraphs are a single piece.
+    private func flowing(_ block: ReaderBlock, color: Color, fontSize: CGFloat, lineSpacing: CGFloat) -> some View {
+        let budget = ReaderLogic.chunkBudget(fontSize: Double(fontSize), width: readingWidth)
+        let pieces = ReaderLogic.chunks(block.units, budget: budget)
+        return VStack(alignment: .leading, spacing: lineSpacing) {
+            ForEach(Array(pieces.enumerated()), id: \.offset) { _, units in
+                Text(attributed(units, color: color))
+                    .font(.system(size: fontSize, design: .serif))
+                    .lineSpacing(lineSpacing)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// Sentences joined by spaces. The sentence being read gets the highlight behind it, the primary text color
+    /// (it passes contrast on the highlight in every theme where the secondary color does not; AmritBani review
+    /// finding 5) and an underline in the bar color, so it never relies on the tint alone (finding 2). SwiftUI's
+    /// Text draws the underline at the font's own weight, which grows with the text; it can't make it thicker.
+    /// With a play hook, each sentence is a link to its own ID.
+    private func attributed(_ units: [TextUnit], color: Color) -> AttributedString {
         var text = AttributedString()
-        for (i, unit) in block.units.enumerated() {
+        for (i, unit) in units.enumerated() {
             var piece = AttributedString(unit.text)
             piece.foregroundColor = color
             if unit.id == lit {
                 piece.backgroundColor = theme.highlightColor
                 piece.foregroundColor = theme.primaryTextColor
+                piece.underlineStyle = Text.LineStyle(pattern: .solid, color: theme.highlightBarColor)
             }
             if nowReading.canPlayFrom {
                 piece.link = ReaderLogic.unitURL(unit.id)
             }
             text += piece
-            if i < block.units.count - 1 { text += AttributedString(" ") }
+            if i < units.count - 1 { text += AttributedString(" ") }
         }
-        return Text(text)
+        return text
     }
 
     /// The Follow switch, as on AmritBani's player bar. It shows while something in this chapter is being
@@ -231,24 +259,35 @@ struct ChapterView: View {
     private static let settle: TimeInterval = 0.25
 
     private func open(_ proxy: ScrollViewProxy, chapter: Chapter, blocks: [ReaderBlock]) {
+        opening = true
         if lit != nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.settle) {
                 keepInView(proxy, blocks: blocks, unit: lit, animated: false)
             }
             return
         }
-        guard movesContinue, let unit = ReaderLogic.startUnit(for: settings.continuePlace, in: chapter),
-              let block = ReaderLogic.block(of: unit, in: blocks) else { return }
+        let start = movesContinue ? ReaderLogic.startUnit(for: settings.continuePlace, in: chapter) : nil
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.settle) {
-            proxy.scrollTo(block.index, anchor: scrollAnchor(unit, in: block, target: 0.03))
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { openedAt = frames.signature() }
+            if let start, let block = ReaderLogic.block(of: start, in: blocks) {
+                let target = ReaderLogic.openTarget(fontSize: Double(size), screenHeight: frames.screenHeight)
+                proxy.scrollTo(block.index, anchor: scrollAnchor(start, in: block, target: target))
+            }
+            // Record where the chapter opened, fresh or at the place, once the scroll has landed (finding 3).
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                openedAt = frames.signature()
+                opening = false
+            }
         }
     }
 
+    /// Reading without audio moves the Continue place (spec 3.4). Not while something is lit: the player owns
+    /// the place then (reader review finding 6). Not when the page hasn't moved since the chapter opened, or
+    /// the reader is left before the opening scroll lands (finding 3).
     private func savePlace(chapter: Chapter, blocks: [ReaderBlock]) {
-        guard movesContinue else { return }
-        if let openedAt, openedAt == frames.signature(), settings.continuePlace?.chapter == key { return }
-        guard let unit = ReaderLogic.firstUnit(atOrBelow: 0, blocks: blocks, frames: frames.frames) ?? chapter.units.first?.id
+        guard movesContinue, lit == nil, !opening else { return }
+        if let openedAt, openedAt == frames.signature() { return }
+        guard let unit = ReaderLogic.firstUnit(atOrBelow: 0, bottom: frames.screenHeight, blocks: blocks,
+                                               frames: frames.frames) ?? chapter.units.first?.id
         else { return }
         let place = ContinuePlace(chapter: key, unit: unit)
         if settings.continuePlace != place { settings.continuePlace = place }

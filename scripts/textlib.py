@@ -222,6 +222,35 @@ def split_sentences(text):
     return out
 
 
+# Display parts of summaries and closing lines
+
+# The pages join a summary's stories, and the closing line's two halves, with " - " or "--". The
+# reader shows each part on its own line (reader review finding 7). A few spaced hyphens are the
+# typesetting of one hyphenated word, not a break between stories; a few unspaced ones are breaks.
+COMPOUND_JOINS = ("Beacon - Light", "Nectar - like", "Marriage - party", "Pseudo - Guru",
+                  "Sleeping - board", "Snake - Bite", "Kirtan - Paddhati")
+UNSPACED_BREAKS = ("Birth-Sai", "Fruition-Variety", "Upadesh-Teachings")
+_BREAK = "\u0000"
+
+
+def display_parts(text):
+    """A summary or closing line split into the parts the reader shows one per line: at "--", at a
+    spaced hyphen (except the compound words above), at the listed unspaced breaks, and before a
+    numbered story "(2)", "(3)" and on. The unit's text itself is not changed."""
+    s = text
+    for c in COMPOUND_JOINS:
+        s = s.replace(c, c.replace(" - ", "-"))
+    for b in UNSPACED_BREAKS:
+        s = s.replace(b, b.replace("-", _BREAK))
+    s = re.sub(r"\s*--\s*", _BREAK, s)
+    s = re.sub(r"\s+[-–]\s+", _BREAK, s)
+    s = re.sub(r"\s+(?=\((?:[2-9]|1\d)\))", _BREAK, s)
+    parts = [p.strip() for p in s.split(_BREAK)]
+    # A break before a numbered story can leave a lone hyphen behind ("Mahajani - (2) Dhumal").
+    parts = [p.strip(" -") for p in parts]
+    return [p for p in parts if p]
+
+
 # Corrections and units
 
 def load_json(path):
@@ -256,5 +285,8 @@ def chapter_units(key, name, structure, corrections):
         for piece in pieces:
             if not piece:
                 continue
-            units.append({"id": f"{key}.{len(units) + 1}", "kind": kind, "paragraph": pnum, "text": piece})
+            unit = {"id": f"{key}.{len(units) + 1}", "kind": kind, "paragraph": pnum, "text": piece}
+            if kind in ("summary", "closing"):
+                unit["parts"] = display_parts(piece)
+            units.append(unit)
     return units, applied

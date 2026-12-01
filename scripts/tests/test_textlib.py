@@ -108,6 +108,34 @@ class CorrectionsTest(unittest.TestCase):
         self.assertEqual(applied, [])
 
 
+class DisplayPartsTest(unittest.TestCase):
+    """Summaries and closing lines split into one part per line (reader review finding 7)."""
+
+    def test_spaced_hyphen_and_double_hyphen_both_break(self):
+        self.assertEqual(textlib.display_parts("Bow to Shri Sai - Peace be to all"), ["Bow to Shri Sai", "Peace be to all"])
+        self.assertEqual(textlib.display_parts("Bow to Shri Sai-- Peace be to all"), ["Bow to Shri Sai", "Peace be to all"])
+        self.assertEqual(textlib.display_parts("Sai, as Sagun Brahman -- Dr. Pandit's Worship -- Haji Sidik Falke --Control over the Elements"),
+                         ["Sai, as Sagun Brahman", "Dr. Pandit's Worship", "Haji Sidik Falke", "Control over the Elements"])
+
+    def test_compound_words_stay_whole(self):
+        parts = textlib.display_parts("Baba’s Stories as Beacon - Light - His Motherly Love - His sweet and Nectar - like Words.")
+        self.assertEqual(parts, ["Baba’s Stories as Beacon-Light", "His Motherly Love", "His sweet and Nectar-like Words."])
+        self.assertIn("Baba’s Return with Chand Patil’s Marriage-party",
+                      textlib.display_parts("Baba’s Return with Chand Patil’s Marriage - party - Welcomed and Addressed as \"Sai\""))
+        self.assertEqual(textlib.display_parts("Rama-Navami Festival"), ["Rama-Navami Festival"])
+
+    def test_unspaced_breaks_and_numbered_stories(self):
+        self.assertEqual(textlib.display_parts("Importance of Human Birth-Sai Baba Begging Food - Bayajabai's Service")[:2],
+                         ["Importance of Human Birth", "Sai Baba Begging Food"])
+        self.assertEqual(textlib.display_parts("Stories of (1) V.H. Thakur (2) Anantrao Patankar and (3) Pandharpur Pleader."),
+                         ["Stories of (1) V.H. Thakur", "(2) Anantrao Patankar and", "(3) Pandharpur Pleader."])
+        self.assertEqual(textlib.display_parts("Sai Leelas - Experience of (1) Kaka Mahajani - (2) Dhumal Pleader"),
+                         ["Sai Leelas", "Experience of (1) Kaka Mahajani", "(2) Dhumal Pleader"])
+
+    def test_a_summary_without_breaks_is_one_part(self):
+        self.assertEqual(textlib.display_parts("How Hemadpant was Accepted and Blessed"), ["How Hemadpant was Accepted and Blessed"])
+
+
 class ReadingsTest(unittest.TestCase):
     def test_forty_eight_readings_in_order(self):
         keys = [k for k, _ in textlib.readings()]
