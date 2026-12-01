@@ -3,7 +3,7 @@ import SwiftUI
 /// The player at the bottom of a chapter (spec 3.3), adapted from AmritBani's PlayerBar: play and pause, the
 /// previous and next sentence, the position, the speed, the voice, and the Follow switch that keeps the lit
 /// sentence in view. Before this chapter is loaded it offers to continue from the saved place, or start over.
-/// The lock screen keeps 15-second skips. The voice picker arrives with the other voices in step 7 (#683).
+/// The lock screen keeps 15-second skips. Voice opens the voice picker (step 7).
 struct PlayerBar: View {
     /// The Play button follows the text size, up to 64 pt (AmritBani breaker finding 8).
     @ScaledMetric(relativeTo: .title2) private var playSize: CGFloat = 48
@@ -11,7 +11,10 @@ struct PlayerBar: View {
     let theme: AppTheme
     /// This chapter is the one loaded in the player.
     let isLoaded: Bool
+    /// The chosen voice's name.
     let voice: String
+    /// Said above Voice when this chapter plays in another voice, for example "Chapter VI in Avani Pandya's voice".
+    let fallback: String?
     /// The saved sentence's first words, shown before playback starts when there's a place to continue from.
     let continueLine: String?
     let onPlay: () -> Void
@@ -22,6 +25,7 @@ struct PlayerBar: View {
     /// ten times a second during play lost the drag (AmritBani phone test round 2).
     @State private var sliderValue: Double = 0
     @State private var dragging = false
+    @State private var choosingVoice = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -103,10 +107,13 @@ struct PlayerBar: View {
                 .accessibilityValue(follow ? "On" : "Off")
             }
             .foregroundStyle(theme.accentColor)
-            Text(verbatim: voice)
-                .font(.caption)
-                .foregroundStyle(theme.secondaryTextColor)
-                .lineLimit(1)
+            if let fallback {
+                Text(verbatim: fallback)
+                    .font(.caption)
+                    .foregroundStyle(theme.secondaryTextColor)
+                    .multilineTextAlignment(.center)
+            }
+            voiceButton
         }
         .padding(.horizontal, 16)
         .padding(.top, 10)
@@ -119,6 +126,42 @@ struct PlayerBar: View {
         }
         .onChange(of: playback.stalled) { _, stalled in
             if isLoaded, stalled { AccessibilityNotification.Announcement(String(localized: "Waiting for the internet.")).post() }
+        }
+        .sheet(isPresented: $choosingVoice) {
+            VoicesSheet(playback: playback, theme: theme)
+        }
+        #if DEBUG
+        // Test aid: "-SVVoiceSheet YES" opens the voice picker over the chapter, for the simulator, which can't tap.
+        .onAppear { if UserDefaults.standard.bool(forKey: "SVVoiceSheet") { choosingVoice = true } }
+        #endif
+    }
+
+    /// The chosen voice, as a button that opens the picker when there's more than one (AmritBani's Voice capsule).
+    @ViewBuilder
+    private var voiceButton: some View {
+        if playback.hasVoiceChoice {
+            Button { choosingVoice = true } label: {
+                HStack(spacing: 6) {
+                    Text("Voice: \(voice)")
+                        .lineLimit(1)
+                    Image(systemName: "chevron.up")
+                        .font(.caption2.weight(.semibold))
+                }
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(theme.accentColor)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 36)
+                .background(Capsule().strokeBorder(theme.accentColor.opacity(0.5), lineWidth: 1))
+                .contentShape(Capsule())
+                .padding(.vertical, 4)              // a 44-point tap area with the padding
+            }
+            .accessibilityLabel("Voice")
+            .accessibilityValue(voice)
+        } else {
+            Text(verbatim: voice)
+                .font(.caption)
+                .foregroundStyle(theme.secondaryTextColor)
+                .lineLimit(1)
         }
     }
 

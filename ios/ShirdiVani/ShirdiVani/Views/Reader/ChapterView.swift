@@ -134,7 +134,8 @@ struct ChapterView: View {
                     }
                     if playback.canPlay(shown) {
                         PlayerBar(playback: playback, theme: theme, isLoaded: isLoaded,
-                                  voice: playback.fallbackNote(for: shown) ?? playback.voiceName(for: shown),
+                                  voice: playback.chosenVoice?.name ?? playback.voiceName(for: shown),
+                                  fallback: playback.fallbackNote(for: shown),
                                   continueLine: isLoaded ? nil : continueLine(chapter),
                                   onPlay: { playback.playChapter(shown, target: placeTarget) },
                                   onStartOver: { playback.startOver(shown, target: placeTarget) },

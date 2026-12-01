@@ -41,5 +41,28 @@ class LeftOutRule(unittest.TestCase):
         self.assertFalse(set(e["readings"]) & set(e["left_out"]))
 
 
+class ListedVoices(unittest.TestCase):
+    copies = [copy("saianand", "1"), copy("avani", "1"), copy("surekha", "1"), copy("nergish", "1")]
+
+    def test_a_voice_is_listed_once_copies_timings_and_upload_check_agree(self):
+        uploaded = {v: {"1": "x"} for v in ("saianand", "avani", "surekha", "nergish")}
+        listed, skipped = wac.listed_voices(self.copies, uploaded, lambda v: v != "nergish")
+        self.assertEqual(listed, ["saianand", "avani", "surekha"])      # in the picker's order
+        self.assertEqual(skipped["nergish"], "no timings")
+        self.assertEqual(skipped["deodhar"], "no copies")
+
+    def test_a_copy_changed_since_its_upload_check_is_not_listed(self):
+        uploaded = {"saianand": {"1": "x"}, "avani": {"1": "old"}}
+        listed, skipped = wac.listed_voices(self.copies, uploaded, lambda v: True)
+        self.assertEqual(listed, ["saianand"])
+        self.assertIn("not checked on R2", skipped["avani"])
+        self.assertIn("not checked on R2", skipped["surekha"])
+
+    def test_every_voice_has_a_name_and_a_credit(self):
+        for vid in wac.ORDER:
+            self.assertIn(vid, wac.NAMES)
+            self.assertTrue(wac.CREDITS[vid].endswith("."))
+
+
 if __name__ == "__main__":
     unittest.main()

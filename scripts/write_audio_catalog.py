@@ -12,7 +12,10 @@ first of them that reads it. A voice never plays a chapter it leaves out. A chap
 - its timings light fewer than PASS_BAR of its units, so the highlight couldn't follow the voice.
 Each left-out chapter and its reason are written into the catalog.
 
-A voice is listed only once its copies are uploaded and checked (LISTED below).
+Every voice with copies (the copies manifest), timings (data/timings/<voice>/summary.json) and its copies
+checked on R2 (data/audio/uploaded.json, written by upload_audio.py, sha1 for sha1) is listed, in ORDER. A
+voice missing any of the three is skipped and the reason printed. Each voice carries a credit line for the
+voice picker (CREDITS).
 
 Usage: python3 -I scripts/write_audio_catalog.py
 """
@@ -35,8 +38,19 @@ NAMES = {
 }
 # The default and the backup (Nikhil, Dec 1): Sai Anand's is the cleanest recording; Avani's reads every chapter.
 DEFAULT, BACKUP = "saianand", "avani"
-# Voices whose copies are uploaded and checked, in the order the picker shows them. Step 6 adds the others.
-LISTED = ["saianand", "avani"]
+# The order the voice picker shows them: the default, the backup, then the others.
+ORDER = ["saianand", "avani", "nergish", "deodhar", "omsai", "surekha"]
+UPLOADED = REPO / "data/audio/uploaded.json"
+# Where each recording comes from, for the voice picker (a draft in docs/app-text-for-review.md, for Nikhil's
+# OK). Only what spec 4.2 records: two of the readers aren't named.
+CREDITS = {
+    "saianand": "From the Sai Anand Foundation's podcast. The reader isn't named.",
+    "avani": "From Avani Pandya's podcast, at shrisaikrupa.com.",
+    "nergish": "From Nergish Nirmal Udhas's podcast.",
+    "deodhar": "From MnM Talkies' podcast.",
+    "omsai": "From the Om Sai SatCharitra podcast. The reader isn't named.",
+    "surekha": "From Surekha Pandurangan's podcast.",
+}
 # A chapter whose timings light fewer units than this is left out for that voice.
 PASS_BAR = 0.80
 # Chapters known to be incomplete in a voice's recording, with why. Episode length against word count is
@@ -68,7 +82,7 @@ def voice_entry(vid, copies, keys, rate_of):
         else:
             c = have[key]
             readings[key] = {"file": c["file"], "seconds": c["seconds"], "bytes": c["bytes"], "sha1": c["sha1"]}
-    return {"id": vid, "name": NAMES[vid], "readings": readings, "left_out": left_out}
+    return {"id": vid, "name": NAMES[vid], "credit": CREDITS[vid], "readings": readings, "left_out": left_out}
 
 
 def timing_rate(vid, key):
@@ -76,11 +90,32 @@ def timing_rate(vid, key):
     return json.loads(timing.read_text())["pass_rate"] if timing.exists() else None
 
 
+def listed_voices(copies, uploaded, timed):
+    """The voices to list, in ORDER, and why each other voice is skipped. `uploaded` is data/audio/uploaded.json,
+    `timed(vid)` whether its timings exist."""
+    listed, skipped = [], {}
+    for vid in ORDER:
+        mine = {c["reading"]: c["sha1"] for c in copies if c["voice"] == vid}
+        if not mine:
+            skipped[vid] = "no copies"
+        elif not timed(vid):
+            skipped[vid] = "no timings"
+        elif uploaded.get(vid) != mine:
+            skipped[vid] = "copies not checked on R2 (upload_audio.py)"
+        else:
+            listed.append(vid)
+    return listed, skipped
+
+
 def main():
     copies = json.loads(MANIFEST.read_text())
     keys = sorted({c["reading"] for c in copies if c["voice"] == BACKUP})
+    uploaded = json.loads(UPLOADED.read_text()) if UPLOADED.exists() else {}
+    listed, skipped = listed_voices(copies, uploaded, lambda v: (TIMINGS / v / "summary.json").exists())
+    for vid, why in skipped.items():
+        print(f"{vid:9} not listed: {why}")
     voices = []
-    for vid in LISTED:
+    for vid in listed:
         entry = voice_entry(vid, copies, keys, timing_rate)
         voices.append(entry)
         size = sum(r["bytes"] for r in entry["readings"].values()) / 1e6

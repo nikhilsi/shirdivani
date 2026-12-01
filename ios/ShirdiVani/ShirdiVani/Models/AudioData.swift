@@ -3,8 +3,8 @@ import Foundation
 /// The voices and their timings, as scripts/build_app_data.py writes them to data/app (spec 4.2, 4.3; step 5).
 /// The test package compiles this same file.
 
-/// data/app/voices.json: every voice's readings on audio.shirdivani.app (spec 3.3, 4.2). Sai Anand Foundation's
-/// reading is the default and Avani Pandya's the backup (Nikhil, Dec 1); the voice picker arrives in step 7 (#683).
+/// data/app/voices.json: every voice's readings on audio.shirdivani.app (spec 3.3, 4.2), in the order the voice
+/// picker shows them. Sai Anand Foundation's reading is the default and Avani Pandya's the backup (Nikhil, Dec 1).
 nonisolated struct VoiceCatalog: Decodable {
     let baseUrl: String
     let defaultVoice: String
@@ -24,6 +24,43 @@ nonisolated struct VoiceCatalog: Decodable {
         }
         return order
     }
+
+    /// The chapters `voice` doesn't read, in book order, grouped by the voice that plays each one instead (the
+    /// default, else the backup; spec 3.3). A chapter no voice reads isn't listed. For the voice picker's line,
+    /// for example "Chapters 6, 8 and 20 play in Avani Pandya's voice."
+    func fillIns(for voice: Voice, order: [String]) -> [(voice: Voice, keys: [String])] {
+        let fallback = fallbackOrder(chosen: voice)
+        var groups: [(voice: Voice, keys: [String])] = []
+        for key in order where voice.readings[key] == nil {
+            guard let other = fallback.first(where: { $0.readings[key] != nil }) else { continue }
+            if let i = groups.firstIndex(where: { $0.voice.id == other.id }) {
+                groups[i].keys.append(key)
+            } else {
+                groups.append((other, [key]))
+            }
+        }
+        return groups
+    }
+
+    /// The recordings a voice's whole book plays, in book order: its own and, for a chapter it lacks, the one that
+    /// plays instead. What Settings, Downloads keeps for that voice, so every chapter plays without the internet.
+    func wholeBook(for voice: Voice, order: [String]) -> [AudioFile] {
+        let fallback = fallbackOrder(chosen: voice)
+        return order.compactMap { key in fallback.lazy.compactMap { $0.readings[key] }.first }
+    }
+
+    /// Every file the catalog lists: what the launch clean-up keeps on the phone.
+    var allFiles: Set<String> { Set(voices.flatMap { $0.readings.values.map(\.file) }) }
+}
+
+/// A voice as the picker shows it: its name, where the recording comes from, and which chapters play in another
+/// voice. Equatable, so the player's Voice menu is rebuilt only when these change (AmritBani phone test round 1).
+nonisolated struct VoiceChoice: Identifiable, Equatable {
+    let id: String
+    let name: String
+    let credit: String
+    /// One line per voice that fills in, for example "Chapters 6, 8 and 20 play in Avani Pandya's voice."
+    let fillIns: [String]
 }
 
 nonisolated struct Voice: Decodable, Identifiable, Hashable {
@@ -33,6 +70,8 @@ nonisolated struct Voice: Decodable, Identifiable, Hashable {
     let readings: [String: AudioFile]
     /// Chapters this voice doesn't play, with why (cut short, stops early, below the timing bar). Optional.
     let leftOut: [String: String]?
+    /// Where the recording comes from, for the voice picker. Optional, so an older catalog still decodes.
+    var credit: String? = nil
 }
 
 /// One reading's recording on the server: its path under the base address, its length and its size. The size

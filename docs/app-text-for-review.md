@@ -38,10 +38,10 @@ Below A3, a link row: saibaba.org.
 | H4 | later (step 5) | Following along | Open a chapter and tap Play. The sentence being read is highlighted. The page moves with it. Tap any sentence to play from there. Turn off Follow to read ahead. |
 | H5 | later (step 5) | Speed | Tap 1x in the player. Choose any speed from 0.25x to 2x. The voice keeps its pitch. |
 | H6 | later (step 3) | Continue | ShirdiVani remembers where you stopped reading or listening. The home screen shows it under Continue. |
-| H7 | later (step 7) | Voices | Six readers read the book. Tap Voice under the player to choose one. If a reader's recording of a chapter is incomplete, that chapter plays in Avani Pandya's voice. |
+| H7 | later (step 7) | Voices | Six readers read the book. Tap Voice under the player to choose one. If a reader's recording of a chapter is incomplete, that chapter plays in the Sai Anand Foundation's reading, or in Avani Pandya's. The voice list shows which chapters. |
 | H8 | later (step 8) | Parayan | Pick a schedule and a start day. Today's chapters show on the home screen. Tap Mark read if you read a day without listening. |
 | H9 | later (step 8) | Random passage | Tap Random passage on the home screen. It opens the book at a random paragraph and plays from there. Your Continue place doesn't move. |
-| H10 | later (step 7) | Without the internet | A chapter is kept on your phone after it first plays. It then plays without the internet. Downloads in Settings keeps a reader's whole book. |
+| H10 | later (step 7) | Without the internet | A chapter is kept on your phone after it first plays. It then plays without the internet. Downloads in Settings keeps a voice's whole book. |
 
 H1 to H3 follow AmritBani's approved entries, with the names changed.
 
@@ -77,13 +77,30 @@ H1 to H3 follow AmritBani's approved entries, with the names changed.
 |---|---|---|
 | VoiceOver label on the Previous button | Previous sentence | built, draft (AmritBani says "Previous line") |
 | VoiceOver label on the Next button | Next sentence | built, draft (AmritBani says "Next line") |
-| The voice under the controls | Avani Pandya | built (the reader's name, from the catalog) |
+| The voice under the controls | Voice: Sai Anand Foundation | built, step 7: AmritBani's "Voice: *name*" capsule. It opens the voice list. With one voice in the catalog it shows the name alone |
 | The strip above the player when another chapter plays | Playing: *chapter line* · *title* | built, AmritBani's "Playing: *name*" (player review finding 2) |
 | VoiceOver hint on that strip's chapter name | Opens the chapter playing | built, draft |
 | VoiceOver label on Play before the chapter is loaded, when there's a place to pick up at | Continue | built, draft (finding 8) |
 | VoiceOver value on Play while the recording loads | Loading | built, draft (finding 8) |
 | Note above the player when a tapped sentence has no timing | This sentence can't be played on its own. | built, draft; AmritBani says "This line has no recording." (finding 10) |
 | Under the player when a chapter plays in another voice than the one chosen (the chosen voice's reading of it is incomplete) | Chapter VI in Avani Pandya's voice | built, draft; the chapter line and the voice's name are filled in. AmritBani says "Bhai Jarnail Singh at Taksal length" for its length fallback; spec 3.3's own example is "Chapter 6 in Avani Pandya's voice" |
+
+## Voices and downloads (step 7)
+
+| Where | Text | State |
+|---|---|---|
+| Settings rows | Voice · *the chosen voice's name*; Downloads · Keep a voice's whole book on this iPhone | built, draft. AmritBani says "Keep reciters and whole books on this iPhone" |
+| The voice list's title | Voice | built |
+| Under each voice: where the recording comes from | From the Sai Anand Foundation's podcast. The reader isn't named. / From Avani Pandya's podcast, at shrisaikrupa.com. / From Nergish Nirmal Udhas's podcast. / From MnM Talkies' podcast. / From the Om Sai SatCharitra podcast. The reader isn't named. / From Surekha Pandurangan's podcast. | built, draft (scripts/write_audio_catalog.py). Only what spec 4.2 records |
+| Under a voice that lacks chapters | Chapters 6, 8 and 20 play in Avani Pandya's voice. | built, draft; the chapters and the voice are filled in. "Chapter 37 plays in Sai Anand Foundation's voice." for one chapter |
+| Under the voice list | Every voice reads the same text. Your choice is remembered. | built, draft |
+| Downloads: the section | Voices | built |
+| Downloads: under each voice | The whole book · *size* | built, draft. A voice's book includes the chapters another voice fills in, so every chapter plays without the internet |
+| Downloads: under the list | Downloads wait for Wi-Fi. They keep going when the iPhone is locked. A chapter that has played is already on this iPhone. Free space on this iPhone: *size*. | built, draft; AmritBani's with the middle sentence added |
+| Downloads: removing | Remove *name*'s book from this iPhone? It will play from the internet again. You can download it here again. | built, draft; AmritBani's with "book" |
+| Downloads: not enough space | *name*'s book needs *size*. There's room for *size*. That counts what's already downloading. It also leaves 300 MB free for the iPhone. | built, AmritBani's |
+
+The download states are AmritBani's: Download, Stop, Remove, Downloading: *x* of *y*, Waiting for Wi-Fi: *x* of *y*, *x* of *y* on this iPhone, On this iPhone, Not enough space, OK.
 
 VoiceOver also announces the problem messages and "Waiting for the internet." as they appear (finding 8). The player's other words are AmritBani's, unchanged: Continue from: *the sentence's first words*, Start over, Play, Pause, Speed, Follow, Follow along, Position, Waiting for the internet., This recording is missing from the app., The recording couldn't play. Check your internet connection. Then tap Play to try again.
 

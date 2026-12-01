@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Where a tap in the app leads.
 enum Route: Hashable {
-    case settings, help, about
+    case settings, help, about, voices, downloads
     /// A chapter by its key: "11", "16-17", "E".
     case chapter(String)
 }
@@ -76,10 +76,15 @@ struct ContentView: View {
         .onChange(of: dynamicTypeBase) { _, newValue in
             settings.dynamicTypeScale = newValue / 16.0
         }
+        .onChange(of: dataService.isLoaded) { _, loaded in
+            // Saved recordings this build no longer lists go (a voice dropped, a copy made again under a new
+            // folder), as AmritBani does at launch.
+            if loaded, let catalog = dataService.voices { playback.downloads.removeUnlisted(keeping: catalog.allFiles) }
+        }
         #if DEBUG
         .onChange(of: dataService.isLoaded) { _, loaded in
             // Test aid for debug builds: launch with "-SVOpen <screen>" to open a screen, for screenshots.
-            // Screens: settings, help, about, chapter:<key>. "-hasSeenOnboarding YES" skips onboarding and
+            // Screens: settings, help, about, voices, downloads, chapter:<key>. "-hasSeenOnboarding YES" skips onboarding and
             // "-selectedTheme dusk" picks a theme, through UserDefaults' launch arguments.
             // "-SVPlace <unit>" sets the Continue place, as if reading had stopped there.
             // "-SVLight <unit>" highlights a unit as if it were being read (e.g. 11.12), and "-SVTapLights YES"
@@ -112,6 +117,8 @@ struct ContentView: View {
             case "settings": .settings
             case "help": .help
             case "about": .about
+            case "voices": .voices
+            case "downloads": .downloads
             case "chapter" where parts.count == 2: .chapter(parts[1])
             default: nil
             }
@@ -124,8 +131,14 @@ struct ContentView: View {
     private func destination(_ route: Route) -> some View {
         switch route {
         case .settings:
-            SettingsView(themeManager: themeManager, settings: settings)
+            SettingsView(themeManager: themeManager, settings: settings, playback: playback)
                 .appToolbar(gear: false)
+        case .voices:
+            VoicesView(playback: playback, theme: theme)
+                .appToolbar()
+        case .downloads:
+            DownloadsView(dataService: dataService, downloads: playback.downloads, theme: theme)
+                .appToolbar()
         case .help:
             HelpView(theme: theme)
                 .appToolbar()

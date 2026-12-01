@@ -115,6 +115,19 @@ final class PlaybackService {
         return settings.voice.flatMap(catalog.voice) ?? catalog.defaultVoiceEntry
     }
 
+    /// The voices to choose from, in the catalog's order, each with which chapters play in another voice
+    /// (spec 3.3; the voice picker, step 7).
+    var voiceChoices: [VoiceChoice] {
+        guard let catalog = data.voices, let order = data.index?.chapters.map(\.key) else { return [] }
+        return catalog.voices.map { v in
+            VoiceChoice(id: v.id, name: v.name, credit: v.credit ?? "",
+                        fillIns: catalog.fillIns(for: v, order: order).map { PlaybackLogic.fillInLine(keys: $0.keys, voiceName: $0.voice.name) })
+        }
+    }
+
+    /// More than one voice to choose from: the player offers Voice.
+    var hasVoiceChoice: Bool { (data.voices?.voices.count ?? 0) > 1 }
+
     /// Where a chapter looks for a recording: the chosen voice, the default, the backup (spec 3.3).
     private var voiceOrder: [Voice] { data.voices?.fallbackOrder(chosen: chosenVoice) ?? [] }
 
@@ -177,7 +190,7 @@ final class PlaybackService {
         load(from: key, target: target, at: { item in PlaybackLogic.startTime(fromUnit: unit, in: item.entries) ?? 0 })
     }
 
-    /// The voice changed (step 7's picker): when a chapter is loaded, carry on in the new voice from the unit
+    /// The voice changed (the picker, step 7): when a chapter is loaded, carry on in the new voice from the unit
     /// playing, playing or paused as it was (AmritBani sets finding 4). The seconds of one voice mean nothing in
     /// another's recording, so the unit decides.
     func changeVoice(to id: String?) {

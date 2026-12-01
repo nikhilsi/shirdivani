@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct ShirdiVaniApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var dataService: DataService
     @State private var themeManager = ThemeManager()
     @State private var settings: AppSettings
@@ -23,6 +24,21 @@ struct ShirdiVaniApp: App {
         WindowGroup {
             ContentView(dataService: dataService, themeManager: themeManager, settings: settings,
                         nowReading: nowReading, playback: playback)
+        }
+    }
+}
+
+/// iOS wakes the app when background downloads finish while it's closed (spec 4.2): keep the completion until the
+/// session has reported every file. AmritBani's, with one session.
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String,
+                     completionHandler: @escaping () -> Void) {
+        guard identifier == DownloadStore.sessionIdentifier else { return completionHandler() }
+        if BackgroundDownloads.eventsFinishedEarly {
+            BackgroundDownloads.eventsFinishedEarly = false
+            completionHandler()
+        } else {
+            BackgroundDownloads.finishEvents = completionHandler
         }
     }
 }

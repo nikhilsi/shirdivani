@@ -6,6 +6,9 @@ against the sha1 recorded there. The sha1 is stored on the object as metadata; a
 bucket at the same size and sha1 is skipped. Objects are cached for a year, so a changed copy goes under
 a new folder name, never over an old key (as AmritBani does).
 
+A voice whose every copy checks out at its public address is recorded in data/audio/uploaded.json
+(reading and sha1), so write_audio_catalog.py lists only voices whose audio is really on R2.
+
 Uses the aws command-line tool with the "shirdivani-r2" profile, which holds the bucket's access key
 (never in this repo). Nothing goes to Amazon: R2 speaks the same upload protocol, and the endpoint
 below is Cloudflare's. Modeled on AmritBani's scripts/upload_audio.py.
@@ -28,6 +31,7 @@ BUCKET = "shirdivani-audio"
 ENDPOINT = "https://58ada9261161c4454f308218ac672f8c.r2.cloudflarestorage.com"
 PROFILE = "shirdivani-r2"
 PUBLIC = "https://audio.shirdivani.app/"
+UPLOADED = REPO / "data/audio/uploaded.json"
 
 
 def aws(*args, check=True):
@@ -69,6 +73,7 @@ def main():
         sys.exit(__doc__)
     copies = [c for c in json.loads((COPIES / "manifest.json").read_text()) if c["voice"] in voices]
     bad = 0
+    bad_voices = set()
     for c in copies:
         key, path = c["file"], COPIES / c["file"]
         size, digest = path.stat().st_size, sha1(path)
@@ -85,9 +90,18 @@ def main():
         status, length, ctype = public_head(key)
         ok = status == 200 and length == size
         bad += not ok
+        if not ok:
+            bad_voices.add(c["voice"])
         note = "" if ok else ("  SIZE MISMATCH" if status == 200 else "  NOT SERVED")
         print(f"{action:14} {key:22} {size / 1e6:6.1f} MB  public {status} {ctype}{note}", flush=True)
     print(f"{len(copies)} copies, {bad} problems")
+    # Record each voice whose copies all answer at their public address, with what was checked.
+    record = json.loads(UPLOADED.read_text()) if UPLOADED.exists() else {}
+    for voice in voices:
+        mine = [c for c in copies if c["voice"] == voice]
+        if mine and voice not in bad_voices:
+            record[voice] = {c["reading"]: c["sha1"] for c in sorted(mine, key=lambda c: c["reading"])}
+    UPLOADED.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     sys.exit(1 if bad else 0)
 
 

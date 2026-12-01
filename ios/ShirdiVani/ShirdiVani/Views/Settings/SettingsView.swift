@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// Settings, as in AmritBani: theme and text size, then About and Help. Voices and downloads join in steps
-/// 6 and 7.
+/// Settings, as in AmritBani: theme and text size, the voice and downloads, then About and Help.
 struct SettingsView: View {
     let themeManager: ThemeManager
     @Bindable var settings: AppSettings
+    let playback: PlaybackService
 
     var theme: AppTheme { themeManager.currentTheme }
 
@@ -15,6 +15,11 @@ struct SettingsView: View {
                 divider
                 FontSizeView(settings: settings, theme: theme)
                 divider
+                if let voice = playback.chosenVoice {
+                    navRow(String(localized: "Voice"), detail: voice.name, route: .voices)
+                    navRow(String(localized: "Downloads"), detail: String(localized: "Keep a voice's whole book on this \(UIDevice.current.model)"), route: .downloads)
+                    divider
+                }
                 navRow(String(localized: "About ShirdiVani"), detail: String(localized: "Credits, sources and privacy"), route: .about)
                 navRow(String(localized: "Help"), detail: String(localized: "How each part of the app works"), route: .help)
             }

@@ -34,6 +34,13 @@ final class AudioDataTests: XCTestCase {
         for key in keys {
             XCTAssertNotNil(PlaybackLogic.voice(for: key, in: catalog.fallbackOrder(chosen: nil)), key)
         }
+        // The picker's order starts with the default and the backup, and every voice says where it comes from,
+        // and its whole download has every chapter (step 7).
+        XCTAssertEqual(Array(catalog.voices.map(\.id).prefix(2)), ["saianand", "avani"])
+        for voice in catalog.voices {
+            XCTAssertFalse((voice.credit ?? "").isEmpty, voice.id)
+            XCTAssertEqual(catalog.wholeBook(for: voice, order: index.chapters.map(\.key)).count, keys.count, voice.id)
+        }
         for voice in catalog.voices {
             XCTAssertTrue(Set(voice.readings.keys).isDisjoint(with: Set(voice.leftOut?.keys ?? [:].keys)), voice.id)
             for (key, file) in voice.readings {

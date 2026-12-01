@@ -7,6 +7,7 @@
   {
    "id": "saianand",
    "name": "Sai Anand Foundation",
+   "credit": "From the Sai Anand Foundation's podcast. The reader isn't named.",
    "readings": {
     "1": {
      "file": "saianand/1.m4a",
@@ -288,6 +289,7 @@
   {
    "id": "avani",
    "name": "Avani Pandya",
+   "credit": "From Avani Pandya's podcast, at shrisaikrupa.com.",
    "readings": {
     "1": {
      "file": "avani/1.m4a",
@@ -576,6 +578,302 @@
      "seconds": 553.02,
      "bytes": 8945299,
      "sha1": "a29c6095bb8e6243903ce59ef177c7810311e6c6"
+    }
+   },
+   "left_out": {}
+  },
+  {
+   "id": "surekha",
+   "name": "Surekha Pandurangan",
+   "credit": "From Surekha Pandurangan's podcast.",
+   "readings": {
+    "1": {
+     "file": "surekha/1.m4a",
+     "seconds": 520.9,
+     "bytes": 12592509,
+     "sha1": "f39c75e88bcbad118a52e4571338f8e5f51da114"
+    },
+    "10": {
+     "file": "surekha/10.m4a",
+     "seconds": 986.7,
+     "bytes": 23852931,
+     "sha1": "3527a1f8aca6d520aa6c021ef4a415b1e78b0d60"
+    },
+    "11": {
+     "file": "surekha/11.m4a",
+     "seconds": 715.0,
+     "bytes": 17284821,
+     "sha1": "ed4e7411e4228513e899ec18ee7a501cff7cbf4f"
+    },
+    "12": {
+     "file": "surekha/12.m4a",
+     "seconds": 659.8,
+     "bytes": 15951218,
+     "sha1": "15dc0237a3a3e004924766c1993f0e5ddd915a6f"
+    },
+    "13": {
+     "file": "surekha/13.m4a",
+     "seconds": 689.7,
+     "bytes": 16673734,
+     "sha1": "fd0d2e36b5dde15157d7ffaa4c9536c3ca16a7bc"
+    },
+    "14": {
+     "file": "surekha/14.m4a",
+     "seconds": 929.9,
+     "bytes": 22478391,
+     "sha1": "886eec422b10e9d7ec8191f5672db3227f23b875"
+    },
+    "15": {
+     "file": "surekha/15.m4a",
+     "seconds": 489.59,
+     "bytes": 11837274,
+     "sha1": "a8f929f8c2cd4601b136a5ffe27e16873e994444"
+    },
+    "16-17": {
+     "file": "surekha/16-17.m4a",
+     "seconds": 1003.6,
+     "bytes": 24261542,
+     "sha1": "1dd86c32570dc9b8bd872ea1714ccc9b454f8cb4"
+    },
+    "18-19": {
+     "file": "surekha/18-19.m4a",
+     "seconds": 2080.1,
+     "bytes": 50281581,
+     "sha1": "6ad9ef8ba43776e853ab57745836e472741b3686"
+    },
+    "2": {
+     "file": "surekha/2.m4a",
+     "seconds": 1179.1,
+     "bytes": 28502815,
+     "sha1": "cab6725e4ca8ffdd06c66cb65e941c0d83cc19fc"
+    },
+    "20": {
+     "file": "surekha/20.m4a",
+     "seconds": 830.7,
+     "bytes": 20082348,
+     "sha1": "72c15d3f368df1ec16493331f9639f4527fe48d1"
+    },
+    "21": {
+     "file": "surekha/21.m4a",
+     "seconds": 811.7,
+     "bytes": 19622028,
+     "sha1": "8eb57031443fa5ff072f12a5ec9c46a2429097ce"
+    },
+    "22": {
+     "file": "surekha/22.m4a",
+     "seconds": 986.2,
+     "bytes": 23841178,
+     "sha1": "e6ec3a5141e53d9840c96f9004cedb71ef453020"
+    },
+    "23": {
+     "file": "surekha/23.m4a",
+     "seconds": 903.8,
+     "bytes": 21848119,
+     "sha1": "3167eebb725fad5ea2d6ad3ecb64875e9c44ce75"
+    },
+    "24": {
+     "file": "surekha/24.m4a",
+     "seconds": 897.3,
+     "bytes": 21691472,
+     "sha1": "d430e062e2ffa19020812ac26612f3f0f3751789"
+    },
+    "25": {
+     "file": "surekha/25.m4a",
+     "seconds": 953.0,
+     "bytes": 23036930,
+     "sha1": "4b4905588df97d57cf1b43a07601bdbe4224555b"
+    },
+    "26": {
+     "file": "surekha/26.m4a",
+     "seconds": 970.9,
+     "bytes": 23470173,
+     "sha1": "c2dace4d2e39612e1ad1fd2a3755088c5ef9e368"
+    },
+    "27": {
+     "file": "surekha/27.m4a",
+     "seconds": 1140.8,
+     "bytes": 27578189,
+     "sha1": "08e971a2e4077c095f4c0c6ac6dd418ee55a6d89"
+    },
+    "28": {
+     "file": "surekha/28.m4a",
+     "seconds": 1152.5,
+     "bytes": 27859426,
+     "sha1": "3346ad370c4f20a8632f74cfbb0c722d8e791c6d"
+    },
+    "29": {
+     "file": "surekha/29.m4a",
+     "seconds": 1019.3,
+     "bytes": 24640479,
+     "sha1": "85ad3aeb7744de72a3ccc5b2fe38f1e579e72612"
+    },
+    "3": {
+     "file": "surekha/3.m4a",
+     "seconds": 880.3,
+     "bytes": 21281143,
+     "sha1": "32bbbd7c7be2c23e8a3e25d0a0afb43cb55abc2c"
+    },
+    "30": {
+     "file": "surekha/30.m4a",
+     "seconds": 879.9,
+     "bytes": 21271635,
+     "sha1": "f4bebdba3659796820bda98613739ed181fac0c5"
+    },
+    "31": {
+     "file": "surekha/31.m4a",
+     "seconds": 919.2,
+     "bytes": 22220475,
+     "sha1": "0f217bc59c9404068544c879b9ba3349917a34aa"
+    },
+    "32": {
+     "file": "surekha/32.m4a",
+     "seconds": 1238.2,
+     "bytes": 29930517,
+     "sha1": "1afa95f8965b50b4e8d95acbda2c04c31b7ce279"
+    },
+    "33": {
+     "file": "surekha/33.m4a",
+     "seconds": 1302.3,
+     "bytes": 31480879,
+     "sha1": "700143bfbbf02e23c469754cfa9c3d72f4079ad7"
+    },
+    "34": {
+     "file": "surekha/34.m4a",
+     "seconds": 799.3,
+     "bytes": 19322867,
+     "sha1": "f5b4572cf6c705df4a7ef8db122f99d90dc7049e"
+    },
+    "35": {
+     "file": "surekha/35.m4a",
+     "seconds": 948.0,
+     "bytes": 22917345,
+     "sha1": "e459e96e37883badf352f98fddb3d84701459b46"
+    },
+    "36": {
+     "file": "surekha/36.m4a",
+     "seconds": 875.4,
+     "bytes": 21162305,
+     "sha1": "1c7cd8377da83a4b72d6dc78d8947db64175614b"
+    },
+    "37": {
+     "file": "surekha/37.m4a",
+     "seconds": 704.33,
+     "bytes": 17027773,
+     "sha1": "c01e0228e0c6f975584df8f0df13c0415a382c28"
+    },
+    "38": {
+     "file": "surekha/38.m4a",
+     "seconds": 905.9,
+     "bytes": 21899145,
+     "sha1": "e6e293674ba280a99b16878d6268d21e226afc2c"
+    },
+    "39": {
+     "file": "surekha/39.m4a",
+     "seconds": 1019.8,
+     "bytes": 24651669,
+     "sha1": "ab489fa23f51e55bef98c1ad3dff0260f381e86d"
+    },
+    "4": {
+     "file": "surekha/4.m4a",
+     "seconds": 1172.5,
+     "bytes": 28343870,
+     "sha1": "881a89fd4e0b64d6db513d1923380dc05ab7b30a"
+    },
+    "40": {
+     "file": "surekha/40.m4a",
+     "seconds": 714.2,
+     "bytes": 17264301,
+     "sha1": "c1299f8dc48f961f6ba147d1e48e3dca3f7d5a89"
+    },
+    "41": {
+     "file": "surekha/41.m4a",
+     "seconds": 734.4,
+     "bytes": 17752400,
+     "sha1": "b18af6602bcbebc7bac1df3f45e737d32a4bb130"
+    },
+    "42": {
+     "file": "surekha/42.m4a",
+     "seconds": 844.0,
+     "bytes": 20402445,
+     "sha1": "4c08f3968d69a12e3be084c2bc34ab41c35453f3"
+    },
+    "43-44": {
+     "file": "surekha/43-44.m4a",
+     "seconds": 1191.1,
+     "bytes": 28793500,
+     "sha1": "eb376d2c55e9a7397edc832958b43e4432ec6482"
+    },
+    "45": {
+     "file": "surekha/45.m4a",
+     "seconds": 817.2,
+     "bytes": 19755052,
+     "sha1": "dc04c45786fff74a3fe35f3103eedcff91dea988"
+    },
+    "46": {
+     "file": "surekha/46.m4a",
+     "seconds": 639.8,
+     "bytes": 15466303,
+     "sha1": "58b5262eb517e376f9b789a77e4945782020f7e9"
+    },
+    "47": {
+     "file": "surekha/47.m4a",
+     "seconds": 824.72,
+     "bytes": 19935749,
+     "sha1": "6c8d422b09ae9941bc2524d0844b316d52b76cd9"
+    },
+    "48": {
+     "file": "surekha/48.m4a",
+     "seconds": 942.31,
+     "bytes": 22780323,
+     "sha1": "89d4a36de05258f847ac9082ee1eb21bf401cc4e"
+    },
+    "49": {
+     "file": "surekha/49.m4a",
+     "seconds": 795.21,
+     "bytes": 12987726,
+     "sha1": "089b9f88b2913e382ad94c34bf0702ac371410d2"
+    },
+    "5": {
+     "file": "surekha/5.m4a",
+     "seconds": 1298.7,
+     "bytes": 31393857,
+     "sha1": "e16adb3a22394d2b7c963a952cb7bb2b3927a7af"
+    },
+    "50": {
+     "file": "surekha/50.m4a",
+     "seconds": 983.8,
+     "bytes": 23938778,
+     "sha1": "eae3ea75d5ffaa6ed6813a437a5f65f19fdf6139"
+    },
+    "6": {
+     "file": "surekha/6.m4a",
+     "seconds": 1318.5,
+     "bytes": 31871991,
+     "sha1": "f7fd1b341c522e05a29f180fbbb99b44847343fc"
+    },
+    "7": {
+     "file": "surekha/7.m4a",
+     "seconds": 1033.2,
+     "bytes": 24976054,
+     "sha1": "928bbb06fdf038591c597f455f336973abe506b8"
+    },
+    "8": {
+     "file": "surekha/8.m4a",
+     "seconds": 754.4,
+     "bytes": 18236217,
+     "sha1": "800dfa1b0c89e01eaa39c1b72d6c22eae3ce57eb"
+    },
+    "9": {
+     "file": "surekha/9.m4a",
+     "seconds": 948.1,
+     "bytes": 22917836,
+     "sha1": "f91d4310c0f7cf2cc950fea38f53a4c0a6753b70"
+    },
+    "E": {
+     "file": "surekha/E.m4a",
+     "seconds": 447.58,
+     "bytes": 7310933,
+     "sha1": "aa1ef716f6a4bd3481ec14ec8643f07b3030ae42"
     }
    },
    "left_out": {}

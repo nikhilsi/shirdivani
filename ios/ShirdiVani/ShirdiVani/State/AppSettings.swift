@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Reading settings, the chosen voice and the places, saved in UserDefaults (spec 3.2, 3.4). The voice picker and
-/// the parayan screens arrive with their steps; the player already reads and writes these.
+/// Reading settings, the chosen voice and the places, saved in UserDefaults (spec 3.2, 3.4). The parayan screens
+/// arrive with step 8; the player already reads and writes their places.
 @Observable
 class AppSettings {
     var fontSize: Double {
@@ -20,7 +20,7 @@ class AppSettings {
         }
     }
 
-    /// The voice chosen to read, by ID; nil for the default voice. The picker arrives in step 7 (#683).
+    /// The voice chosen to read, by ID; nil until one is chosen, for the default voice. Set by the voice picker.
     var voice: String? {
         didSet { UserDefaults.standard.set(voice, forKey: "voice") }
     }
