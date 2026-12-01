@@ -25,7 +25,20 @@ final class PlaybackLogicTests: XCTestCase {
         XCTAssertEqual(PlaybackLogic.litUnit(at: 1.0, in: entries), "11.1")
         XCTAssertEqual(PlaybackLogic.litUnit(at: 9.99, in: entries), "11.2")
         XCTAssertEqual(PlaybackLogic.litUnit(at: 14.0, in: entries), "11.4")
-        XCTAssertEqual(PlaybackLogic.litUnit(at: 100, in: entries), "11.5")      // past the end: the last unit
+        XCTAssertNil(PlaybackLogic.litUnit(at: 100, in: entries))                // past the last unit's end
+    }
+
+    /// A reader's own passage between two units (Avani's aarti before the Epilogue's closing line): the unit
+    /// before it ends at its last word, and nothing is lit until the next unit starts.
+    func testNothingIsLitInAGapAfterAUnitsEnd() {
+        let gap = [
+            TimingEntry(id: "E.49", start: 459.06, end: 467.76, passed: true),
+            TimingEntry(id: "E.50", start: 549.3, end: 552.18, passed: true),
+        ]
+        XCTAssertEqual(PlaybackLogic.litUnit(at: 467.0, in: gap), "E.49")
+        XCTAssertNil(PlaybackLogic.litUnit(at: 500.0, in: gap))
+        XCTAssertEqual(PlaybackLogic.litUnit(at: 549.3, in: gap), "E.50")
+        XCTAssertEqual(PlaybackLogic.playingUnit(at: 500.0, in: gap), "E.49")   // the place still records E.49
     }
 
     func testADarkUnitLightsNothingButStillCountsAsPlaying() {

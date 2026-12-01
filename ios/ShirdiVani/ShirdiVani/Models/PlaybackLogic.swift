@@ -29,10 +29,12 @@ nonisolated enum PlaybackLogic {
         return found
     }
 
-    /// The unit to highlight at `time`, or nil before the first one and on a unit whose timing failed its check
-    /// (spec 4.3): the highlight goes off there and comes back at the next lit unit.
+    /// The unit to highlight at `time`, or nil before the first one, on a unit whose timing failed its check
+    /// (spec 4.3), and past a unit's end. Most units end where the next starts, but a lit unit followed by words
+    /// the text doesn't have (a reader's own prayer or aarti) ends at its last word, so nothing lights during
+    /// those (timings review, finding 2).
     static func litUnit(at time: Double, in entries: [TimingEntry]) -> String? {
-        guard let i = entryIndex(at: time, in: entries), entries[i].passed else { return nil }
+        guard let i = entryIndex(at: time, in: entries), entries[i].passed, time < entries[i].end else { return nil }
         return entries[i].id
     }
 
