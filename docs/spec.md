@@ -1,8 +1,8 @@
 # ShirdiVani: Spec
 
-**Status:** Draft for Nikhil's approval. Revised Dec 1 after an independent review. Every finding has a written answer in [reviews/2026-12-01-spec-review.md](reviews/2026-12-01-spec-review.md)  
+**Status:** Approved by Nikhil on Dec 1, with all nine open questions answered. Revised the same day after an independent review. Every finding has a written answer in [reviews/2026-12-01-spec-review.md](reviews/2026-12-01-spec-review.md)  
 **Date:** December 1, 2026  
-**Repo:** nikhilsi/shirdivani · **Site:** shirdivani.app · **Tracking:** CenterEye area shirdivani, idea #664
+**Repo:** nikhilsi/shirdivani · **Site:** shirdivani.app · **Tracking:** CenterEye area shirdivani, tasks #677 to #687 (one per build step in section 6), idea #664 for history
 
 ---
 
@@ -36,6 +36,8 @@ The new parts are prose instead of verse lines, the parayan schedules and the ra
 The whole English book in six voices with everything below. Hindi and Marathi follow (open question 2).
 
 ### 3.1 Home
+
+**Look and feel:** AmritBani's, home layout included (Nikhil, Dec 1). New design only where the book needs something AmritBani lacks, such as the parayan card.
 
 - **Continue:** a banner with where you stopped, showing the chapter and the first words of the sentence.
 - **Today's parayan,** when one is running (3.5).
@@ -207,7 +209,7 @@ No reader skips or adds a passage of 12 words or more in either chapter, except 
 
 ## 6. Build order
 
-Each step becomes a CenterEye task with what done means, once this spec is approved.
+Each step is a CenterEye task with what done means: #677 to #687, in order.
 
 1. **Text and transcripts.** Fetch the pages. Download and transcribe every reading of the six voices (on Nikhil's go). Build the units, the corrections and the titles. Done when the validator passes on all 48 readings and the corrections file is complete.
 2. **App shell** from AmritBani's pieces: themes with the highlight color, settings, about, onboarding. Done when it runs on Nikhil's iPhone with the chapter list showing.
@@ -232,7 +234,7 @@ Hindi and then Marathi follow. Each gets its own spec section first.
 
 ## 8. Open questions
 
-Each has a lean. The leans are the defaults unless Nikhil decides otherwise.
+All nine are answered. Nikhil took every lean on Dec 1 ("yes to all") and chose the default voice.
 
 1. **The default voice.** Decided Dec 1: Avani Pandya, for now. All six are offered (3.3). The R2 storage for the six voices (about 3 cents a month past the free tier, 4.2) goes in the approval line with the other hosting steps.
 2. **Hindi and Marathi in the first version?** Lean: the first TestFlight is English. Hindi comes next and Marathi after it. Each comes in when its text and recording are ready. A typed Marathi text is the one gap found so far.

@@ -2,9 +2,23 @@
 
 **Last Updated:** December 1, 2026
 
-## Phase: spec
+## Phase: build
 
-The spec ([docs/spec.md](docs/spec.md)) was revised Dec 1 after an independent review. All 14 findings are answered in [docs/reviews/2026-12-01-spec-review.md](docs/reviews/2026-12-01-spec-review.md). It waits for Nikhil's approval of the remaining open questions.
+The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised after an independent review ([answers](docs/reviews/2026-12-01-spec-review.md)). The build steps (spec section 6) are CenterEye tasks #677 to #687 in the shirdivani area. There's no deadline.
+
+| Step | What | State |
+|---|---|---|
+| 1 (#677) | Text and transcripts: pages, units, corrections, titles | Started Dec 1. The text structure comes first; the audio downloads wait for the approval line |
+| 2 (#678) | App shell from AmritBani: look, home layout, themes, settings | To do |
+| 3 (#679) | The prose reader | To do |
+| 4 (#680) | Avani Pandya's audio: copies, timings, R2 | To do |
+| 5 (#681) | Chapter 11 end to end on Nikhil's iPhone | To do |
+| 6 (#682) | The other five voices | To do |
+| 7 (#683) | The whole book: chapter into chapter, voice picker, downloads, CarPlay check | To do |
+| 8 (#684) | Parayan and the random passage | To do |
+| 9 (#685) | Help, About, onboarding text, favorites, share card | To do |
+| 10 (#686) | Website at shirdivani.app | To do |
+| 11 (#687) | Breaker pass, phone walk, TestFlight | To do |
 
 ## Decided (Nov 30 and Dec 1)
 
@@ -16,9 +30,16 @@ The spec ([docs/spec.md](docs/spec.md)) was revised Dec 1 after an independent r
 - Any text edition is fine. The recording picks the text. The words on screen must match the reader.
 - Licensing is Nikhil's call.
 - Six English voices, as in GitaVani and AmritBani (Nikhil, Dec 1). The default is Avani Pandya, for now (Nikhil, Dec 1).
+- The spec's nine open questions take their leans (Nikhil, Dec 1: "yes to all").
+- AmritBani's look and feel and home layout, without over-fixating on design (Nikhil, Dec 1).
 
 ## Next
 
-1. Nikhil approves the remaining open questions (spec section 8).
-2. The approval line. It covers downloads, R2 uploads with the storage past the free tier, the website, its DNS and TestFlight.
-3. Build steps become tasks (spec section 6).
+1. The approval line from Nikhil: downloads, R2 uploads with the storage for six voices, the website and its DNS, TestFlight.
+2. Step 1 (#677): the text structure, splitter and tests now. Then the audio downloads and transcripts, once the approval line is in.
+
+## Notes for later steps
+
+- Every step gets an independent review before Nikhil tests it. Findings and answers go in `docs/reviews/`.
+- App text for new screens gets drafted for Nikhil's OK (CenterEye writing-rules, rule 28). That includes the chapter titles.
+- Keep CenterEye tasks, this file and checkpoints current as each piece of work lands.
