@@ -109,6 +109,26 @@ struct ContentView: View {
                 if let j = args.firstIndex(of: "-SVSeek"), j + 1 < args.count, let seconds = Double(args[j + 1]) {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2) { playback.seek(to: seconds) }
                 }
+                // "-SVMute YES" plays silently; "-SVVoiceAfter <seconds>:<voice id>" changes the voice that long
+                // after, and "-SVPreviousAfter <seconds>" goes to the chapter before. Each prints the playlist, for
+                // the voice change's test (voices review, finding 3).
+                if UserDefaults.standard.bool(forKey: "SVMute") { playback.muteForTests() }
+                if let j = args.firstIndex(of: "-SVVoiceAfter"), j + 1 < args.count {
+                    let parts = args[j + 1].split(separator: ":").map(String.init)
+                    if parts.count == 2, let seconds = Double(parts[0]) {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) {
+                            print("SVTest before voice change: \(playback.playlistForTests)")
+                            playback.changeVoice(to: parts[1])
+                            print("SVTest after voice change: \(playback.playlistForTests) at \(playback.time)")
+                        }
+                    }
+                }
+                if let j = args.firstIndex(of: "-SVPreviousAfter"), j + 1 < args.count, let seconds = Double(args[j + 1]) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + seconds) {
+                        playback.previousChapter()
+                        print("SVTest after Previous: \(playback.playlistForTests), voice \(playback.voice?.id ?? "-")")
+                    }
+                }
                 return
             }
             guard loaded, let i = args.firstIndex(of: "-SVOpen"), i + 1 < args.count else { return }
@@ -143,7 +163,7 @@ struct ContentView: View {
             HelpView(theme: theme)
                 .appToolbar()
         case .about:
-            AboutView(theme: theme)
+            AboutView(theme: theme, voices: dataService.voices?.voices ?? [])
                 .appToolbar()
         case .chapter(let key):
             ChapterView(key: key, dataService: dataService, theme: theme, settings: settings, nowReading: nowReading,

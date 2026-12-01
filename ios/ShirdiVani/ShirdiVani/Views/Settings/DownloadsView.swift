@@ -5,6 +5,10 @@ import SwiftUI
 /// internet. Each voice downloads in one go, in the background and over Wi-Fi, after a check that the phone has
 /// room. A voice's book includes the recordings that play for the chapters it lacks, so every chapter plays.
 /// Chapters that have played are already on the phone and count. Copied from AmritBani's DownloadsView.
+///
+/// Two voices' books can share files (the Sai Anand Foundation's has Avani Pandya's VI, VIII and XX). A row says
+/// Downloading only for the voice that asked, Stop cancels only what no other voice still needs, and Remove deletes
+/// only what no other voice's book needs while that book is on the phone or downloading (voices review, finding 1).
 struct DownloadsView: View {
     let dataService: DataService
     let downloads: DownloadStore
@@ -25,7 +29,9 @@ struct DownloadsView: View {
     fileprivate struct Group: Identifiable {
         let id: String
         let name: String
-        /// Which chapters play in another voice, for example "Chapters 6, 8 and 20 play in Avani Pandya's voice."
+        /// The voice in a sentence: "Avani Pandya's reading", "the Sai Anand Foundation's reading".
+        let reading: String
+        /// Which chapters play in another voice, for example "Chapters VI, VIII and XX play in Avani Pandya's reading."
         let fillIns: [String]
         let files: [AudioFile]
         var total: Int { files.reduce(0) { $0 + $1.bytes } }
@@ -35,8 +41,8 @@ struct DownloadsView: View {
     private var voiceGroups: [Group] {
         guard let catalog = dataService.voices, let order = dataService.index?.chapters.map(\.key) else { return [] }
         return catalog.voices.map { v in
-            Group(id: v.id, name: v.name,
-                  fillIns: catalog.fillIns(for: v, order: order).map { PlaybackLogic.fillInLine(keys: $0.keys, voiceName: $0.voice.name) },
+            Group(id: v.id, name: v.name, reading: v.readingName,
+                  fillIns: catalog.fillIns(for: v, order: order).map { PlaybackLogic.fillInLine(keys: $0.keys, reading: $0.voice.readingName) },
                   files: catalog.wholeBook(for: v, order: order))
         }
     }
@@ -62,11 +68,11 @@ struct DownloadsView: View {
         } message: {
             Text(shortOfSpace ?? "")
         }
-        .confirmationDialog(removing.map { String(localized: "Remove \($0.name)'s book from this \(device)?") } ?? "",
+        .confirmationDialog(removing.map { String(localized: "Remove \($0.reading) from this \(device)?") } ?? "",
                             isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
                             titleVisibility: .visible) {
             Button("Remove", role: .destructive) {
-                if let removing { downloads.removeAll(removing.files) }
+                if let removing { downloads.remove(voice: removing.id, files: removable(removing)) }
             }
         } message: {
             Text("It will play from the internet again. You can download it here again.")
@@ -87,9 +93,9 @@ struct DownloadsView: View {
             // <seconds>" to stop it that long after, for the simulator, which can't tap.
             let args = ProcessInfo.processInfo.arguments
             if let i = args.firstIndex(of: "-SVDownload"), i + 1 < args.count, let g = groups.first(where: { $0.id == args[i + 1] }) {
-                start(g, stored: downloads.bytesStored(g.files))
+                start(g)
                 if let j = args.firstIndex(of: "-SVStopAfter"), j + 1 < args.count, let secs = Double(args[j + 1]) {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + secs) { downloads.stopAll(g.files) }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + secs) { downloads.stop(voice: g.id) }
                 }
             }
             #endif
@@ -106,7 +112,7 @@ struct DownloadsView: View {
     private func row(_ g: Group) -> some View {
         _ = downloads.changes                       // refresh as files land
         let stored = downloads.bytesStored(g.files)
-        let waiting = g.files.contains { downloads.queued.contains($0.file) }
+        let waiting = downloads.isDownloading(g.id)
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: g.name)
@@ -139,18 +145,23 @@ struct DownloadsView: View {
                 }
             }
             Spacer(minLength: 8)
+            // Each button names its voice for VoiceOver, which otherwise hears six alike (voices review, finding 9).
             if waiting {
-                Button("Stop") { downloads.stopAll(g.files) }
+                Button("Stop") { downloads.stop(voice: g.id) }
                     .buttonStyle(.borderless)
+                    .accessibilityLabel(String(localized: "Stop downloading \(g.reading)"))
             } else {
                 if stored < g.total {
-                    Button("Download") { start(g, stored: stored) }
+                    Button("Download") { start(g) }
                         .buttonStyle(.borderless)
+                        .accessibilityLabel(String(localized: "Download \(g.reading)"))
                 }
-                if stored > 0 {
+                // Only when something would go: files another voice's book still needs stay (finding 1).
+                if !removable(g).isEmpty {
                     Button("Remove") { removing = g }
                         .buttonStyle(.borderless)
                         .foregroundStyle(theme.secondaryTextColor)
+                        .accessibilityLabel(String(localized: "Remove \(g.reading)"))
                 }
             }
         }
@@ -160,16 +171,27 @@ struct DownloadsView: View {
     }
 
     /// The free-space check, then the download. Counts what's already queued, and leaves 300 MB spare for the
-    /// phone (AmritBani downloads review, finding 8).
-    private func start(_ g: Group, stored: Int) {
+    /// phone (AmritBani downloads review, finding 8). A file already queued, for another voice that shares it, is
+    /// counted once, in what's queued (voices review, finding 7).
+    private func start(_ g: Group) {
         guard let catalog = dataService.voices else { return }
-        let needed = Int64(g.total - stored)
+        let needed = Int64(g.files.filter { downloads.localURL(for: $0) == nil && !downloads.queued.contains($0.file) }
+            .reduce(0) { $0 + $1.bytes })
         let room = DownloadStore.freeBytes - Int64(downloads.queuedBytes) - 300_000_000
         guard room >= needed else {
-            shortOfSpace = String(localized: "\(g.name)'s book needs \(size(needed)). There's room for \(size(max(0, room))). That counts what's already downloading. It also leaves 300 MB free for the \(device).")
+            shortOfSpace = String(localized: "Downloading \(g.reading) needs \(size(needed)). There's room for \(size(max(0, room))). That counts what's already downloading. It also leaves 300 MB free for the \(device).")
             return
         }
-        downloads.downloadAll(g.files, baseURL: catalog.baseUrl)
+        downloads.downloadAll(g.files, voice: g.id, baseURL: catalog.baseUrl)
+    }
+
+    /// What Remove would delete for this voice: its files on the phone that no other voice's book needs while that
+    /// book is on the phone or downloading (SharedDownloads.toRemove).
+    private func removable(_ g: Group) -> Set<String> {
+        let books = Dictionary(groups.map { ($0.id, Set($0.files.map(\.file))) }, uniquingKeysWith: { a, _ in a })
+        let stored = Set(groups.flatMap(\.files).filter { downloads.localURL(for: $0) != nil }.map(\.file))
+        let downloading = Set(groups.map(\.id).filter { downloads.isDownloading($0) })
+        return SharedDownloads.toRemove(g.id, books: books, stored: stored, downloading: downloading)
     }
 
     private func size(_ bytes: Int64) -> String {

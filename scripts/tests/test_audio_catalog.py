@@ -58,10 +58,12 @@ class ListedVoices(unittest.TestCase):
         self.assertIn("not checked on R2", skipped["avani"])
         self.assertIn("not checked on R2", skipped["surekha"])
 
-    def test_every_voice_has_a_name_and_a_credit(self):
+    def test_every_voice_has_a_name_a_credit_and_a_reading(self):
         for vid in wac.ORDER:
             self.assertIn(vid, wac.NAMES)
             self.assertTrue(wac.CREDITS[vid].endswith("."))
+            self.assertTrue(wac.READINGS[vid].endswith("reading"))
+            self.assertIn(wac.NAMES[vid], wac.READINGS[vid])
 
 
 if __name__ == "__main__":

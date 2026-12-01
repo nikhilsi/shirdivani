@@ -50,17 +50,72 @@ final class VoiceChoiceTests: XCTestCase {
         XCTAssertTrue(catalog.allFiles.contains("surekha/E.m4a"))
     }
 
+    /// Numbered as the chapter lines and the player bar number them, and naming the reading, not a voice: a
+    /// foundation has none (voices review, finding 8).
     func testTheFillInLine() {
-        XCTAssertEqual(PlaybackLogic.fillInLine(keys: ["6", "8", "20"], voiceName: "Avani Pandya"),
-                       "Chapters 6, 8 and 20 play in Avani Pandya's voice.")
-        XCTAssertEqual(PlaybackLogic.fillInLine(keys: ["37"], voiceName: "Sai Anand Foundation"),
-                       "Chapter 37 plays in Sai Anand Foundation's voice.")
-        XCTAssertEqual(PlaybackLogic.fillInLine(keys: ["16-17"], voiceName: "Avani Pandya"),
-                       "Chapters 16-17 play in Avani Pandya's voice.")
-        XCTAssertEqual(PlaybackLogic.fillInLine(keys: ["E"], voiceName: "Avani Pandya"),
-                       "The Epilogue plays in Avani Pandya's voice.")
-        XCTAssertEqual(PlaybackLogic.fillInLine(keys: ["6", "E"], voiceName: "Avani Pandya"),
-                       "Chapter 6 and the Epilogue play in Avani Pandya's voice.")
+        XCTAssertEqual(PlaybackLogic.fillInLine(keys: ["6", "8", "20"], reading: "Avani Pandya's reading"),
+                       "Chapters VI, VIII and XX play in Avani Pandya's reading.")
+        XCTAssertEqual(PlaybackLogic.fillInLine(keys: ["37"], reading: "the Sai Anand Foundation's reading"),
+                       "Chapter XXXVII plays in the Sai Anand Foundation's reading.")
+        XCTAssertEqual(PlaybackLogic.fillInLine(keys: ["16-17"], reading: "Avani Pandya's reading"),
+                       "Chapters XVI & XVII play in Avani Pandya's reading.")
+        XCTAssertEqual(PlaybackLogic.fillInLine(keys: ["E"], reading: "Avani Pandya's reading"),
+                       "The Epilogue plays in Avani Pandya's reading.")
+        XCTAssertEqual(PlaybackLogic.fillInLine(keys: ["6", "E"], reading: "Avani Pandya's reading"),
+                       "Chapter VI and the Epilogue play in Avani Pandya's reading.")
+    }
+
+    func testChapterNumeralsMatchTheChapterLines() {
+        XCTAssertEqual(["1", "4", "9", "14", "40", "44", "49", "50"].map(PlaybackLogic.numeral),
+                       ["I", "IV", "IX", "XIV", "XL", "XLIV", "XLIX", "L"])
+        XCTAssertEqual(PlaybackLogic.numeral("43-44"), "XLIII & XLIV")
+    }
+
+    func testAVoiceWithoutAReadingPhraseUsesItsName() throws {
+        let dec = JSONDecoder(); dec.keyDecodingStrategy = .convertFromSnakeCase
+        let c = try dec.decode(VoiceCatalog.self, from: Data(#"{"base_url":"b","default_voice":"a","voices":[{"id":"a","name":"Sai Anand Foundation","readings":{"1":{"file":"a/1.m4a","seconds":1,"bytes":2,"sha1":"ab"}},"reading":"the Sai Anand Foundation's reading"},{"id":"b","name":"Avani Pandya","readings":{"1":{"file":"b/1.m4a","seconds":1,"bytes":2}}}]}"#.utf8))
+        XCTAssertEqual(c.voice("a")?.readingName, "the Sai Anand Foundation's reading")
+        XCTAssertEqual(c.voice("b")?.readingName, "Avani Pandya's reading")
+        XCTAssertEqual(c.voice("a")?.readings["1"]?.sha1, "ab")
+        XCTAssertNil(c.voice("b")?.readings["1"]?.sha1)
+    }
+
+    // MARK: Voices that share files (voices review, finding 1)
+
+    /// Sai Anand's book has Avani's 6, 8 and 20.
+    private let books: [String: Set<String>] = [
+        "saianand": ["saianand/1.m4a", "avani/6.m4a", "avani/8.m4a"],
+        "avani": ["avani/1.m4a", "avani/6.m4a", "avani/8.m4a"],
+        "surekha": ["surekha/1.m4a", "surekha/6.m4a", "surekha/8.m4a"],
+    ]
+
+    func testStoppingOneVoiceLeavesTheFilesAnotherVoiceStillWants() {
+        let both = ["saianand": books["saianand"]!, "avani": books["avani"]!]
+        XCTAssertEqual(SharedDownloads.toStop("avani", requests: both), ["avani/1.m4a"])
+        XCTAssertEqual(SharedDownloads.toStop("saianand", requests: both), ["saianand/1.m4a"])
+        XCTAssertEqual(SharedDownloads.toStop("avani", requests: ["avani": books["avani"]!]), books["avani"])
+        XCTAssertEqual(SharedDownloads.toStop("surekha", requests: both), [])
+    }
+
+    func testRemovingAvaniKeepsTheFilesSaiAnandsWholeBookNeeds() {
+        let all = books["saianand"]!.union(books["avani"]!)
+        XCTAssertEqual(SharedDownloads.toRemove("avani", books: books, stored: all, downloading: []), ["avani/1.m4a"])
+        XCTAssertEqual(SharedDownloads.toRemove("saianand", books: books, stored: all, downloading: []), ["saianand/1.m4a"])
+    }
+
+    func testRemovingAvaniWithSaiAnandOnlyPartlyOnThePhoneDeletesTheSharedFiles() {
+        let stored = books["avani"]!          // Sai Anand's own chapter isn't on the phone
+        XCTAssertEqual(SharedDownloads.toRemove("avani", books: books, stored: stored, downloading: []), books["avani"])
+    }
+
+    func testRemovingAvaniWhileSaiAnandDownloadsKeepsWhatSaiAnandNeeds() {
+        let stored = books["avani"]!
+        XCTAssertEqual(SharedDownloads.toRemove("avani", books: books, stored: stored, downloading: ["saianand"]), ["avani/1.m4a"])
+    }
+
+    func testNothingToRemoveWhenEveryStoredFileIsAnotherWholeBooks() {
+        let stored = books["saianand"]!
+        XCTAssertEqual(SharedDownloads.toRemove("avani", books: books, stored: stored, downloading: []), [])
     }
 
     func testAVoiceWithoutACreditStillDecodes() throws {
@@ -84,5 +139,24 @@ final class VoiceChoiceTests: XCTestCase {
         let base = root.resolvingSymlinksInPath().path + "/"
         XCTAssertEqual(Set(found.map { String($0.resolvingSymlinksInPath().path.dropFirst(base.count)) }), ["old/1.m4a", "stray.txt"])
         XCTAssertTrue(PlaybackLogic.unlistedFiles(in: root.appendingPathComponent("nowhere"), listed: []).isEmpty)
+    }
+
+    /// After the clean-up removes a dropped voice's files, its folders go too, deepest first; a folder with a file
+    /// left stays, and so does the root (voices review, finding 10).
+    func testEmptyFoldersAreFoundDeepestFirst() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent("sv-audio-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: root) }
+        for d in ["old/inner", "empty", "avani"] {
+            try fm.createDirectory(at: root.appendingPathComponent(d), withIntermediateDirectories: true)
+        }
+        try Data([1]).write(to: root.appendingPathComponent("avani/1.m4a"))
+        let found = PlaybackLogic.emptyFolders(in: root)
+        let names = found.map { $0.standardizedFileURL.path.replacingOccurrences(of: root.standardizedFileURL.path + "/", with: "")
+            .trimmingCharacters(in: CharacterSet(charactersIn: "/")) }
+        XCTAssertEqual(Set(names), ["old/inner", "old", "empty"])
+        XCTAssertLessThan(try XCTUnwrap(names.firstIndex(of: "old/inner")), try XCTUnwrap(names.firstIndex(of: "old")))
+        found.forEach { try? fm.removeItem(at: $0) }
+        XCTAssertEqual(try fm.contentsOfDirectory(atPath: root.path), ["avani"])
     }
 }

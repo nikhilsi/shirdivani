@@ -157,6 +157,7 @@ struct PlayerBar: View {
             }
             .accessibilityLabel("Voice")
             .accessibilityValue(voice)
+            .accessibilityHint("Opens the voice list")
         } else {
             Text(verbatim: voice)
                 .font(.caption)

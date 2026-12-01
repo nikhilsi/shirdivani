@@ -21,6 +21,28 @@ nonisolated enum PlaybackLogic {
         return found
     }
 
+    /// Folders under `root` left empty, deepest first, so removing them in order empties their parents too: the
+    /// launch clean-up removes them after the files (voices review, finding 10). Not `root` itself.
+    static func emptyFolders(in root: URL) -> [URL] {
+        guard let items = FileManager.default.enumerator(at: root, includingPropertiesForKeys: [.isDirectoryKey]) else { return [] }
+        var folders: [URL] = []
+        for case let url as URL in items where (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true {
+            folders.append(url)
+        }
+        folders.sort { $0.pathComponents.count > $1.pathComponents.count }
+        var removed = Set<String>()
+        var empty: [URL] = []
+        for folder in folders {
+            let left = ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? ["?"])
+                .filter { !removed.contains(folder.appendingPathComponent($0).standardizedFileURL.path) }
+            if left.isEmpty {
+                empty.append(folder)
+                removed.insert(folder.standardizedFileURL.path)
+            }
+        }
+        return empty
+    }
+
     /// The speeds offered (spec 3.3), as in AmritBani.
     static let speeds: [Float] = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2]
 
@@ -104,19 +126,33 @@ nonisolated enum PlaybackLogic {
         return order[i...].compactMap { k in voice(for: k, in: voices).map { PlaylistEntry(key: k, voice: $0) } }
     }
 
-    /// The voice picker's line for the chapters a voice lacks and the voice that plays them instead: "Chapter 6
-    /// plays in Avani Pandya's voice.", "Chapters 6, 8 and 20 play in ...", "The Epilogue plays in ...". Keys as
-    /// the index has them ("16-17", "E"); no comma before "and", as in the app's other lists.
-    static func fillInLine(keys: [String], voiceName: String) -> String {
-        let numbers = keys.filter { $0 != "E" }
-        var items = numbers
-        if keys.contains("E") { items.append(numbers.isEmpty ? String(localized: "The Epilogue") : String(localized: "the Epilogue")) }
+    /// The voice picker's line for the chapters a voice lacks and the reading that plays them instead: "Chapter VI
+    /// plays in Avani Pandya's reading.", "Chapters VI, VIII and XX play in ...", "The Epilogue plays in ...". Keys
+    /// as the index has them ("16-17", "E"), numbered as the chapter lines number them, as the player bar does
+    /// (voices review, finding 8); no comma before "and", as in the app's other lists.
+    static func fillInLine(keys: [String], reading: String) -> String {
+        let chapters = keys.filter { $0 != "E" }
+        var items = chapters.map(numeral)
+        if keys.contains("E") { items.append(chapters.isEmpty ? String(localized: "The Epilogue") : String(localized: "the Epilogue")) }
         let list = items.count < 2 ? items.joined() : items.dropLast().joined(separator: ", ") + String(localized: " and ") + items[items.count - 1]
-        let pluralChapters = numbers.count > 1 || numbers.first?.contains("-") == true
-        let subject = numbers.isEmpty ? list : (pluralChapters ? String(localized: "Chapters \(list)") : String(localized: "Chapter \(list)"))
+        let pluralChapters = chapters.count > 1 || chapters.first?.contains("-") == true
+        let subject = chapters.isEmpty ? list : (pluralChapters ? String(localized: "Chapters \(list)") : String(localized: "Chapter \(list)"))
         return items.count > 1 || pluralChapters
-            ? String(localized: "\(subject) play in \(voiceName)'s voice.")
-            : String(localized: "\(subject) plays in \(voiceName)'s voice.")
+            ? String(localized: "\(subject) play in \(reading).")
+            : String(localized: "\(subject) plays in \(reading).")
+    }
+
+    /// A chapter key as the chapter lines number it: "6" is "VI", "16-17" is "XVI & XVII".
+    static func numeral(_ key: String) -> String {
+        key.split(separator: "-").map { Int($0).map(roman) ?? String($0) }.joined(separator: " & ")
+    }
+
+    static func roman(_ number: Int) -> String {
+        var n = number, out = ""
+        for (value, letters) in [(100, "C"), (90, "XC"), (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")] {
+            while n >= value { out += letters; n -= value }
+        }
+        return out
     }
 
     /// Whether any voice in `voices` reads the chapter.

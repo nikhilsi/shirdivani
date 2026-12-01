@@ -1,8 +1,11 @@
 import SwiftUI
 
 /// About, in AmritBani's layout. The text is a draft for Nikhil's OK (docs/app-text-for-review.md, A1 to A6).
+/// The readers come from the voice catalog, each with where its recording comes from, so About never names a
+/// reader or a count the app doesn't have (voices review, finding 8).
 struct AboutView: View {
     let theme: AppTheme
+    let voices: [Voice]
 
     private var appVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1"
@@ -39,8 +42,10 @@ struct AboutView: View {
                 section(String(localized: "The text"), String(localized: "The English text comes from saibaba.org, the site of the Shirdi Sai Baba Sanstha, USA. ShirdiVani fixes typing slips and follows the wording the readers use. Every change is listed in ShirdiVani's public code."))
                 linkRow(String(localized: "saibaba.org"), url: "https://www.saibaba.org")
 
-                divider
-                section(String(localized: "Readers"), String(localized: "Six readers read the book aloud. Avani Pandya, Nergish Nirmal Udhas, Sai Deodhar and Surekha Pandurangan read for their own podcasts. Two more readings come from the Om Sai SatCharitra and Sai Anand Foundation podcasts."))
+                if !voices.isEmpty {
+                    divider
+                    readers
+                }
 
                 divider
                 section(String(localized: "The photograph"), String(localized: "The photograph of Shri Sai Baba was taken in Shirdi around 1915. It is in the public domain."))
@@ -59,6 +64,28 @@ struct AboutView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(theme.backgroundColor, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
+    }
+
+    /// Each voice in the catalog, with where its recording comes from.
+    private var readers: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Readers")
+                .font(.headline)
+                .foregroundStyle(theme.primaryTextColor)
+            ForEach(voices) { v in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: v.name)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(theme.primaryTextColor)
+                    if let credit = v.credit {
+                        Text(verbatim: credit)
+                            .font(.subheadline)
+                            .foregroundStyle(theme.secondaryTextColor)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
     }
 
     private var divider: some View {

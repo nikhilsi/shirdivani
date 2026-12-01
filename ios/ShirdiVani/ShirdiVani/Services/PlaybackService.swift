@@ -121,7 +121,7 @@ final class PlaybackService {
         guard let catalog = data.voices, let order = data.index?.chapters.map(\.key) else { return [] }
         return catalog.voices.map { v in
             VoiceChoice(id: v.id, name: v.name, credit: v.credit ?? "",
-                        fillIns: catalog.fillIns(for: v, order: order).map { PlaybackLogic.fillInLine(keys: $0.keys, voiceName: $0.voice.name) })
+                        fillIns: catalog.fillIns(for: v, order: order).map { PlaybackLogic.fillInLine(keys: $0.keys, reading: $0.voice.readingName) })
         }
     }
 
@@ -144,12 +144,12 @@ final class PlaybackService {
     }
 
     /// Said under the player when a chapter plays in another voice than the one chosen, because the chosen
-    /// voice's reading of it is incomplete (spec 3.3), for example "Chapter VI in Avani Pandya's voice".
+    /// voice's reading of it is incomplete (spec 3.3), for example "Chapter VI in Avani Pandya's reading".
     func fallbackNote(for key: String) -> String? {
         let playing = (now?.key == key ? voice : nil) ?? playlistVoice(for: key)
         guard let playing, let chosen = chosenVoice, playing.id != chosen.id,
               let line = data.summary(key: key)?.chapterLine else { return nil }
-        return String(localized: "\(line) in \(playing.name)'s voice")
+        return String(localized: "\(line) in \(playing.readingName)")
     }
 
     /// Play on a chapter's bar: resume this chapter when it's loaded for the same place; else start it at that
@@ -190,42 +190,56 @@ final class PlaybackService {
         load(from: key, target: target, at: { item in PlaybackLogic.startTime(fromUnit: unit, in: item.entries) ?? 0 })
     }
 
-    /// The voice changed (the picker, step 7): when a chapter is loaded, carry on in the new voice from the unit
-    /// playing, playing or paused as it was (AmritBani sets finding 4). The seconds of one voice mean nothing in
-    /// another's recording, so the unit decides.
+    /// The voice changed (the picker, step 7). The whole playlist is rebuilt in the voice chosen now, around the
+    /// chapter playing, so Previous plays the chapters before it in the new voice too (voices review, finding 3).
+    /// AmritBani's replacePlaylist (voices review, finding 4):
+    /// - The chapter playing keeps its recording (the new voice lacks it, or it's the same voice): it plays on
+    ///   untouched, and the next chapter is queued again only when its recording changed and our item is still in
+    ///   the player (after a failure or the end, Play rebuilds).
+    /// - Otherwise it carries on in the new voice from the unit playing, playing or paused as it was (AmritBani
+    ///   sets finding 4). The seconds of one voice mean nothing in another's recording, so the unit decides.
+    /// - It downloads ahead only while playing, so trying voices while paused downloads nothing.
     func changeVoice(to id: String?) {
         settings.voice = id
-        guard let now else { return }
-        if playlistVoice(for: now.key)?.id == now.voice.id {
-            // The chapter playing stays in its voice (the new one lacks it, or it's the same): only the
-            // chapters after it change.
-            rebuildAhead()
-            return
-        }
-        let unit = PlaybackLogic.playingUnit(at: time, in: entries)
+        guard let now, let first = items.first else { return }
+        var rebuilt = playlistItems(from: first.key)
+        guard let i = rebuilt.firstIndex(where: { $0.key == now.key }) else { return }
         let wasPlaying = isPlaying
-        load(from: now.key, target: placeTarget, autoplay: wasPlaying, at: { item in
-            unit.flatMap { PlaybackLogic.startTime(fromUnit: $0, in: item.entries) } ?? 0
-        })
+        if rebuilt[i].file == now.file {
+            rebuilt[i].entries = now.entries
+            let oldNext = items.indices.contains(index + 1) ? items[index + 1].file : nil
+            let newNext = rebuilt.indices.contains(i + 1) ? rebuilt[i + 1].file : nil
+            items = rebuilt
+            index = i
+            if newNext != oldNext, let currentItem, player.items().contains(currentItem) {
+                if let queuedItem { player.remove(queuedItem) }
+                queuedItem = nil
+                enqueueNext()
+            }
+        } else {
+            let unit = PlaybackLogic.playingUnit(at: time, in: entries)
+            savePlace(on: .load)        // where the old voice was, if it was playing
+            items = rebuilt
+            index = i
+            finished = false
+            restartStallTimer()
+            fillEntries(i)
+            guard makeItems(at: unit.flatMap { PlaybackLogic.startTime(fromUnit: $0, in: items[i].entries) } ?? 0) else { return }
+            if wasPlaying { play() }
+        }
+        if wasPlaying { downloadAhead() }
+        updateRemoteCommands()
+        updateNowPlaying()
     }
 
-    /// The chapters after the one playing, in the voice chosen now, and the next one queued again.
-    private func rebuildAhead() {
-        guard let index = data.index, let now, self.index + 1 < items.count else { return }
-        let order = index.chapters.map(\.key)
-        guard let at = order.firstIndex(of: now.key), at + 1 < order.count else { return }
-        let ahead = PlaybackLogic.playlist(from: order[at + 1], order: order, voices: voiceOrder)
-            .compactMap { e -> Item? in
-                guard let file = e.voice.readings[e.key], let s = data.summary(key: e.key) else { return nil }
-                return Item(key: e.key, chapterLine: s.chapterLine, title: s.title, voice: e.voice, file: file, entries: [])
-            }
-        items = Array(items[...self.index]) + ahead
-        if let queuedItem { player.remove(queuedItem) }
-        queuedItem = nil
-        enqueueNext()
-        downloadAhead()
-        updateRemoteCommands()
+    #if DEBUG
+    /// Test aid: play silently, so a simulator test doesn't play out of the Mac's speakers.
+    func muteForTests() { player.isMuted = true }
+    /// Test aid: the playlist as "key:voice", the chapter playing marked with *, for a test's log.
+    var playlistForTests: String {
+        items.enumerated().prefix(index + 3).map { "\($0.element.key):\($0.element.voice.id)\($0.offset == index ? "*" : "")" }.joined(separator: " ")
     }
+    #endif
 
     private func playlistVoice(for key: String) -> Voice? {
         PlaybackLogic.voice(for: key, in: voiceOrder)
@@ -245,19 +259,22 @@ final class PlaybackService {
 
     // MARK: Loading
 
-    /// Load the book from `key` to its end, each chapter in the chosen voice, the default or the backup, start where
-    /// `startAt` says in the first chapter, and play (unless `autoplay` is false). The place written from now
-    /// on is `target`'s.
-    private func load(from key: String, target: PlaybackLogic.PlaceTarget, autoplay: Bool = true, at startAt: (Item) -> Double) {
-        guard let catalog = data.voices, let index = data.index, !voiceOrder.isEmpty else { return }
-        savePlace(on: .load)        // where the old play was, if it was playing
-        let entries = PlaybackLogic.playlist(from: key, order: index.chapters.map(\.key), voices: voiceOrder)
-        let newItems: [Item] = entries.compactMap { e in
+    /// The book from `key` to its end, each chapter in the chosen voice, the default or the backup.
+    private func playlistItems(from key: String) -> [Item] {
+        guard let index = data.index else { return [] }
+        return PlaybackLogic.playlist(from: key, order: index.chapters.map(\.key), voices: voiceOrder).compactMap { e in
             guard let file = e.voice.readings[e.key], let s = data.summary(key: e.key) else { return nil }
             return Item(key: e.key, chapterLine: s.chapterLine, title: s.title, voice: e.voice, file: file, entries: [])
         }
+    }
+
+    /// Load the book from `key` to its end, start where `startAt` says in the first chapter, and play. The place
+    /// written from now on is `target`'s.
+    private func load(from key: String, target: PlaybackLogic.PlaceTarget, at startAt: (Item) -> Double) {
+        guard let catalog = data.voices, !voiceOrder.isEmpty else { return }
+        savePlace(on: .load)        // where the old play was, if it was playing
+        let newItems = playlistItems(from: key)
         guard !newItems.isEmpty else { return }
-        let wasPlaying = isPlaying
         baseURL = catalog.baseUrl
         items = newItems
         self.index = 0
@@ -265,12 +282,11 @@ final class PlaybackService {
         finished = false
         restartStallTimer()
         fillEntries(0)
-        if !autoplay, wasPlaying { player.pause(); isPlaying = false }
         guard makeItems(at: startAt(items[0])) else { return }
         downloadAhead()
         updateRemoteCommands()
         updateNowPlaying()
-        if autoplay { play() }
+        play()
     }
 
     private func fillEntries(_ i: Int) {

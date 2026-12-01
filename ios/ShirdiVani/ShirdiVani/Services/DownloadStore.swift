@@ -1,10 +1,14 @@
+import CryptoKit
 import Foundation
 
 /// Recordings kept on the phone (spec 4.2). The first Play streams from R2 and downloads the chapter while it
 /// plays, then the next one. Settings, Downloads keeps a voice's whole book, in the background and over Wi-Fi.
 /// Files live in Application Support/Audio at their server path, marked to skip iCloud backup, so iOS doesn't
-/// purge them the way it can purge Caches. A file counts only when its size matches the catalog's, so a download
-/// cut short is never played. A chapter that played is on the phone, so it counts toward its voice's download.
+/// purge them the way it can purge Caches. A download is kept only when its size and sha1 match the catalog's, so a
+/// download cut short or a different copy is never played (voices review, finding 5); a file already on the phone
+/// counts when its size matches. A chapter that played is on the phone, so it counts toward its voice's download.
+/// Voices share the recordings that fill in for chapters a voice lacks, so a voice's download is kept as a request
+/// by voice: Stop and Remove leave another voice's files alone (voices review, finding 1).
 ///
 /// Copied from AmritBani's DownloadStore with its downloads review fixes; a file is known by its server path
 /// ("avani/11.m4a") where AmritBani uses a track number.
@@ -33,6 +37,13 @@ final class DownloadStore {
     @ObservationIgnored private var bulkDone: Set<Int> = []
     /// Whether each file is whole on the phone, checked once.
     @ObservationIgnored private var localKnown: [String: Bool] = [:]
+    /// The voices whose whole book was asked for and still has files downloading, with their books' files. Kept
+    /// across launches, as the background session's tasks are (voices review, finding 1).
+    private(set) var requests: [String: Set<String>] {
+        didSet { UserDefaults.standard.set(requests.mapValues { Array($0).sorted() }, forKey: "downloadRequests") }
+    }
+    /// The session has listed its tasks once this launch, so a request with nothing queued has really finished.
+    @ObservationIgnored private var listedOnce = false
     @ObservationIgnored private var background: URLSession!
     @ObservationIgnored private var backgroundDelegate: BackgroundDownloads!
 
@@ -41,13 +52,18 @@ final class DownloadStore {
     init() {
         root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Audio", isDirectory: true)
+        requests = ((UserDefaults.standard.dictionary(forKey: "downloadRequests") as? [String: [String]]) ?? [:]).mapValues(Set.init)
         // The same identifier every launch, so downloads started before the app closed report back here.
         let config = URLSessionConfiguration.background(withIdentifier: Self.sessionIdentifier)
         config.allowsExpensiveNetworkAccess = false     // a voice's book is about a gigabyte: Wi-Fi only
         config.isDiscretionary = false                  // the listener asked for it now
         config.sessionSendsLaunchEvents = true
         backgroundDelegate = BackgroundDownloads(store: self)
-        background = URLSession(configuration: config, delegate: backgroundDelegate, delegateQueue: .main)
+        // Its own queue, so checking a landed file's sha1 doesn't hold up the screen; state changes on the main queue.
+        let queue = OperationQueue()
+        queue.maxConcurrentOperationCount = 1
+        queue.qualityOfService = .utility
+        background = URLSession(configuration: config, delegate: backgroundDelegate, delegateQueue: queue)
         refreshQueued()
     }
 
@@ -68,6 +84,7 @@ final class DownloadStore {
                 guard let self else { return }
                 self.bulkTasks = self.bulkTasks.filter { !asked.contains($0.key) }
                 for t in live where !self.bulkDone.contains(t.id) { self.bulkTasks[t.id] = (t.file, t.bytes) }
+                self.listedOnce = true
                 self.publishQueued()
             }
         }
@@ -77,6 +94,17 @@ final class DownloadStore {
         let files = Set(bulkTasks.values.map(\.file)).union(starting.keys)
         if files != queued { queued = files }
         queuedBytes = bulkTasks.values.reduce(0) { $0 + $1.bytes } + starting.values.reduce(0, +)
+        // A request ends when none of its files is downloading: its book landed, or what was left failed.
+        if listedOnce {
+            let live = requests.filter { !$0.value.isDisjoint(with: files) }
+            if live.count != requests.count { requests = live }
+        }
+    }
+
+    /// A voice's whole book is downloading because that voice asked for it: the row says Downloading and offers
+    /// Stop only then, not because another voice queued a file the two share (voices review, finding 1).
+    func isDownloading(_ voice: String) -> Bool {
+        !(requests[voice] ?? []).isDisjoint(with: queued)
     }
 
     private func path(for file: AudioFile) -> URL {
@@ -113,12 +141,11 @@ final class DownloadStore {
         active = file.file
         downloading.insert(file.file)
         let destination = path(for: file)
-        let expected = file.bytes
         let task = URLSession.shared.downloadTask(with: url) { [weak self] temporary, response, error in
             // The temporary file is deleted when this returns, so move it here.
             var landed = false
             if let temporary, error == nil, (response as? HTTPURLResponse)?.statusCode == 200,
-               let size = try? FileManager.default.attributesOfItem(atPath: temporary.path)[.size] as? Int, size == expected {
+               Self.isWhole(temporary, bytes: file.bytes, sha1: file.sha1) {
                 landed = Self.place(temporary, at: destination)
             }
             let done = landed
@@ -136,6 +163,15 @@ final class DownloadStore {
         }
         self.task = task
         task.resume()
+    }
+
+    /// Whether a downloaded file is the catalog's copy: its size, and its sha1 when the catalog gives one (voices
+    /// review, finding 5). Called off the main thread: hashing a chapter takes a moment.
+    nonisolated static func isWhole(_ url: URL, bytes: Int, sha1: String?) -> Bool {
+        guard let size = try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int, size == bytes else { return false }
+        guard let sha1 else { return true }
+        guard let data = try? Data(contentsOf: url, options: .alwaysMapped) else { return false }
+        return Insecure.SHA1.hash(data: data).map { String(format: "%02x", $0) }.joined() == sha1
     }
 
     /// Move a downloaded file into place, marked to skip iCloud backup.
@@ -158,11 +194,20 @@ final class DownloadStore {
 
     // MARK: A voice's whole book, from Settings, Downloads (spec 4.2)
 
-    /// Queue every file not on the phone in the background session, which carries on with the phone locked. The
-    /// tasks are made off the main thread (AmritBani downloads review, finding 3).
-    func downloadAll(_ files: [AudioFile], baseURL: String) {
-        let todo = files.filter { localURL(for: $0) == nil && !queued.contains($0.file) && $0.file != active }
+    /// Queue `voice`'s whole book (`files`) in the background session, which carries on with the phone locked:
+    /// every file not on the phone and not already queued. The tasks are made off the main thread (AmritBani
+    /// downloads review, finding 3). A file the play-ahead downloader is fetching is handed over to the background
+    /// session, so moving to another chapter can't leave the book a chapter short (voices review, finding 6).
+    func downloadAll(_ files: [AudioFile], voice: String, baseURL: String) {
+        let book = Set(files.map(\.file))
+        let todo = files.filter { localURL(for: $0) == nil && !queued.contains($0.file) }
             .compactMap { f in f.url(base: baseURL).map { (url: $0, description: BackgroundDownloads.describe(f), file: f.file, bytes: f.bytes) } }
+        guard !todo.isEmpty || !book.isDisjoint(with: queued) else { return }
+        requests[voice, default: []].formUnion(book)
+        let handedOver = Set(todo.map(\.file))
+        waiting.removeAll { handedOver.contains($0.file.file) }
+        if let active, handedOver.contains(active) { task?.cancel() }     // its completion starts the next one
+        downloading = Set(waiting.map(\.file.file) + (active.map { [$0] } ?? []))
         guard !todo.isEmpty else { return }
         todo.forEach { starting[$0.file] = $0.bytes }
         publishQueued()
@@ -185,9 +230,15 @@ final class DownloadStore {
         }
     }
 
+    /// Stop `voice`'s download: cancel the files it asked for that no other voice's request needs.
+    func stop(voice: String) {
+        let files = SharedDownloads.toStop(voice, requests: requests)
+        requests[voice] = nil
+        stopAll(files)
+    }
+
     /// Stop queued downloads of these files. A file that lands afterward is dropped.
-    func stopAll(_ files: [AudioFile]) {
-        let ids = Set(files.map(\.file))
+    private func stopAll(_ ids: Set<String>) {
         for (task, info) in bulkTasks where ids.contains(info.file) {
             bulkDone.insert(task)
             bulkTasks[task] = nil
@@ -202,12 +253,13 @@ final class DownloadStore {
         }
     }
 
-    /// Stop and delete these files.
-    func removeAll(_ files: [AudioFile]) {
+    /// Remove `voice`'s book: delete `files`, the ones of it no other voice needs (SharedDownloads.toRemove).
+    func remove(voice: String, files: Set<String>) {
+        requests[voice] = nil
         stopAll(files)
         files.forEach {
-            try? FileManager.default.removeItem(at: path(for: $0))
-            localKnown[$0.file] = false
+            try? FileManager.default.removeItem(at: root.appendingPathComponent($0))
+            localKnown[$0] = false
         }
         changes += 1
     }
@@ -222,6 +274,8 @@ final class DownloadStore {
         DispatchQueue.global(qos: .utility).async { [weak self] in
             let removed = PlaybackLogic.unlistedFiles(in: root, listed: listed)
                 .filter { (try? FileManager.default.removeItem(at: $0)) != nil }.count
+            // And the folders that leaves empty, such as a dropped voice's (voices review, finding 10).
+            PlaybackLogic.emptyFolders(in: root).forEach { try? FileManager.default.removeItem(at: $0) }
             DispatchQueue.main.async {
                 if removed > 0 {
                     self?.localKnown = [:]
@@ -250,15 +304,21 @@ final class DownloadStore {
         return (try? home.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage ?? 0
     }
 
-    /// A background download finished: put the file in place when it's whole and still wanted. Runs on the main
-    /// queue, before the system deletes the temporary file.
-    fileprivate func landed(task: Int, bytes: Int, file: String, at location: URL, status: Int?) {
-        guard !bulkDone.contains(task) else { return }        // stopped or removed since
+    /// A background download finished. The delegate checked it and set it aside (`staged`, nil when it wasn't the
+    /// catalog's copy): put it in place when it's still wanted. Runs on the main queue.
+    fileprivate func landed(task: Int, file: String, staged: URL?) {
+        guard !bulkDone.contains(task) else {               // stopped or removed since
+            if let staged { try? FileManager.default.removeItem(at: staged) }
+            return
+        }
         bulkDone.insert(task)
         bulkTasks[task] = nil
         publishQueued()
-        guard status == 200, let size = try? FileManager.default.attributesOfItem(atPath: location.path)[.size] as? Int, size == bytes,
-              Self.place(location, at: root.appendingPathComponent(file)) else { return }
+        guard let staged else { return }
+        guard Self.place(staged, at: root.appendingPathComponent(file)) else {
+            try? FileManager.default.removeItem(at: staged)
+            return
+        }
         localKnown[file] = nil          // checked again on disk next time
         changes += 1
     }
@@ -274,45 +334,63 @@ final class DownloadStore {
     }
 }
 
-/// The background session's delegate (spec 4.2). The session calls it on the main queue, so the file is moved
-/// before its temporary copy goes. A task carries its size and file in its description, so a download started
-/// before the app closed can still be put in place.
-final class BackgroundDownloads: NSObject, URLSessionDownloadDelegate {
+/// The background session's delegate (spec 4.2). The session calls it on its own queue: a landed file is checked
+/// there (size and sha1) and moved aside before its temporary copy goes, then handed to the store on the main
+/// queue, in the order the session reported. A task carries its size, sha1 and file in its description, so a
+/// download started before the app closed can still be checked and put in place.
+nonisolated final class BackgroundDownloads: NSObject, URLSessionDownloadDelegate {
     /// iOS's completion for the session's events when it woke the app for them (AppDelegate).
-    static var finishEvents: (() -> Void)?
+    @MainActor static var finishEvents: (() -> Void)?
     /// The session reported its events before iOS handed over the completion: call it when it comes (AmritBani
     /// downloads review, finding 6).
-    static var eventsFinishedEarly = false
-    private weak var store: DownloadStore?
+    @MainActor static var eventsFinishedEarly = false
+    private weak let store: DownloadStore?
 
     init(store: DownloadStore) {
         self.store = store
     }
 
-    static func describe(_ f: AudioFile) -> String { "\(f.bytes) \(f.file)" }
+    /// "bytes sha1 file", with "-" for a catalog without sha1s.
+    static func describe(_ f: AudioFile) -> String { "\(f.bytes) \(f.sha1 ?? "-") \(f.file)" }
 
-    static func parse(_ description: String?) -> (bytes: Int, file: String)? {
-        let parts = (description ?? "").split(separator: " ", maxSplits: 1).map(String.init)
-        guard parts.count == 2, let bytes = Int(parts[0]), !parts[1].isEmpty else { return nil }
-        return (bytes, parts[1])
+    /// A task's description; also reads "bytes file", from a build before sha1s.
+    static func parse(_ description: String?) -> (bytes: Int, sha1: String?, file: String)? {
+        let parts = (description ?? "").split(separator: " ").map(String.init)
+        guard (2...3).contains(parts.count), let bytes = Int(parts[0]), let file = parts.last, !file.isEmpty else { return nil }
+        let sha1 = parts.count == 3 && parts[1] != "-" ? parts[1] : nil
+        return (bytes, sha1, file)
     }
 
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
         guard let d = Self.parse(downloadTask.taskDescription) else { return }
-        store?.landed(task: downloadTask.taskIdentifier, bytes: d.bytes, file: d.file, at: location,
-                      status: (downloadTask.response as? HTTPURLResponse)?.statusCode)
+        var staged: URL?
+        if (downloadTask.response as? HTTPURLResponse)?.statusCode == 200, DownloadStore.isWhole(location, bytes: d.bytes, sha1: d.sha1) {
+            let aside = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".m4a")
+            if (try? FileManager.default.moveItem(at: location, to: aside)) != nil { staged = aside }
+        }
+        let id = downloadTask.taskIdentifier
+        let store = store
+        let file = d.file
+        let ready = staged
+        DispatchQueue.main.async { MainActor.assumeIsolated { store?.landed(task: id, file: file, staged: ready) } }
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        store?.ended(task: task.taskIdentifier)
+        let id = task.taskIdentifier
+        let store = store
+        DispatchQueue.main.async { MainActor.assumeIsolated { store?.ended(task: id) } }
     }
 
     func urlSessionDidFinishEvents(forBackgroundURLSession session: URLSession) {
-        if let finish = Self.finishEvents {
-            finish()
-            Self.finishEvents = nil
-        } else {
-            Self.eventsFinishedEarly = true
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated {
+                if let finish = Self.finishEvents {
+                    finish()
+                    Self.finishEvents = nil
+                } else {
+                    Self.eventsFinishedEarly = true
+                }
+            }
         }
     }
 }

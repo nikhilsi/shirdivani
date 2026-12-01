@@ -15,7 +15,7 @@ Each left-out chapter and its reason are written into the catalog.
 Every voice with copies (the copies manifest), timings (data/timings/<voice>/summary.json) and its copies
 checked on R2 (data/audio/uploaded.json, written by upload_audio.py, sha1 for sha1) is listed, in ORDER. A
 voice missing any of the three is skipped and the reason printed. Each voice carries a credit line for the
-voice picker (CREDITS).
+voice picker (CREDITS) and how a sentence names its reading (READINGS).
 
 Usage: python3 -I scripts/write_audio_catalog.py
 """
@@ -51,6 +51,16 @@ CREDITS = {
     "omsai": "From the Om Sai SatCharitra podcast. The reader isn't named.",
     "surekha": "From Surekha Pandurangan's podcast.",
 }
+# How the app's sentences name each voice's reading: "Chapter VI plays in Avani Pandya's reading." A foundation or a
+# podcast has no voice, and takes "the" (voices review, finding 8). A draft in docs/app-text-for-review.md.
+READINGS = {
+    "saianand": "the Sai Anand Foundation's reading",
+    "avani": "Avani Pandya's reading",
+    "nergish": "Nergish Nirmal Udhas's reading",
+    "deodhar": "Sai Deodhar's reading",
+    "omsai": "the Om Sai SatCharitra reading",
+    "surekha": "Surekha Pandurangan's reading",
+}
 # A chapter whose timings light fewer units than this is left out for that voice.
 PASS_BAR = 0.80
 # Chapters known to be incomplete in a voice's recording, with why. Episode length against word count is
@@ -82,7 +92,8 @@ def voice_entry(vid, copies, keys, rate_of):
         else:
             c = have[key]
             readings[key] = {"file": c["file"], "seconds": c["seconds"], "bytes": c["bytes"], "sha1": c["sha1"]}
-    return {"id": vid, "name": NAMES[vid], "credit": CREDITS[vid], "readings": readings, "left_out": left_out}
+    return {"id": vid, "name": NAMES[vid], "credit": CREDITS[vid], "reading": READINGS[vid], "readings": readings,
+            "left_out": left_out}
 
 
 def timing_rate(vid, key):

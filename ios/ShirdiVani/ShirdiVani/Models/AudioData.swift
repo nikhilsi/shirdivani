@@ -27,7 +27,7 @@ nonisolated struct VoiceCatalog: Decodable {
 
     /// The chapters `voice` doesn't read, in book order, grouped by the voice that plays each one instead (the
     /// default, else the backup; spec 3.3). A chapter no voice reads isn't listed. For the voice picker's line,
-    /// for example "Chapters 6, 8 and 20 play in Avani Pandya's voice."
+    /// for example "Chapters VI, VIII and XX play in Avani Pandya's reading."
     func fillIns(for voice: Voice, order: [String]) -> [(voice: Voice, keys: [String])] {
         let fallback = fallbackOrder(chosen: voice)
         var groups: [(voice: Voice, keys: [String])] = []
@@ -59,7 +59,7 @@ nonisolated struct VoiceChoice: Identifiable, Equatable {
     let id: String
     let name: String
     let credit: String
-    /// One line per voice that fills in, for example "Chapters 6, 8 and 20 play in Avani Pandya's voice."
+    /// One line per voice that fills in, for example "Chapters VI, VIII and XX play in Avani Pandya's reading."
     let fillIns: [String]
 }
 
@@ -72,16 +72,47 @@ nonisolated struct Voice: Decodable, Identifiable, Hashable {
     let leftOut: [String: String]?
     /// Where the recording comes from, for the voice picker. Optional, so an older catalog still decodes.
     var credit: String? = nil
+    /// The voice in a sentence: "Avani Pandya's reading", "the Sai Anand Foundation's reading" (a foundation or a
+    /// podcast has no voice; voices review, finding 8). Optional, so an older catalog still decodes.
+    var reading: String? = nil
+
+    var readingName: String { reading ?? String(localized: "\(name)'s reading") }
 }
 
-/// One reading's recording on the server: its path under the base address, its length and its size. The size
-/// tells a whole download from a cut one.
+/// One reading's recording on the server: its path under the base address, its length, its size and its sha1. The
+/// size tells a whole download from a cut one. A download is kept only when its sha1 matches too, so a phone never
+/// keeps a copy that differs from the catalog's at the same size (voices review, finding 5). Optional, so an older
+/// catalog still decodes.
 nonisolated struct AudioFile: Decodable, Hashable {
     let file: String
     let seconds: Double
     let bytes: Int
+    var sha1: String? = nil
 
     func url(base: String) -> URL? { URL(string: base + file) }
+}
+
+/// Voices share files: a voice's whole book includes the recordings that play for the chapters it lacks (the Sai
+/// Anand Foundation's book has Avani Pandya's VI, VIII and XX). So Settings, Downloads stops and removes by voice,
+/// not every file in the row (voices review, finding 1). A request is a voice whose whole book was asked for and
+/// still has files downloading, with that book's files.
+nonisolated enum SharedDownloads {
+    /// What Stop cancels: the files the voice asked for, less those another voice's request still needs.
+    static func toStop(_ voice: String, requests: [String: Set<String>]) -> Set<String> {
+        let others = requests.filter { $0.key != voice }.values.reduce(into: Set<String>()) { $0.formUnion($1) }
+        return (requests[voice] ?? []).subtracting(others)
+    }
+
+    /// What Remove deletes: the files of the voice's book on the phone, less those another voice's book needs while
+    /// that book is wholly on the phone or still downloading. `books` is every voice's whole book.
+    static func toRemove(_ voice: String, books: [String: Set<String>], stored: Set<String>, downloading: Set<String>) -> Set<String> {
+        guard let book = books[voice] else { return [] }
+        var keep = Set<String>()
+        for (other, files) in books where other != voice && (downloading.contains(other) || files.isSubset(of: stored)) {
+            keep.formUnion(files)
+        }
+        return book.intersection(stored).subtracting(keep)
+    }
 }
 
 /// data/app/timings/<voice>/<key>.json: one entry per unit, in the chapter's order. A unit whose timing failed

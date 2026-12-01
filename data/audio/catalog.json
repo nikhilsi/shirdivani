@@ -8,6 +8,7 @@
    "id": "saianand",
    "name": "Sai Anand Foundation",
    "credit": "From the Sai Anand Foundation's podcast. The reader isn't named.",
+   "reading": "the Sai Anand Foundation's reading",
    "readings": {
     "1": {
      "file": "saianand/1.m4a",
@@ -290,6 +291,7 @@
    "id": "avani",
    "name": "Avani Pandya",
    "credit": "From Avani Pandya's podcast, at shrisaikrupa.com.",
+   "reading": "Avani Pandya's reading",
    "readings": {
     "1": {
      "file": "avani/1.m4a",
@@ -583,9 +585,901 @@
    "left_out": {}
   },
   {
+   "id": "nergish",
+   "name": "Nergish Nirmal Udhas",
+   "credit": "From Nergish Nirmal Udhas's podcast.",
+   "reading": "Nergish Nirmal Udhas's reading",
+   "readings": {
+    "1": {
+     "file": "nergish/1.m4a",
+     "seconds": 578.72,
+     "bytes": 13989784,
+     "sha1": "7007535fdc89d5f787158a591619130d7fcf3e67"
+    },
+    "10": {
+     "file": "nergish/10.m4a",
+     "seconds": 1157.92,
+     "bytes": 27992150,
+     "sha1": "bb889776aba7e383f94b6a2da07bf937ce0b49d6"
+    },
+    "11": {
+     "file": "nergish/11.m4a",
+     "seconds": 793.22,
+     "bytes": 19174390,
+     "sha1": "d0b6182970ae40e69d064adb18321b0e4750692d"
+    },
+    "12": {
+     "file": "nergish/12.m4a",
+     "seconds": 772.91,
+     "bytes": 18684903,
+     "sha1": "23b00487f6dd0c513eb988e0543d6990596bcb6b"
+    },
+    "13": {
+     "file": "nergish/13.m4a",
+     "seconds": 812.51,
+     "bytes": 19641391,
+     "sha1": "f7cffb9bb17337391e16464d9607e47b52ed5a16"
+    },
+    "14": {
+     "file": "nergish/14.m4a",
+     "seconds": 1187.71,
+     "bytes": 28711170,
+     "sha1": "b2b11a1322bee411dbe05703431d02829f420fe0"
+    },
+    "15": {
+     "file": "nergish/15.m4a",
+     "seconds": 551.81,
+     "bytes": 13339190,
+     "sha1": "b904f85741c51364d05ed1ef88ed1f4fd6b50183"
+    },
+    "16-17": {
+     "file": "nergish/16-17.m4a",
+     "seconds": 1155.71,
+     "bytes": 27936652,
+     "sha1": "2b7e528883ad4163f93be31d6632e5ebef775f84"
+    },
+    "18-19": {
+     "file": "nergish/18-19.m4a",
+     "seconds": 2410.32,
+     "bytes": 58264558,
+     "sha1": "3eaa85142b27bae580c6361f05e069c923ba94e3"
+    },
+    "2": {
+     "file": "nergish/2.m4a",
+     "seconds": 1212.1,
+     "bytes": 29300652,
+     "sha1": "78396a989d6f1ea2d777e94bdc7ead75f6ec6bf0"
+    },
+    "20": {
+     "file": "nergish/20.m4a",
+     "seconds": 872.11,
+     "bytes": 21082157,
+     "sha1": "f9548f862ee17ca307b06cdd79f9e62ca3b42c26"
+    },
+    "21": {
+     "file": "nergish/21.m4a",
+     "seconds": 865.2,
+     "bytes": 20916126,
+     "sha1": "4cfdc98e5a8b6f4eb3ce55ed97f3274c5659fecb"
+    },
+    "22": {
+     "file": "nergish/22.m4a",
+     "seconds": 1043.81,
+     "bytes": 25233977,
+     "sha1": "acb70bce696e0cc661fd0779927060c492a5bbe3"
+    },
+    "23": {
+     "file": "nergish/23.m4a",
+     "seconds": 944.31,
+     "bytes": 22828889,
+     "sha1": "f29ba4371db2003872a4d3f1a548bdbfaa44dd1a"
+    },
+    "24": {
+     "file": "nergish/24.m4a",
+     "seconds": 957.21,
+     "bytes": 23140387,
+     "sha1": "9d7da2bbc5b5b9a4eec9909cee8978080eb1ddd1"
+    },
+    "25": {
+     "file": "nergish/25.m4a",
+     "seconds": 979.7,
+     "bytes": 23683354,
+     "sha1": "bc6c53e8f0af840c4d9b2ed2a3ad76302c4b0c50"
+    },
+    "26": {
+     "file": "nergish/26.m4a",
+     "seconds": 913.41,
+     "bytes": 22080688,
+     "sha1": "5c8474ff3dfc6c63a6687909f3bb80686b477e1e"
+    },
+    "27": {
+     "file": "nergish/27.m4a",
+     "seconds": 1191.11,
+     "bytes": 28793135,
+     "sha1": "be07cd262bf853c6c01692652e5e85b2e2238692"
+    },
+    "28": {
+     "file": "nergish/28.m4a",
+     "seconds": 1295.61,
+     "bytes": 31320581,
+     "sha1": "3db8c82c280783fe174a5bcd1784c87e5e856a0e"
+    },
+    "29": {
+     "file": "nergish/29.m4a",
+     "seconds": 1138.71,
+     "bytes": 27525751,
+     "sha1": "c793608d3af0dcbe8164a1b9e056aa97beee6416"
+    },
+    "3": {
+     "file": "nergish/3.m4a",
+     "seconds": 917.31,
+     "bytes": 22173791,
+     "sha1": "07002d49523f24fe4487605acb8c2ed599ef12d1"
+    },
+    "30": {
+     "file": "nergish/30.m4a",
+     "seconds": 907.51,
+     "bytes": 21938740,
+     "sha1": "a7b22b74e1024a9762a08985e3b439a037664776"
+    },
+    "31": {
+     "file": "nergish/31.m4a",
+     "seconds": 956.82,
+     "bytes": 23130845,
+     "sha1": "f6b4c663c6870aadf72811f88f0d7d4f69e3f9c1"
+    },
+    "32": {
+     "file": "nergish/32.m4a",
+     "seconds": 1163.2,
+     "bytes": 28120201,
+     "sha1": "c167d6b39849f098d03c6dd1e3aeeb834c002089"
+    },
+    "33": {
+     "file": "nergish/33.m4a",
+     "seconds": 1345.92,
+     "bytes": 32535802,
+     "sha1": "c2262ab090e18714aea1ea05d158abd7bc0aec58"
+    },
+    "34": {
+     "file": "nergish/34.m4a",
+     "seconds": 836.11,
+     "bytes": 20213285,
+     "sha1": "da7ed38169332498d32a4c34a0effc2241f4e131"
+    },
+    "35": {
+     "file": "nergish/35.m4a",
+     "seconds": 1019.02,
+     "bytes": 24634543,
+     "sha1": "4bb268ba1ae37e74a70e87935b9245baad64459f"
+    },
+    "36": {
+     "file": "nergish/36.m4a",
+     "seconds": 953.32,
+     "bytes": 23046092,
+     "sha1": "dba61d109075f71b384e89dcf98183cfb84b4d8a"
+    },
+    "37": {
+     "file": "nergish/37.m4a",
+     "seconds": 796.62,
+     "bytes": 19258582,
+     "sha1": "ebf8613f3181be84c54763da8792c7e4c0b40212"
+    },
+    "38": {
+     "file": "nergish/38.m4a",
+     "seconds": 999.51,
+     "bytes": 24161433,
+     "sha1": "4ceda476994eb2f339b7cd2d071557afd0476229"
+    },
+    "39": {
+     "file": "nergish/39.m4a",
+     "seconds": 1165.02,
+     "bytes": 28163962,
+     "sha1": "421e8784e183b7299181068afbf7a6f31c13249f"
+    },
+    "4": {
+     "file": "nergish/4.m4a",
+     "seconds": 1418.7,
+     "bytes": 34294748,
+     "sha1": "06be6cf5de92fd7a58c45d49e90c452d70898713"
+    },
+    "40": {
+     "file": "nergish/40.m4a",
+     "seconds": 751.71,
+     "bytes": 18171345,
+     "sha1": "b7a65394e205da5569d14f353d79b4621d507b82"
+    },
+    "41": {
+     "file": "nergish/41.m4a",
+     "seconds": 794.11,
+     "bytes": 19196889,
+     "sha1": "7d6a0e317269b578116563ceb6965cd0cdce0877"
+    },
+    "42": {
+     "file": "nergish/42.m4a",
+     "seconds": 897.0,
+     "bytes": 21683979,
+     "sha1": "6217164b23eae016bb22b02a7c0bcfde4fb7ed57"
+    },
+    "43-44": {
+     "file": "nergish/43-44.m4a",
+     "seconds": 1216.11,
+     "bytes": 29397084,
+     "sha1": "931d2981fe3051336f7eb7f34877de7330e3e996"
+    },
+    "45": {
+     "file": "nergish/45.m4a",
+     "seconds": 901.72,
+     "bytes": 21797804,
+     "sha1": "907429452802d8c8bff821e888bb5321b55bee32"
+    },
+    "46": {
+     "file": "nergish/46.m4a",
+     "seconds": 693.0,
+     "bytes": 16752974,
+     "sha1": "f28a58d75303a950eb01fee82eba984e1363195f"
+    },
+    "47": {
+     "file": "nergish/47.m4a",
+     "seconds": 901.61,
+     "bytes": 21794425,
+     "sha1": "9c4996b2db1717f23d76b9bd6d195288faf5e073"
+    },
+    "48": {
+     "file": "nergish/48.m4a",
+     "seconds": 961.6,
+     "bytes": 23245363,
+     "sha1": "8e7b053fbc84c7ae4e94b64e09ad6c295eedb22a"
+    },
+    "49": {
+     "file": "nergish/49.m4a",
+     "seconds": 844.01,
+     "bytes": 20403572,
+     "sha1": "038c712b1f89eaefc47f6607de29bdf33508fe26"
+    },
+    "5": {
+     "file": "nergish/5.m4a",
+     "seconds": 1417.71,
+     "bytes": 34271774,
+     "sha1": "c2bd491a2928db8904443e65fde21a7a16db9a71"
+    },
+    "50": {
+     "file": "nergish/50.m4a",
+     "seconds": 1057.62,
+     "bytes": 25566247,
+     "sha1": "005994ddb5883266568e349d9c01c733d657da42"
+    },
+    "6": {
+     "file": "nergish/6.m4a",
+     "seconds": 1463.51,
+     "bytes": 35377389,
+     "sha1": "3f429af37eb6dc28b4d4fe207a54aeffd4c453e4"
+    },
+    "7": {
+     "file": "nergish/7.m4a",
+     "seconds": 1266.31,
+     "bytes": 30610440,
+     "sha1": "0b4e5e7b1f9ec4477605243705c3fb61a48cf2d6"
+    },
+    "8": {
+     "file": "nergish/8.m4a",
+     "seconds": 1018.5,
+     "bytes": 24622313,
+     "sha1": "667bfbc543341823b196e092ed315123c4b7dcf5"
+    },
+    "9": {
+     "file": "nergish/9.m4a",
+     "seconds": 1164.11,
+     "bytes": 28142023,
+     "sha1": "2fb15040acb47b1a37e309cbf2437b17e4f720d4"
+    },
+    "E": {
+     "file": "nergish/E.m4a",
+     "seconds": 512.52,
+     "bytes": 12391187,
+     "sha1": "8e44d0e541fd84f4062bb0a62c0bc1185e435039"
+    }
+   },
+   "left_out": {}
+  },
+  {
+   "id": "deodhar",
+   "name": "Sai Deodhar",
+   "credit": "From MnM Talkies' podcast.",
+   "reading": "Sai Deodhar's reading",
+   "readings": {
+    "1": {
+     "file": "deodhar/1.m4a",
+     "seconds": 509.02,
+     "bytes": 12304935,
+     "sha1": "31f85bf0650dc4fd14f37798c589c01239156216"
+    },
+    "10": {
+     "file": "deodhar/10.m4a",
+     "seconds": 1067.35,
+     "bytes": 25803226,
+     "sha1": "525a14221765a3a0bc14b6be17f2bc86ab4b881a"
+    },
+    "11": {
+     "file": "deodhar/11.m4a",
+     "seconds": 758.25,
+     "bytes": 18331417,
+     "sha1": "7da19f7a771036ea69217fb1484fca7fdc739770"
+    },
+    "12": {
+     "file": "deodhar/12.m4a",
+     "seconds": 671.01,
+     "bytes": 16222684,
+     "sha1": "603c623ce28f7f55ad58e75c7f77bb57912f2c13"
+    },
+    "13": {
+     "file": "deodhar/13.m4a",
+     "seconds": 783.44,
+     "bytes": 18940381,
+     "sha1": "18233cb91782a139bccfae378e645da8fc5616d3"
+    },
+    "14": {
+     "file": "deodhar/14.m4a",
+     "seconds": 1017.57,
+     "bytes": 24599828,
+     "sha1": "edfd153a0a425ab657a1aa45a167bbc49427df9c"
+    },
+    "15": {
+     "file": "deodhar/15.m4a",
+     "seconds": 557.21,
+     "bytes": 13471784,
+     "sha1": "f5e267a95a2c66a707dd466f3b265c7711468d77"
+    },
+    "16-17": {
+     "file": "deodhar/16-17.m4a",
+     "seconds": 1009.33,
+     "bytes": 24400567,
+     "sha1": "9952ca5efa4cd1cb01b577e79ebdc99467c5ec2c"
+    },
+    "18-19": {
+     "file": "deodhar/18-19.m4a",
+     "seconds": 2123.98,
+     "bytes": 51344360,
+     "sha1": "69412035ac769b822452f2b644aa853c2b5e740a"
+    },
+    "2": {
+     "file": "deodhar/2.m4a",
+     "seconds": 989.61,
+     "bytes": 23924019,
+     "sha1": "0c00e31789964225bd042e1ed25a18f173ed6ad4"
+    },
+    "20": {
+     "file": "deodhar/20.m4a",
+     "seconds": 810.2,
+     "bytes": 19586982,
+     "sha1": "034c52969164df63426f34fb1f6268daad3afa09"
+    },
+    "21": {
+     "file": "deodhar/21.m4a",
+     "seconds": 757.2,
+     "bytes": 18303978,
+     "sha1": "dae7d4493f50c7b73e63bc793113b15e78464233"
+    },
+    "22": {
+     "file": "deodhar/22.m4a",
+     "seconds": 857.21,
+     "bytes": 20722513,
+     "sha1": "d5554aafd8962342924413b8c9f68f444ef0e7bb"
+    },
+    "23": {
+     "file": "deodhar/23.m4a",
+     "seconds": 841.0,
+     "bytes": 20329582,
+     "sha1": "0150dae7f2505b8c2f4b61caa9b2fe0a9b832236"
+    },
+    "24": {
+     "file": "deodhar/24.m4a",
+     "seconds": 880.32,
+     "bytes": 21281599,
+     "sha1": "d3b6f72f45f012b2e6bbadcd87f71eb3cc675d83"
+    },
+    "25": {
+     "file": "deodhar/25.m4a",
+     "seconds": 876.3,
+     "bytes": 21183852,
+     "sha1": "c92e06ff1a7229995bb9a0ad589d0f970c2f45b6"
+    },
+    "26": {
+     "file": "deodhar/26.m4a",
+     "seconds": 862.41,
+     "bytes": 20848216,
+     "sha1": "1e3ea9888eff38300f0054122f48dde57417fce4"
+    },
+    "27": {
+     "file": "deodhar/27.m4a",
+     "seconds": 1141.91,
+     "bytes": 27603283,
+     "sha1": "ee394fee59502a6fac967500b85255f0bc73e46e"
+    },
+    "28": {
+     "file": "deodhar/28.m4a",
+     "seconds": 1146.53,
+     "bytes": 27717219,
+     "sha1": "48aa89535032f1b76e630dcf681bd3b751a9701a"
+    },
+    "29": {
+     "file": "deodhar/29.m4a",
+     "seconds": 1010.46,
+     "bytes": 24428136,
+     "sha1": "22f431e87b55904774a0f8f68cddeabccc7ffff5"
+    },
+    "3": {
+     "file": "deodhar/3.m4a",
+     "seconds": 758.71,
+     "bytes": 18342653,
+     "sha1": "5acae0d24473d4e99176bda77c4c3cc3cb799457"
+    },
+    "30": {
+     "file": "deodhar/30.m4a",
+     "seconds": 788.83,
+     "bytes": 19070601,
+     "sha1": "ce4d822590ff81c2cd2a551a12c47350097857e3"
+    },
+    "31": {
+     "file": "deodhar/31.m4a",
+     "seconds": 888.02,
+     "bytes": 21467907,
+     "sha1": "95b4abf04bb856f93c93da2d811f094d158b6e07"
+    },
+    "32": {
+     "file": "deodhar/32.m4a",
+     "seconds": 1117.01,
+     "bytes": 27001648,
+     "sha1": "5142970030b722748386a31ea29f687084bd3d01"
+    },
+    "33": {
+     "file": "deodhar/33.m4a",
+     "seconds": 1221.3,
+     "bytes": 29523434,
+     "sha1": "f4f8e94c32ced971793346f6a41d84936ff44bd7"
+    },
+    "34": {
+     "file": "deodhar/34.m4a",
+     "seconds": 792.3,
+     "bytes": 19152588,
+     "sha1": "775c3f31d6bd4a09ed883cba3dff16138c291bd8"
+    },
+    "35": {
+     "file": "deodhar/35.m4a",
+     "seconds": 962.2,
+     "bytes": 23260127,
+     "sha1": "0e43e1a7bd5ea57fcdd7e07c49cb9b4fa8aedca4"
+    },
+    "36": {
+     "file": "deodhar/36.m4a",
+     "seconds": 856.92,
+     "bytes": 20715718,
+     "sha1": "70cbfd44a59fc12823d36486091542153c2cc3af"
+    },
+    "37": {
+     "file": "deodhar/37.m4a",
+     "seconds": 674.31,
+     "bytes": 16302342,
+     "sha1": "7e43811a425a4672b0a330c79114b1197acb4ca6"
+    },
+    "38": {
+     "file": "deodhar/38.m4a",
+     "seconds": 865.9,
+     "bytes": 20931297,
+     "sha1": "6fa7d08479609de0fb361b96132aa79f5bf2eb46"
+    },
+    "39": {
+     "file": "deodhar/39.m4a",
+     "seconds": 1023.72,
+     "bytes": 24747448,
+     "sha1": "a520d2652d22a7305168defb7ff91d005e40ac8b"
+    },
+    "4": {
+     "file": "deodhar/4.m4a",
+     "seconds": 1140.05,
+     "bytes": 27560525,
+     "sha1": "1fd032e23cc9a13ed171c544a53d2a29fa0e9673"
+    },
+    "40": {
+     "file": "deodhar/40.m4a",
+     "seconds": 664.71,
+     "bytes": 16069471,
+     "sha1": "a660a4d81bfe19792b9026a881300011889dde02"
+    },
+    "41": {
+     "file": "deodhar/41.m4a",
+     "seconds": 710.31,
+     "bytes": 17170704,
+     "sha1": "cfd1a8c64f708ca35e8ce37f38fe2265492b66b0"
+    },
+    "42": {
+     "file": "deodhar/42.m4a",
+     "seconds": 813.11,
+     "bytes": 19656592,
+     "sha1": "034af4ad020ac69929d79dcbb8094c995ab9f463"
+    },
+    "43-44": {
+     "file": "deodhar/43-44.m4a",
+     "seconds": 1068.02,
+     "bytes": 25817243,
+     "sha1": "21ec14817e28f61e217fa85adcfc198bd19e9f8d"
+    },
+    "45": {
+     "file": "deodhar/45.m4a",
+     "seconds": 779.21,
+     "bytes": 18837730,
+     "sha1": "fd21abdd4ca240b96ac43ef935e3a9d1a5e273e2"
+    },
+    "46": {
+     "file": "deodhar/46.m4a",
+     "seconds": 604.92,
+     "bytes": 14624110,
+     "sha1": "2be60cd3e4f567d02d28782b3f3d2812c0d5a537"
+    },
+    "47": {
+     "file": "deodhar/47.m4a",
+     "seconds": 827.4,
+     "bytes": 20002886,
+     "sha1": "dc8d582f719f7ebd2f2093983e4e6abff438a639"
+    },
+    "48": {
+     "file": "deodhar/48.m4a",
+     "seconds": 872.05,
+     "bytes": 21082253,
+     "sha1": "934d730fc2a591d21c9cfe2868667575be90b842"
+    },
+    "49": {
+     "file": "deodhar/49.m4a",
+     "seconds": 801.7,
+     "bytes": 19380455,
+     "sha1": "ce0b6d48547a8fe4361cd7abf9ad5eb2ca0193b0"
+    },
+    "5": {
+     "file": "deodhar/5.m4a",
+     "seconds": 1134.97,
+     "bytes": 27437541,
+     "sha1": "f1db1d2bb301b0a5b95e2d9930d627a54cd88736"
+    },
+    "50": {
+     "file": "deodhar/50.m4a",
+     "seconds": 928.22,
+     "bytes": 22437777,
+     "sha1": "80427fe04a9386f3d37e408bb2be65981ed251a4"
+    },
+    "6": {
+     "file": "deodhar/6.m4a",
+     "seconds": 1180.67,
+     "bytes": 28542230,
+     "sha1": "65228ecf00c45ab07d56736cdb432b99f9469d79"
+    },
+    "7": {
+     "file": "deodhar/7.m4a",
+     "seconds": 992.58,
+     "bytes": 23995791,
+     "sha1": "affc63a2f34658f6519b6645fad063073ae7f716"
+    },
+    "8": {
+     "file": "deodhar/8.m4a",
+     "seconds": 936.01,
+     "bytes": 22626450,
+     "sha1": "f3853f3a4ec33835cd166990bef0d3a5228b5990"
+    },
+    "9": {
+     "file": "deodhar/9.m4a",
+     "seconds": 1024.12,
+     "bytes": 24758131,
+     "sha1": "7aaae3ba2e129d2d89670c379cd88bc902f3585e"
+    },
+    "E": {
+     "file": "deodhar/E.m4a",
+     "seconds": 479.6,
+     "bytes": 11595399,
+     "sha1": "3df706596346a8e68bfe09186b5f4db143ae4c21"
+    }
+   },
+   "left_out": {}
+  },
+  {
+   "id": "omsai",
+   "name": "Om Sai SatCharitra",
+   "credit": "From the Om Sai SatCharitra podcast. The reader isn't named.",
+   "reading": "the Om Sai SatCharitra reading",
+   "readings": {
+    "1": {
+     "file": "omsai/1.m4a",
+     "seconds": 586.4,
+     "bytes": 14176544,
+     "sha1": "77d5fcb2cc31037b4599b68b9d5e1cc2cc46fa13"
+    },
+    "10": {
+     "file": "omsai/10.m4a",
+     "seconds": 966.07,
+     "bytes": 23354648,
+     "sha1": "1cf31028cde07fd97435c28746fd850bf6e4167d"
+    },
+    "11": {
+     "file": "omsai/11.m4a",
+     "seconds": 746.99,
+     "bytes": 18058926,
+     "sha1": "d7ef2de2a7c4d2e37de67747967b16bfca15e669"
+    },
+    "12": {
+     "file": "omsai/12.m4a",
+     "seconds": 713.02,
+     "bytes": 17237759,
+     "sha1": "94178b2071a66136fd243f432a2fbed074d818d4"
+    },
+    "13": {
+     "file": "omsai/13.m4a",
+     "seconds": 748.45,
+     "bytes": 18094305,
+     "sha1": "8371ce91ebd5e59e710cd5a3e1d83a407c685328"
+    },
+    "14": {
+     "file": "omsai/14.m4a",
+     "seconds": 967.97,
+     "bytes": 23400679,
+     "sha1": "01d01bbcabe3507bff646c85bdf5785f318ceb0f"
+    },
+    "15": {
+     "file": "omsai/15.m4a",
+     "seconds": 571.26,
+     "bytes": 13811181,
+     "sha1": "359127b58326d62feb74fdf0026b27aff4d6cb4b"
+    },
+    "16-17": {
+     "file": "omsai/16-17.m4a",
+     "seconds": 989.43,
+     "bytes": 23919304,
+     "sha1": "28490f3bb94e6af46a7192827c5248cd6966e04b"
+    },
+    "18-19": {
+     "file": "omsai/18-19.m4a",
+     "seconds": 2099.87,
+     "bytes": 50761411,
+     "sha1": "1e0fa6130590efa87ae02668b87c1f575c11c34b"
+    },
+    "2": {
+     "file": "omsai/2.m4a",
+     "seconds": 1020.24,
+     "bytes": 24664101,
+     "sha1": "2cdc9975840ea3ae25f30f5b868bb0fad4aabb54"
+    },
+    "20": {
+     "file": "omsai/20.m4a",
+     "seconds": 742.3,
+     "bytes": 17945571,
+     "sha1": "0723843e68e1c8ea3d0e7d8189846a6873647032"
+    },
+    "21": {
+     "file": "omsai/21.m4a",
+     "seconds": 756.48,
+     "bytes": 18288505,
+     "sha1": "bd9e0ef4788c74eb6fff0cd4e10dd2a42f7fe2b0"
+    },
+    "22": {
+     "file": "omsai/22.m4a",
+     "seconds": 863.16,
+     "bytes": 20867064,
+     "sha1": "f10cc3ab2cb1282c5b05acb0a0b26c97db7d9f5e"
+    },
+    "23": {
+     "file": "omsai/23.m4a",
+     "seconds": 857.91,
+     "bytes": 20740144,
+     "sha1": "fb194c9c1ca88f0ae49707dc63d389b34d691989"
+    },
+    "24": {
+     "file": "omsai/24.m4a",
+     "seconds": 857.91,
+     "bytes": 20740192,
+     "sha1": "20279adef2f212336fe54449b99b5edd170879c4"
+    },
+    "25": {
+     "file": "omsai/25.m4a",
+     "seconds": 838.52,
+     "bytes": 13562698,
+     "sha1": "0f2421f67c2c14a239e8323e40c70e2d2ae38625"
+    },
+    "26": {
+     "file": "omsai/26.m4a",
+     "seconds": 841.3,
+     "bytes": 20337689,
+     "sha1": "ecb68209a2c8398dbd9edd482455981f3c1d754a"
+    },
+    "27": {
+     "file": "omsai/27.m4a",
+     "seconds": 1102.76,
+     "bytes": 26658915,
+     "sha1": "5d5d38046048e96ca7b28118a08f9430dd6b0218"
+    },
+    "28": {
+     "file": "omsai/28.m4a",
+     "seconds": 1038.03,
+     "bytes": 25094086,
+     "sha1": "1b6e12e87d880458c61f3da576808fcf7fe85f12"
+    },
+    "29": {
+     "file": "omsai/29.m4a",
+     "seconds": 965.14,
+     "bytes": 23332191,
+     "sha1": "f392c9a8b175ed2aead9231bfd74ffe43eade713"
+    },
+    "3": {
+     "file": "omsai/3.m4a",
+     "seconds": 786.39,
+     "bytes": 19011381,
+     "sha1": "ea7fc335f06a1d651dcc41478009540cefd69d20"
+    },
+    "30": {
+     "file": "omsai/30.m4a",
+     "seconds": 849.55,
+     "bytes": 20538136,
+     "sha1": "ab0e9b978b99cc75b323356dcb3c357ff944c98f"
+    },
+    "31": {
+     "file": "omsai/31.m4a",
+     "seconds": 771.6,
+     "bytes": 18653947,
+     "sha1": "b5b12e39982c7584daee4cca064f0f25e8a3d5c3"
+    },
+    "32": {
+     "file": "omsai/32.m4a",
+     "seconds": 995.25,
+     "bytes": 24060194,
+     "sha1": "7d127e48c847ed645d6a3404c6d1ac77a4503f00"
+    },
+    "33": {
+     "file": "omsai/33.m4a",
+     "seconds": 993.95,
+     "bytes": 24028762,
+     "sha1": "3f5eeabb7e5141e0056d40c153b87c9a5bd29c1f"
+    },
+    "34": {
+     "file": "omsai/34.m4a",
+     "seconds": 652.76,
+     "bytes": 15781299,
+     "sha1": "b569e1e3925fcea04f2abf69ad38716e6e30828e"
+    },
+    "35": {
+     "file": "omsai/35.m4a",
+     "seconds": 803.25,
+     "bytes": 19418962,
+     "sha1": "99db0a47ecaf29b29ebce74a3d62b2d5de71e4f7"
+    },
+    "36": {
+     "file": "omsai/36.m4a",
+     "seconds": 705.82,
+     "bytes": 17063828,
+     "sha1": "24edfe869a3cadbc345f1c92fd90d9fee52dfbf0"
+    },
+    "37": {
+     "file": "omsai/37.m4a",
+     "seconds": 611.91,
+     "bytes": 14791767,
+     "sha1": "5b03d27fd118144a8e78405df38813a7c5cc30ff"
+    },
+    "38": {
+     "file": "omsai/38.m4a",
+     "seconds": 752.52,
+     "bytes": 18190323,
+     "sha1": "031649d9129a0a34c9c00c3fb8c4d4f246976826"
+    },
+    "39": {
+     "file": "omsai/39.m4a",
+     "seconds": 877.11,
+     "bytes": 21204339,
+     "sha1": "cbe2ec7bd444a5512c6dc40840a1a9554f3dd8b6"
+    },
+    "4": {
+     "file": "omsai/4.m4a",
+     "seconds": 1161.97,
+     "bytes": 28090094,
+     "sha1": "b8eb684bb1618addaece019fe682f6afd615fcd3"
+    },
+    "40": {
+     "file": "omsai/40.m4a",
+     "seconds": 573.21,
+     "bytes": 13858340,
+     "sha1": "fb7ff244316932cb60eb6fefe3e7a43e13a9f96c"
+    },
+    "41": {
+     "file": "omsai/41.m4a",
+     "seconds": 579.73,
+     "bytes": 14016126,
+     "sha1": "fb9204fefb02c45d0285ef5b96b713a3bf1e5912"
+    },
+    "42": {
+     "file": "omsai/42.m4a",
+     "seconds": 660.91,
+     "bytes": 15978288,
+     "sha1": "fc84893d17417d7c77ed421685e530b2a364b862"
+    },
+    "43-44": {
+     "file": "omsai/43-44.m4a",
+     "seconds": 898.68,
+     "bytes": 21725806,
+     "sha1": "3985f5ffd422295b308a41cfb8dd11e0df094dc2"
+    },
+    "45": {
+     "file": "omsai/45.m4a",
+     "seconds": 666.0,
+     "bytes": 16101219,
+     "sha1": "3b2a644d85e888685e903c17ac3f04b3cd99f799"
+    },
+    "46": {
+     "file": "omsai/46.m4a",
+     "seconds": 533.08,
+     "bytes": 12888434,
+     "sha1": "d68162a7f9077109b9c711b8582d860ba157818a"
+    },
+    "47": {
+     "file": "omsai/47.m4a",
+     "seconds": 660.49,
+     "bytes": 15968172,
+     "sha1": "bc9284de2313b54a4a30b5c91cb56f91af42fff8"
+    },
+    "48": {
+     "file": "omsai/48.m4a",
+     "seconds": 724.25,
+     "bytes": 17509448,
+     "sha1": "1d0117ef8aac09673965ae68cf5e1be78c15728b"
+    },
+    "49": {
+     "file": "omsai/49.m4a",
+     "seconds": 627.96,
+     "bytes": 15181828,
+     "sha1": "4873d4c2f1e21fec1f3e77f4ebdde0a52182b403"
+    },
+    "5": {
+     "file": "omsai/5.m4a",
+     "seconds": 1148.81,
+     "bytes": 27771884,
+     "sha1": "3aea6f346bec9f5c5ff012a1aa080da0329bc153"
+    },
+    "50": {
+     "file": "omsai/50.m4a",
+     "seconds": 819.62,
+     "bytes": 19814640,
+     "sha1": "a1a37e5543f1fe68600c98e552528e32ad453468"
+    },
+    "6": {
+     "file": "omsai/6.m4a",
+     "seconds": 1219.44,
+     "bytes": 29479303,
+     "sha1": "87ac59ac2af019bfa0e3e0de0fa52814afe37189"
+    },
+    "7": {
+     "file": "omsai/7.m4a",
+     "seconds": 1137.01,
+     "bytes": 27486803,
+     "sha1": "1e094f5ebe0879d38ecae8b460c47c2c9463912a"
+    },
+    "8": {
+     "file": "omsai/8.m4a",
+     "seconds": 859.42,
+     "bytes": 20776669,
+     "sha1": "38cb5cf53ff9156c76c79aa2b6f50fedacc5c9fe"
+    },
+    "9": {
+     "file": "omsai/9.m4a",
+     "seconds": 970.39,
+     "bytes": 23459045,
+     "sha1": "48d94fb8bcba5093bc02ff320c30802d013172fd"
+    },
+    "E": {
+     "file": "omsai/E.m4a",
+     "seconds": 643.94,
+     "bytes": 15568022,
+     "sha1": "fb656024c2fbdd049f7f48760b4f378ff4daa823"
+    }
+   },
+   "left_out": {}
+  },
+  {
    "id": "surekha",
    "name": "Surekha Pandurangan",
    "credit": "From Surekha Pandurangan's podcast.",
+   "reading": "Surekha Pandurangan's reading",
    "readings": {
     "1": {
      "file": "surekha/1.m4a",
