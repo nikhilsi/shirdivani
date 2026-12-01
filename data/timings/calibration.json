@@ -1,0 +1,68 @@
+{
+ "voice": "avani",
+ "chapters": [
+  {
+   "chapter": "1",
+   "units": 50,
+   "apple_lit": 50,
+   "whisper_lit": 50,
+   "compared": 50,
+   "median_s": 0.18,
+   "within_0_5s": 0.64,
+   "within_1s": 0.86,
+   "worst_s": 2.06
+  },
+  {
+   "chapter": "11",
+   "units": 102,
+   "apple_lit": 102,
+   "whisper_lit": 102,
+   "compared": 102,
+   "median_s": 0.2,
+   "within_0_5s": 0.8725,
+   "within_1s": 0.9412,
+   "worst_s": 1.8
+  }
+ ],
+ "overall": {
+  "compared": 152,
+  "median_s": 0.2,
+  "within_0_5s": 0.7961,
+  "within_1s": 0.9145
+ },
+ "min_matched_share": {
+  "0.4": {
+   "units": 152,
+   "lit": 152,
+   "lit_in_both": 152,
+   "within_1s": 139,
+   "agree_within_1s": 0.9145,
+   "lit_share": 1.0
+  },
+  "0.5": {
+   "units": 152,
+   "lit": 152,
+   "lit_in_both": 152,
+   "within_1s": 139,
+   "agree_within_1s": 0.9145,
+   "lit_share": 1.0
+  },
+  "0.6": {
+   "units": 152,
+   "lit": 152,
+   "lit_in_both": 152,
+   "within_1s": 139,
+   "agree_within_1s": 0.9145,
+   "lit_share": 1.0
+  },
+  "0.7": {
+   "units": 152,
+   "lit": 149,
+   "lit_in_both": 149,
+   "within_1s": 136,
+   "agree_within_1s": 0.9128,
+   "lit_share": 0.9803
+  }
+ },
+ "chosen_min_matched_share": 0.5
+}
