@@ -1,9 +1,11 @@
 """Make the app's copies of each voice's readings (spec 4.2; step 4 #680 for Avani Pandya, step 6 #682
 for the other five).
 
-Each copy is AAC from Apple's encoder at a constant 128 kbps with its index at the front, so a seek
+Each copy is AAC from Apple's encoder at a constant bitrate with its index at the front, so a seek
 lands exactly and streaming starts at once, as AmritBani's prepare_book_audio.py makes them. Mono
-sources stay mono. Loudness is evened out to -18 LUFS in two passes (measure, then a linear
+sources stay mono. A source of 128 kbps or more is copied at 192 kbps, so encoding it again adds
+nothing you can hear (Nikhil, Dec 1: "high quality of voice is important"). A lower source (most of
+Avani Pandya's are 64 kbps) is copied at 128 kbps, since more can't bring back what it lost. Loudness is evened out to -18 LUFS in two passes (measure, then a linear
 gain), so every chapter and voice plays at the same level. AmritBani has no loudness step.
 
 A reading spread over several episodes is joined only where the parts run on from each other
@@ -48,9 +50,16 @@ def measure(inputs, chain):
     return json.loads(err[err.rindex("{"): err.rindex("}") + 1])
 
 
+def bitrate_for(inputs):
+    """192k when every source part is 128 kbps or better (allowing for a source reported a little under), else 128k."""
+    rates = [int(probe(p, "stream=bit_rate")["streams"][0].get("bit_rate") or 0) for p in inputs]
+    return "192k" if rates and min(rates) >= 120_000 else "128k"
+
+
 def make_copy(voice, reading, parts, out):
     inputs = [AUDIO / p["file"] for p in parts]
     channels = max(probe(p, "stream=channels")["streams"][0]["channels"] for p in inputs)
+    rate = bitrate_for(inputs)
     join = "".join(f"[{i}:a]" for i in range(len(inputs))) + f"concat=n={len(inputs)}:v=0:a=1," if len(inputs) > 1 else "[0:a]"
     m = measure(inputs, join)
     norm = (f"loudnorm={TARGET}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
@@ -58,7 +67,7 @@ def make_copy(voice, reading, parts, out):
     tmp = out.with_suffix(".part.m4a")
     args = ["ffmpeg", "-nostdin", "-v", "error", "-y"] + sum((["-i", str(p)] for p in inputs), [])
     args += ["-filter_complex", join + norm + "[a]", "-map", "[a]", "-ac", str(min(channels, 2)), "-ar", "44100",
-             "-c:a", "aac_at", "-aac_at_mode", "cbr", "-b:a", "128k", "-movflags", "+faststart", str(tmp)]
+             "-c:a", "aac_at", "-aac_at_mode", "cbr", "-b:a", rate, "-movflags", "+faststart", str(tmp)]
     subprocess.run(args, check=True)
     tmp.replace(out)
 
