@@ -11,8 +11,8 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 | 1 (#677) | Text and transcripts: pages, units, corrections, titles | Done Dec 1: 48 readings, 6,024 units, all 291 files transcribed, 1,122 readers' wording changes read and checked one by one (spec 4.1). Titles approved by Nikhil |
 | 2 (#678) | App shell from AmritBani: look, home layout, themes, settings | Done Dec 1 (420417b), 4 tests pass. Checked by Nikhil on his iPhone ("looking good"). The photograph of Baba added to home after |
 | 3 (#679) | The prose reader | Done Dec 1 (a3dba89; reviewed, [answers](docs/reviews/2026-12-01-reader-review.md)). Nikhil read chapter 11 on his iPhone ("yes good") |
-| 4 (#680) | Avani Pandya's audio: copies, timings, R2 | Dec 1: 48 copies (AAC 128 kbps, -18 LUFS), timings with 98.0% of units lit (eb53ad5), all 48 on R2 at audio.shirdivani.app and checked. Timings review running |
-| 5 (#681) | Chapter 11 end to end on Nikhil's iPhone | Started Dec 1: the player, from AmritBani's |
+| 4 (#680) | Avani Pandya's audio: copies, timings, R2 | Done Dec 1: 48 copies (AAC 128 kbps, -18 LUFS) on R2 at audio.shirdivani.app; timings 98.4% lit after their review (65f2d38; [answers](docs/reviews/2026-12-01-timings-review.md)) |
+| 5 (#681) | Chapter 11 end to end on Nikhil's iPhone | Player built Dec 1 (85b601f, 298a456): streams from R2, the sentence follows the voice. Independent review running, then Nikhil's ear check |
 | 6 (#682) | The other five voices | To do |
 | 7 (#683) | The whole book: chapter into chapter, voice picker, downloads, CarPlay check | To do |
 | 8 (#684) | Parayan and the random passage | To do |
@@ -42,8 +42,8 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 
 ## Next
 
-1. Step 4 (#680): answer the timings review.
-2. Step 5 (#681): the player, then chapter 11 on Nikhil's iPhone, timing checked by his ear.
+1. Step 5 (#681): answer the player review, then chapter 11 on Nikhil's iPhone, timing checked by his ear.
+2. Step 6 (#682): the other five voices.
 
 ## Notes for later steps
 
