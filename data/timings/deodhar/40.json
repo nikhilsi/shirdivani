@@ -1,0 +1,521 @@
+{
+ "voice": "deodhar",
+ "chapter": "40",
+ "audio": "deodhar/40.m4a",
+ "text": "87bf7377753a2904",
+ "units": 85,
+ "passed": 84,
+ "pass_rate": 0.9882,
+ "timings": [
+  {
+   "id": "40.1",
+   "start": 1.5,
+   "end": 7.62,
+   "passed": true
+  },
+  {
+   "id": "40.2",
+   "start": 7.62,
+   "end": 9.54,
+   "passed": true
+  },
+  {
+   "id": "40.3",
+   "start": 9.54,
+   "end": 20.34,
+   "passed": true
+  },
+  {
+   "id": "40.4",
+   "start": 20.34,
+   "end": 39.12,
+   "passed": true
+  },
+  {
+   "id": "40.5",
+   "start": 43.68,
+   "end": 44.88,
+   "passed": true
+  },
+  {
+   "id": "40.6",
+   "start": 48.6,
+   "end": 81.84,
+   "passed": true
+  },
+  {
+   "id": "40.7",
+   "start": 81.84,
+   "end": 86.28,
+   "passed": true
+  },
+  {
+   "id": "40.8",
+   "start": 86.28,
+   "end": 86.58,
+   "passed": false
+  },
+  {
+   "id": "40.9",
+   "start": 86.58,
+   "end": 89.34,
+   "passed": true
+  },
+  {
+   "id": "40.10",
+   "start": 93.48,
+   "end": 96.18,
+   "passed": true
+  },
+  {
+   "id": "40.11",
+   "start": 99.6,
+   "end": 104.34,
+   "passed": true
+  },
+  {
+   "id": "40.12",
+   "start": 104.34,
+   "end": 115.98,
+   "passed": true
+  },
+  {
+   "id": "40.13",
+   "start": 115.98,
+   "end": 120.66,
+   "passed": true
+  },
+  {
+   "id": "40.14",
+   "start": 120.66,
+   "end": 135.18,
+   "passed": true
+  },
+  {
+   "id": "40.15",
+   "start": 135.18,
+   "end": 138.18,
+   "passed": true
+  },
+  {
+   "id": "40.16",
+   "start": 138.18,
+   "end": 145.98,
+   "passed": true
+  },
+  {
+   "id": "40.17",
+   "start": 145.98,
+   "end": 151.44,
+   "passed": true
+  },
+  {
+   "id": "40.18",
+   "start": 151.44,
+   "end": 156.24,
+   "passed": true
+  },
+  {
+   "id": "40.19",
+   "start": 156.24,
+   "end": 165.42,
+   "passed": true
+  },
+  {
+   "id": "40.20",
+   "start": 165.42,
+   "end": 168.78,
+   "passed": true
+  },
+  {
+   "id": "40.21",
+   "start": 168.78,
+   "end": 176.88,
+   "passed": true
+  },
+  {
+   "id": "40.22",
+   "start": 176.88,
+   "end": 187.26,
+   "passed": true
+  },
+  {
+   "id": "40.23",
+   "start": 187.26,
+   "end": 199.56,
+   "passed": true
+  },
+  {
+   "id": "40.24",
+   "start": 199.56,
+   "end": 206.82,
+   "passed": true
+  },
+  {
+   "id": "40.25",
+   "start": 206.82,
+   "end": 209.58,
+   "passed": true
+  },
+  {
+   "id": "40.26",
+   "start": 209.58,
+   "end": 212.34,
+   "passed": true
+  },
+  {
+   "id": "40.27",
+   "start": 212.34,
+   "end": 215.04,
+   "passed": true
+  },
+  {
+   "id": "40.28",
+   "start": 215.04,
+   "end": 235.32,
+   "passed": true
+  },
+  {
+   "id": "40.29",
+   "start": 235.32,
+   "end": 238.14,
+   "passed": true
+  },
+  {
+   "id": "40.30",
+   "start": 238.14,
+   "end": 245.82,
+   "passed": true
+  },
+  {
+   "id": "40.31",
+   "start": 245.82,
+   "end": 248.88,
+   "passed": true
+  },
+  {
+   "id": "40.32",
+   "start": 248.88,
+   "end": 256.38,
+   "passed": true
+  },
+  {
+   "id": "40.33",
+   "start": 256.38,
+   "end": 259.5,
+   "passed": true
+  },
+  {
+   "id": "40.34",
+   "start": 259.5,
+   "end": 262.86,
+   "passed": true
+  },
+  {
+   "id": "40.35",
+   "start": 262.86,
+   "end": 265.14,
+   "passed": true
+  },
+  {
+   "id": "40.36",
+   "start": 265.14,
+   "end": 271.98,
+   "passed": true
+  },
+  {
+   "id": "40.37",
+   "start": 271.98,
+   "end": 277.56,
+   "passed": true
+  },
+  {
+   "id": "40.38",
+   "start": 277.56,
+   "end": 280.74,
+   "passed": true
+  },
+  {
+   "id": "40.39",
+   "start": 280.74,
+   "end": 287.22,
+   "passed": true
+  },
+  {
+   "id": "40.40",
+   "start": 287.22,
+   "end": 293.46,
+   "passed": true
+  },
+  {
+   "id": "40.41",
+   "start": 293.46,
+   "end": 303.18,
+   "passed": true
+  },
+  {
+   "id": "40.42",
+   "start": 303.18,
+   "end": 309.12,
+   "passed": true
+  },
+  {
+   "id": "40.43",
+   "start": 309.12,
+   "end": 311.28,
+   "passed": true
+  },
+  {
+   "id": "40.44",
+   "start": 311.28,
+   "end": 325.26,
+   "passed": true
+  },
+  {
+   "id": "40.45",
+   "start": 325.26,
+   "end": 332.4,
+   "passed": true
+  },
+  {
+   "id": "40.46",
+   "start": 332.4,
+   "end": 338.58,
+   "passed": true
+  },
+  {
+   "id": "40.47",
+   "start": 338.58,
+   "end": 347.76,
+   "passed": true
+  },
+  {
+   "id": "40.48",
+   "start": 347.76,
+   "end": 362.46,
+   "passed": true
+  },
+  {
+   "id": "40.49",
+   "start": 362.46,
+   "end": 377.94,
+   "passed": true
+  },
+  {
+   "id": "40.50",
+   "start": 382.74,
+   "end": 385.02,
+   "passed": true
+  },
+  {
+   "id": "40.51",
+   "start": 388.02,
+   "end": 397.26,
+   "passed": true
+  },
+  {
+   "id": "40.52",
+   "start": 397.26,
+   "end": 402.84,
+   "passed": true
+  },
+  {
+   "id": "40.53",
+   "start": 402.84,
+   "end": 413.28,
+   "passed": true
+  },
+  {
+   "id": "40.54",
+   "start": 413.28,
+   "end": 417.18,
+   "passed": true
+  },
+  {
+   "id": "40.55",
+   "start": 417.18,
+   "end": 421.92,
+   "passed": true
+  },
+  {
+   "id": "40.56",
+   "start": 421.92,
+   "end": 428.16,
+   "passed": true
+  },
+  {
+   "id": "40.57",
+   "start": 428.16,
+   "end": 437.94,
+   "passed": true
+  },
+  {
+   "id": "40.58",
+   "start": 437.94,
+   "end": 450.24,
+   "passed": true
+  },
+  {
+   "id": "40.59",
+   "start": 450.24,
+   "end": 455.46,
+   "passed": true
+  },
+  {
+   "id": "40.60",
+   "start": 455.46,
+   "end": 461.4,
+   "passed": true
+  },
+  {
+   "id": "40.61",
+   "start": 461.4,
+   "end": 472.38,
+   "passed": true
+  },
+  {
+   "id": "40.62",
+   "start": 472.38,
+   "end": 483.12,
+   "passed": true
+  },
+  {
+   "id": "40.63",
+   "start": 483.12,
+   "end": 487.92,
+   "passed": true
+  },
+  {
+   "id": "40.64",
+   "start": 487.92,
+   "end": 494.22,
+   "passed": true
+  },
+  {
+   "id": "40.65",
+   "start": 494.22,
+   "end": 499.68,
+   "passed": true
+  },
+  {
+   "id": "40.66",
+   "start": 499.68,
+   "end": 509.76,
+   "passed": true
+  },
+  {
+   "id": "40.67",
+   "start": 509.76,
+   "end": 516.96,
+   "passed": true
+  },
+  {
+   "id": "40.68",
+   "start": 516.96,
+   "end": 523.02,
+   "passed": true
+  },
+  {
+   "id": "40.69",
+   "start": 523.02,
+   "end": 525.48,
+   "passed": true
+  },
+  {
+   "id": "40.70",
+   "start": 525.48,
+   "end": 539.82,
+   "passed": true
+  },
+  {
+   "id": "40.71",
+   "start": 539.82,
+   "end": 548.04,
+   "passed": true
+  },
+  {
+   "id": "40.72",
+   "start": 548.04,
+   "end": 558.48,
+   "passed": true
+  },
+  {
+   "id": "40.73",
+   "start": 558.48,
+   "end": 568.44,
+   "passed": true
+  },
+  {
+   "id": "40.74",
+   "start": 568.44,
+   "end": 575.46,
+   "passed": true
+  },
+  {
+   "id": "40.75",
+   "start": 575.46,
+   "end": 583.92,
+   "passed": true
+  },
+  {
+   "id": "40.76",
+   "start": 583.92,
+   "end": 596.28,
+   "passed": true
+  },
+  {
+   "id": "40.77",
+   "start": 596.28,
+   "end": 600.54,
+   "passed": true
+  },
+  {
+   "id": "40.78",
+   "start": 600.54,
+   "end": 604.86,
+   "passed": true
+  },
+  {
+   "id": "40.79",
+   "start": 604.86,
+   "end": 616.56,
+   "passed": true
+  },
+  {
+   "id": "40.80",
+   "start": 616.56,
+   "end": 621.54,
+   "passed": true
+  },
+  {
+   "id": "40.81",
+   "start": 621.54,
+   "end": 633.12,
+   "passed": true
+  },
+  {
+   "id": "40.82",
+   "start": 633.12,
+   "end": 640.5,
+   "passed": true
+  },
+  {
+   "id": "40.83",
+   "start": 640.5,
+   "end": 646.14,
+   "passed": true
+  },
+  {
+   "id": "40.84",
+   "start": 646.14,
+   "end": 656.58,
+   "passed": true
+  },
+  {
+   "id": "40.85",
+   "start": 656.58,
+   "end": 658.62,
+   "passed": true
+  }
+ ]
+}
