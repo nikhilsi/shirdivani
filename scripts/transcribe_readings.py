@@ -5,7 +5,10 @@ WAV in a temporary folder, transcribed in en-US with word times, and saved to
 data/raw/transcripts/<voice>/<name>.txt. A transcript that already exists is kept, so the run can
 stop and start again. The transcriber is built from scripts/tools/transcribe.swift on first use.
 
-Usage: python3 -I scripts/transcribe_readings.py [voice ...]
+With --copies it transcribes the app's copies instead (data/raw/copies/manifest.json, from
+prepare_audio.py) into data/raw/transcripts-copies/. Timings are made from the copies (spec 4.2).
+
+Usage: python3 -I scripts/transcribe_readings.py [--copies] [voice ...]
 """
 import json
 import os
@@ -30,7 +33,12 @@ def transcriber():
 
 
 def main():
-    voices = set(sys.argv[1:])
+    global AUDIO, OUT
+    args = sys.argv[1:]
+    if "--copies" in args:
+        args.remove("--copies")
+        AUDIO, OUT = REPO / "data/raw/copies", REPO / "data/raw/transcripts-copies"
+    voices = set(args)
     tool = transcriber()
     files = [m for m in json.loads((AUDIO / "manifest.json").read_text()) if not voices or m["voice"] in voices]
     done = 0

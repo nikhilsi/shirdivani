@@ -1,0 +1,99 @@
+"""Make the app's copies of each voice's readings (spec 4.2; step 4 #680 for Avani Pandya, step 6 #682
+for the other five).
+
+Each copy is AAC from Apple's encoder at a constant 128 kbps with its index at the front, so a seek
+lands exactly and streaming starts at once, as AmritBani's prepare_book_audio.py makes them. Mono
+sources stay mono. Loudness is evened out to -18 LUFS in two passes (measure, then a linear
+gain), so every chapter and voice plays at the same level. AmritBani has no loudness step.
+
+A reading spread over several episodes is joined only where the parts run on from each other
+(Avani Pandya's Epilogue). Repeated takes (Surekha Pandurangan's chapters 37 and 41) are left for
+the alignment in step 6 to choose from, and are skipped here.
+
+Copies go to data/raw/copies/<voice>/<reading>.m4a, listed in data/raw/copies/manifest.json with
+length, size and sha1. An existing copy is kept.
+
+Usage: python3 -I scripts/prepare_audio.py voice [voice ...]
+"""
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+AUDIO = REPO / "data/raw/audio"
+COPIES = REPO / "data/raw/copies"
+TARGET = "I=-18:TP=-1.5:LRA=11"
+JOIN = {("avani", "E")}          # parts that run on from each other
+
+
+def probe(path, entries):
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", entries,
+                          "-of", "json", str(path)], capture_output=True, text=True, check=True).stdout
+    return json.loads(out)
+
+
+def duration(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", str(path)],
+                         capture_output=True, text=True, check=True).stdout
+    return float(json.loads(out)["format"]["duration"])
+
+
+def measure(inputs, chain):
+    """First pass: the loudness of the joined parts, as loudnorm reports it."""
+    args = ["ffmpeg", "-nostdin", "-hide_banner"] + sum((["-i", str(p)] for p in inputs), [])
+    args += ["-filter_complex", chain + f"loudnorm={TARGET}:print_format=json", "-f", "null", "-"]
+    err = subprocess.run(args, capture_output=True, text=True, check=True).stderr
+    return json.loads(err[err.rindex("{"): err.rindex("}") + 1])
+
+
+def make_copy(voice, reading, parts, out):
+    inputs = [AUDIO / p["file"] for p in parts]
+    channels = max(probe(p, "stream=channels")["streams"][0]["channels"] for p in inputs)
+    join = "".join(f"[{i}:a]" for i in range(len(inputs))) + f"concat=n={len(inputs)}:v=0:a=1," if len(inputs) > 1 else "[0:a]"
+    m = measure(inputs, join)
+    norm = (f"loudnorm={TARGET}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
+            f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+    tmp = out.with_suffix(".part.m4a")
+    args = ["ffmpeg", "-nostdin", "-v", "error", "-y"] + sum((["-i", str(p)] for p in inputs), [])
+    args += ["-filter_complex", join + norm + "[a]", "-map", "[a]", "-ac", str(min(channels, 2)), "-ar", "44100",
+             "-c:a", "aac_at", "-aac_at_mode", "cbr", "-b:a", "128k", "-movflags", "+faststart", str(tmp)]
+    subprocess.run(args, check=True)
+    tmp.replace(out)
+
+
+def main():
+    voices = sys.argv[1:]
+    if not voices:
+        sys.exit(__doc__)
+    manifest = json.loads((AUDIO / "manifest.json").read_text())
+    listing_path = COPIES / "manifest.json"
+    listing = json.loads(listing_path.read_text()) if listing_path.exists() else []
+    listing = [c for c in listing if c["voice"] not in voices]
+    for voice in voices:
+        readings = {}
+        for m in manifest:
+            if m["voice"] == voice:
+                readings.setdefault(m["reading"], []).append(m)
+        for reading, parts in readings.items():
+            parts.sort(key=lambda p: p["part"])
+            if len(parts) > 1 and (voice, reading) not in JOIN:
+                print(f"{voice:9} {reading:6} skipped: {len(parts)} takes, chosen in step 6", flush=True)
+                continue
+            out = COPIES / voice / f"{reading}.m4a"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            if not (out.exists() and out.stat().st_size > 0):
+                make_copy(voice, reading, parts, out)
+            data = out.read_bytes()
+            seconds = duration(out)
+            listing.append({"voice": voice, "reading": reading, "file": f"{voice}/{reading}.m4a",
+                            "from": [p["file"] for p in parts], "seconds": round(seconds, 2),
+                            "bytes": len(data), "sha1": hashlib.sha1(data).hexdigest()})
+            print(f"{voice:9} {reading:6} {seconds / 60:5.1f} min  {len(data) / 1e6:5.1f} MB", flush=True)
+    listing.sort(key=lambda c: (c["voice"], c["reading"]))
+    listing_path.write_text(json.dumps(listing, indent=1) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
