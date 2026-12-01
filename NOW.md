@@ -29,7 +29,9 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 - Human recordings only. No computer voices.
 - Any text edition is fine. The recording picks the text. The words on screen must match the reader.
 - Licensing is Nikhil's call.
-- Six English voices, as in GitaVani and AmritBani (Nikhil, Dec 1). The default is Avani Pandya, for now (Nikhil, Dec 1).
+- Six English voices, as in GitaVani and AmritBani (Nikhil, Dec 1).
+- The default voice is Sai Anand Foundation's reading, the cleanest sound (Nikhil, Dec 1, on the condition its timings matched Avani's; both 98.6% on the 45 chapters both read in full). Avani Pandya is the backup for Sai Anand's incomplete chapters 6, 8 and 20.
+- Voice quality matters more than speed (Nikhil, Dec 1). Sources of 128 kbps or more are copied at 192 kbps.
 - The spec's nine open questions take their leans (Nikhil, Dec 1: "yes to all").
 - AmritBani's look and feel and home layout, without over-fixating on design (Nikhil, Dec 1).
 - One picture: a photograph of Shri Sai Baba at the top of home and as the lock-screen artwork. No pictures in the chapter list or chapters (Nikhil, Dec 1).
