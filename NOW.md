@@ -53,5 +53,6 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 - Readers say "Shri Sai Satcharitra" before each chapter line. The title unit's timing has to cover it.
 - Keep CenterEye tasks, this file and checkpoints current as each piece of work lands.
 - R2: bucket shirdivani-audio (OmSpark Cloudflare account) at https://audio.shirdivani.app, created Dec 1. Uploads use the aws profile `shirdivani-r2` (Nikhil's key; see the CenterEye pat-registry card). `python3 -I scripts/upload_audio.py --check avani` checks every public address.
+- Simulator tests that play audio end with `xcrun simctl terminate <device> com.nikhilsi.ShirdiVani.debug`. On Dec 1 a test left chapters playing on Nikhil's laptop.
 - Test builds for Nikhil's iPhone: `xcodebuild -project ios/ShirdiVani/ShirdiVani.xcodeproj -scheme ShirdiVani -configuration Debug -destination 'id=<iPhone UDID>' -derivedDataPath data/raw/build build`, then `xcrun devicectl device install app --device <UDID> data/raw/build/Build/Products/Debug-iphoneos/ShirdiVani.app`. Run `scripts/build_app_data.py` first.
 - App text drafts (About, Help, onboarding) are in `docs/app-text-for-review.md` for Nikhil's OK before TestFlight.
