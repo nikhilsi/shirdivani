@@ -21,6 +21,8 @@ xcuserdata/
 # Downloaded audio and raw data pulls stay out of the repo
 data/raw/
 audio/
+# ...except the committed audio catalog (data/audio/catalog.json); downloads live in data/raw/
+!data/audio/
 *.mp3
 *.m4a
 *.wav
