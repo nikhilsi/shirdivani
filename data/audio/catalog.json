@@ -1,0 +1,300 @@
+{
+ "base_url": "https://audio.shirdivani.app/",
+ "default_voice": "avani",
+ "voices": [
+  {
+   "id": "avani",
+   "name": "Avani Pandya",
+   "readings": {
+    "1": {
+     "file": "avani/1.m4a",
+     "seconds": 575.62,
+     "bytes": 9310968,
+     "sha1": "e64e007fb23955324f145c42683b2724315f3dca"
+    },
+    "10": {
+     "file": "avani/10.m4a",
+     "seconds": 1223.9,
+     "bytes": 19794071,
+     "sha1": "1f94f4ac412a50ce600c16952cfb961f7d120b72"
+    },
+    "11": {
+     "file": "avani/11.m4a",
+     "seconds": 784.91,
+     "bytes": 12695230,
+     "sha1": "57b7ba0592e289ec064979a728f0727733ed28d8"
+    },
+    "12": {
+     "file": "avani/12.m4a",
+     "seconds": 716.61,
+     "bytes": 11590389,
+     "sha1": "131be2ebd735901427228cbbb3de288241bb294d"
+    },
+    "13": {
+     "file": "avani/13.m4a",
+     "seconds": 779.02,
+     "bytes": 12599425,
+     "sha1": "44a8417c90c2eb0c606d8e9eb92885fcf45eb311"
+    },
+    "14": {
+     "file": "avani/14.m4a",
+     "seconds": 1047.0,
+     "bytes": 16934036,
+     "sha1": "6e83d85844e6f536c6198a448ee8699aa4acc7e4"
+    },
+    "15": {
+     "file": "avani/15.m4a",
+     "seconds": 542.91,
+     "bytes": 8781860,
+     "sha1": "811db6425a7d4b56feca3650b63342a01ad1010d"
+    },
+    "16-17": {
+     "file": "avani/16-17.m4a",
+     "seconds": 1069.71,
+     "bytes": 17301681,
+     "sha1": "054461ce7f2dde78379b0701bd1d1edf0347335f"
+    },
+    "18-19": {
+     "file": "avani/18-19.m4a",
+     "seconds": 2325.49,
+     "bytes": 37610296,
+     "sha1": "5c5a023275032e6ff3cf9c77890efebbd89ad16f"
+    },
+    "2": {
+     "file": "avani/2.m4a",
+     "seconds": 1071.52,
+     "bytes": 17330967,
+     "sha1": "001ce8448819932aa513779784bdae5ce6459261"
+    },
+    "20": {
+     "file": "avani/20.m4a",
+     "seconds": 839.1,
+     "bytes": 13571249,
+     "sha1": "7c1d846d695eb1d180b262e997f88d746d2858e4"
+    },
+    "21": {
+     "file": "avani/21.m4a",
+     "seconds": 840.31,
+     "bytes": 13590776,
+     "sha1": "da69ab16355b90e185ee58afd1ce084e0a83b16b"
+    },
+    "22": {
+     "file": "avani/22.m4a",
+     "seconds": 899.91,
+     "bytes": 14554398,
+     "sha1": "8aea5a7f9a0481beb92f81d6bcf9ee7686fd712f"
+    },
+    "23": {
+     "file": "avani/23.m4a",
+     "seconds": 851.51,
+     "bytes": 13772951,
+     "sha1": "b1d4438d3441291050d5c689137ef291ec9a567d"
+    },
+    "24": {
+     "file": "avani/24.m4a",
+     "seconds": 825.32,
+     "bytes": 13348990,
+     "sha1": "d95375574445a16fea4d42d7ad1890601532489d"
+    },
+    "25": {
+     "file": "avani/25.m4a",
+     "seconds": 866.52,
+     "bytes": 14015552,
+     "sha1": "47b6e4fecdfba40e62c9e4119c8ff282eb170499"
+    },
+    "26": {
+     "file": "avani/26.m4a",
+     "seconds": 838.41,
+     "bytes": 13560734,
+     "sha1": "00e17e08c8759713d83d293c2e482b5fd96c1d1a"
+    },
+    "27": {
+     "file": "avani/27.m4a",
+     "seconds": 1069.4,
+     "bytes": 17295665,
+     "sha1": "4ef80eb2d6b8e1841386c7e77583798dd2d17a44"
+    },
+    "28": {
+     "file": "avani/28.m4a",
+     "seconds": 1144.21,
+     "bytes": 18505217,
+     "sha1": "54ad87746057c685109acae81c4be1cfa64e3f0f"
+    },
+    "29": {
+     "file": "avani/29.m4a",
+     "seconds": 1023.6,
+     "bytes": 16555513,
+     "sha1": "104affda38cecfb1ede8dbad23d9ee9b3820d887"
+    },
+    "3": {
+     "file": "avani/3.m4a",
+     "seconds": 813.22,
+     "bytes": 13153685,
+     "sha1": "5fe7d91f5cb9c4876515c18d81846545bcab5d0e"
+    },
+    "30": {
+     "file": "avani/30.m4a",
+     "seconds": 826.02,
+     "bytes": 13359492,
+     "sha1": "414d8d1150fb4b2279dae74f04edc599ecb8024e"
+    },
+    "31": {
+     "file": "avani/31.m4a",
+     "seconds": 878.81,
+     "bytes": 14213051,
+     "sha1": "da46a457b4723ef977bd60158c9828b85975fdce"
+    },
+    "32": {
+     "file": "avani/32.m4a",
+     "seconds": 1166.62,
+     "bytes": 18867968,
+     "sha1": "bf1383234b7e7ad4a78738c01faae624eae430ce"
+    },
+    "33": {
+     "file": "avani/33.m4a",
+     "seconds": 1345.61,
+     "bytes": 21762512,
+     "sha1": "0d2741cd65e1d98f82af9a890ee52ef94ab6a2d3"
+    },
+    "34": {
+     "file": "avani/34.m4a",
+     "seconds": 797.31,
+     "bytes": 12894939,
+     "sha1": "d2d3ccbb371685d9f0e570d1e1f3950288791450"
+    },
+    "35": {
+     "file": "avani/35.m4a",
+     "seconds": 971.31,
+     "bytes": 15709839,
+     "sha1": "f085fa54c1e045af6fc35365a3fe31aed3232322"
+    },
+    "36": {
+     "file": "avani/36.m4a",
+     "seconds": 938.3,
+     "bytes": 15176662,
+     "sha1": "226a4f6b9eb8a0d2f667b8ba4f5029aa4c7c8faa"
+    },
+    "37": {
+     "file": "avani/37.m4a",
+     "seconds": 758.32,
+     "bytes": 12264837,
+     "sha1": "cb36f5aca0c061557576d48309e30f9be3aa7d39"
+    },
+    "38": {
+     "file": "avani/38.m4a",
+     "seconds": 923.82,
+     "bytes": 14941539,
+     "sha1": "2f1b99444990ee9215290188eed62f7f2c59347d"
+    },
+    "39": {
+     "file": "avani/39.m4a",
+     "seconds": 1074.6,
+     "bytes": 17380157,
+     "sha1": "c29aa7e1bcb3b7bbf52b9c74fb583c96d97cf5f1"
+    },
+    "4": {
+     "file": "avani/4.m4a",
+     "seconds": 1245.31,
+     "bytes": 20140647,
+     "sha1": "a310e14ab0d1dcb0ff5c64c10e01014fd7052f02"
+    },
+    "40": {
+     "file": "avani/40.m4a",
+     "seconds": 718.5,
+     "bytes": 11621169,
+     "sha1": "eec130be5784632b6991955dc5afb0500c079597"
+    },
+    "41": {
+     "file": "avani/41.m4a",
+     "seconds": 763.81,
+     "bytes": 12354223,
+     "sha1": "538f241a8984a1b4ba7e834d302c7079ed950b16"
+    },
+    "42": {
+     "file": "avani/42.m4a",
+     "seconds": 832.31,
+     "bytes": 13462372,
+     "sha1": "dab2fbe01d9fc3857013fb552d996cac5f96ce1e"
+    },
+    "43-44": {
+     "file": "avani/43-44.m4a",
+     "seconds": 1147.91,
+     "bytes": 18566137,
+     "sha1": "f6fc0c26d240c4022d6d8a767f05546a170f4d5d"
+    },
+    "45": {
+     "file": "avani/45.m4a",
+     "seconds": 857.41,
+     "bytes": 13868289,
+     "sha1": "8f981aef182465a90b792ebba9625e248e66d68a"
+    },
+    "46": {
+     "file": "avani/46.m4a",
+     "seconds": 656.72,
+     "bytes": 10621949,
+     "sha1": "c05267f16fb46d8805f1b1182922b57deaa53551"
+    },
+    "47": {
+     "file": "avani/47.m4a",
+     "seconds": 880.41,
+     "bytes": 14240053,
+     "sha1": "7738d6226a6be92398b67a715bc912cea267455f"
+    },
+    "48": {
+     "file": "avani/48.m4a",
+     "seconds": 959.01,
+     "bytes": 15510063,
+     "sha1": "42ca19bf48d2352d1fdc96a456bd88941c7a451c"
+    },
+    "49": {
+     "file": "avani/49.m4a",
+     "seconds": 836.92,
+     "bytes": 13535575,
+     "sha1": "ee41c5bd324bdf42914b30d394e3d33e0fd63b7e"
+    },
+    "5": {
+     "file": "avani/5.m4a",
+     "seconds": 1473.11,
+     "bytes": 23824927,
+     "sha1": "0cb76f20eaccf29f1d1b0b850dae453dd523f517"
+    },
+    "50": {
+     "file": "avani/50.m4a",
+     "seconds": 1001.61,
+     "bytes": 16200271,
+     "sha1": "2837669d455e33a69b009adf021e6d3c70d45386"
+    },
+    "6": {
+     "file": "avani/6.m4a",
+     "seconds": 1263.5,
+     "bytes": 20435394,
+     "sha1": "8ac60cd52cc52bb5a84ccb90392f062c1b8181ca"
+    },
+    "7": {
+     "file": "avani/7.m4a",
+     "seconds": 1167.11,
+     "bytes": 18877101,
+     "sha1": "9a391ce4467195baa77b4c14eba07d62a0869d29"
+    },
+    "8": {
+     "file": "avani/8.m4a",
+     "seconds": 882.21,
+     "bytes": 14269379,
+     "sha1": "fe741eda67d1a256313278842d933fa861a48bd3"
+    },
+    "9": {
+     "file": "avani/9.m4a",
+     "seconds": 1032.51,
+     "bytes": 16700124,
+     "sha1": "e10afd547f6ffdd6801c60309a0b3156203feb64"
+    },
+    "E": {
+     "file": "avani/E.m4a",
+     "seconds": 553.02,
+     "bytes": 8945299,
+     "sha1": "a29c6095bb8e6243903ce59ef177c7810311e6c6"
+    }
+   }
+  }
+ ]
+}

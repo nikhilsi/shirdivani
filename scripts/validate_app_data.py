@@ -5,7 +5,8 @@ Checks:
 - every chapter opens with its title unit and has exactly one closing line;
 - every unit has a known kind and non-empty text, and IDs are unique and numbered in order;
 - every correction in data/text/corrections.json is applied exactly once;
-- every reading has a title.
+- every reading has a title;
+- every reading a voice lists has timings made against today's text, one per unit in order.
 
 The ID freeze check is switched off until the first TestFlight (spec 4.1). Then the released
 ID list is saved to data/text/released-ids.json and FREEZE_IDS is set to True. From then on, an
@@ -39,6 +40,26 @@ def check_frozen_ids(chapters, problems):
             problems.append(f"released ID {uid} is gone")
         elif now[uid] != text:
             problems.append(f"released ID {uid} changed its text")
+
+
+def check_audio(chapters, problems):
+    """Every reading a voice lists has timings in data/app made against today's text (step 5)."""
+    voices_path = textlib.APP_DIR / "voices.json"
+    if not voices_path.exists():
+        return
+    hashes = {ch["key"]: build_app_data.text_hash(ch["units"]) for ch in chapters}
+    for voice in textlib.load_json(voices_path)["voices"]:
+        for key in voice["readings"]:
+            if key not in hashes:
+                problems.append(f"{voice['id']}: {key} isn't a reading")
+            elif not (textlib.APP_DIR / "timings" / voice["id"] / f"{key}.json").exists():
+                problems.append(f"{voice['id']}: no timings for {key} against today's text; run time_readings.py")
+            src = build_app_data.TIMINGS / voice["id"] / f"{key}.json"
+            if src.exists():
+                ids = [e["id"] for e in textlib.load_json(src)["timings"]]
+                units = [u["id"] for ch in chapters if ch["key"] == key for u in ch["units"]]
+                if ids != units:
+                    problems.append(f"{voice['id']}: {key} timings don't list the chapter's units in order")
 
 
 def main():
@@ -93,6 +114,7 @@ def main():
 
     if FREEZE_IDS:
         check_frozen_ids(fresh, problems)
+    check_audio(fresh, problems)
 
     sentences = kinds["sentence"] + kinds["note"]
     words = sum(len(u["text"].split()) for ch in fresh for u in ch["units"])

@@ -6,11 +6,14 @@ import Foundation
 class DataService {
     private(set) var index: ChapterIndex?
     private(set) var loadError: String?
+    /// The voices and their recordings (data/app/voices.json). Nil in a text-only build: the reader still works.
+    private(set) var voices: VoiceCatalog?
 
     var isLoaded: Bool { index != nil }
 
     private let dataURL: URL?
     @ObservationIgnored private var chapterCache: [String: Chapter] = [:]
+    @ObservationIgnored private var timingsCache: [String: [TimingEntry]] = [:]
 
     init() {
         dataURL = Bundle.main.resourceURL?.appendingPathComponent("Data", isDirectory: true)
@@ -30,6 +33,18 @@ class DataService {
         } catch {
             loadError = String(localized: "The book couldn't be read: \(error.localizedDescription)")
         }
+        voices = try? DataFile.decode(VoiceCatalog.self, at: dir.appendingPathComponent("voices.json"))
+    }
+
+    /// A voice's timings for a chapter, cached. Empty when there are none: the chapter plays without the highlight.
+    func timings(voice: String, key: String) -> [TimingEntry] {
+        let cacheKey = "\(voice)/\(key)"
+        if let cached = timingsCache[cacheKey] { return cached }
+        guard let dir = dataURL,
+              let t = try? DataFile.decode(ChapterTimings.self, at: dir.appendingPathComponent("timings/\(voice)/\(key).json"))
+        else { return [] }
+        timingsCache[cacheKey] = t.entries
+        return t.entries
     }
 
     func summary(key: String) -> ChapterSummary? {

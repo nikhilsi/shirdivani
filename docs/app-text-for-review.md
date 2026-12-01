@@ -71,6 +71,16 @@ H1 to H3 follow AmritBani's approved entries, with the names changed.
 | The bundled book can't be read | The book couldn't be read: *the system's reason* |
 | A chapter can't be read | This chapter couldn't be read. |
 
+## The player (step 5)
+
+| Where | Text | State |
+|---|---|---|
+| VoiceOver label on the Previous button | Previous sentence | built, draft (AmritBani says "Previous line") |
+| VoiceOver label on the Next button | Next sentence | built, draft (AmritBani says "Next line") |
+| The voice under the controls | Avani Pandya | built (the reader's name, from the catalog) |
+
+The player's other words are AmritBani's, unchanged: Continue from: *the sentence's first words*, Start over, Play, Pause, Speed, Follow, Follow along, Position, Waiting for the internet., This recording is missing from the app., The recording couldn't play. Check your internet connection. Then tap Play to try again.
+
 ## Kept as AmritBani has them
 
 Home, Help, Settings, About, Theme, Font size, Preview at *n* points, Continue, Next, Get started, Skip, Loading…, Unable to load, the theme names (Sattva, Parchment, Dusk, Lotus).

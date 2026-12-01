@@ -12,8 +12,10 @@ struct ContentView: View {
     let themeManager: ThemeManager
     let settings: AppSettings
     let nowReading: NowReading
+    let playback: PlaybackService
 
     @State private var navigationPath = NavigationPath()
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
     @State private var showOnboarding = false
     @ScaledMetric(relativeTo: .body) private var dynamicTypeBase: CGFloat = 16
@@ -63,6 +65,11 @@ struct ContentView: View {
                 showOnboarding = true
             }
             settings.dynamicTypeScale = dynamicTypeBase / 16.0
+            // Tap a sentence to play from it (spec 3.3).
+            nowReading.playFrom = { [playback] chapter, unit in playback.play(chapter: chapter, fromUnit: unit) }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { playback.saveNow() }      // the place survives the app being closed (spec 3.4)
         }
         .onChange(of: dynamicTypeBase) { _, newValue in
             settings.dynamicTypeScale = newValue / 16.0
@@ -85,6 +92,17 @@ struct ContentView: View {
             }
             if loaded, UserDefaults.standard.bool(forKey: "SVTapLights") {
                 nowReading.playFrom = { [nowReading] _, unit in nowReading.light(unit) }
+            }
+            // "-SVPlay <chapter>" opens a chapter and plays it; "-SVSeek <seconds>" then jumps into it. For the
+            // simulator, which can't tap (step 5).
+            if loaded, let i = args.firstIndex(of: "-SVPlay"), i + 1 < args.count {
+                let chapter = args[i + 1]
+                navigationPath.append(Route.chapter(chapter))
+                playback.playChapter(chapter)
+                if let j = args.firstIndex(of: "-SVSeek"), j + 1 < args.count, let seconds = Double(args[j + 1]) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { playback.seek(to: seconds) }
+                }
+                return
             }
             guard loaded, let i = args.firstIndex(of: "-SVOpen"), i + 1 < args.count else { return }
             let parts = args[i + 1].split(separator: ":").map(String.init)
@@ -113,7 +131,8 @@ struct ContentView: View {
             AboutView(theme: theme)
                 .appToolbar()
         case .chapter(let key):
-            ChapterView(key: key, dataService: dataService, theme: theme, settings: settings, nowReading: nowReading)
+            ChapterView(key: key, dataService: dataService, theme: theme, settings: settings, nowReading: nowReading,
+                        playback: playback)
                 .appToolbar()
         }
     }
