@@ -9,8 +9,9 @@ Avani Pandya's are 64 kbps) is copied at 128 kbps, since more can't bring back w
 gain), so every chapter and voice plays at the same level. AmritBani has no loudness step.
 
 A reading spread over several episodes is joined only where the parts run on from each other
-(Avani Pandya's Epilogue). Repeated takes (Surekha Pandurangan's chapters 37 and 41) are left for
-the alignment in step 6 to choose from, and are skipped here.
+(Avani Pandya's Epilogue). data/audio/source-edits.json picks one of several complete takes
+(Surekha Pandurangan's chapters 37 and 41) and ends an episode that runs on into another chapter
+(her 47, 48 and 50), each with its reason. Any other reading with several takes is skipped.
 
 Copies go to data/raw/copies/<voice>/<reading>.m4a, listed in data/raw/copies/manifest.json with
 length, size and sha1. An existing copy is kept.
@@ -28,6 +29,7 @@ AUDIO = REPO / "data/raw/audio"
 COPIES = REPO / "data/raw/copies"
 TARGET = "I=-18:TP=-1.5:LRA=11"
 JOIN = {("avani", "E")}          # parts that run on from each other
+EDITS = {k: v for k, v in json.loads((REPO / "data/audio/source-edits.json").read_text()).items() if k != "about"}
 
 
 def probe(path, entries):
@@ -56,11 +58,14 @@ def bitrate_for(inputs):
     return "192k" if rates and min(rates) >= 120_000 else "128k"
 
 
-def make_copy(voice, reading, parts, out):
+def make_copy(voice, reading, parts, out, end=None):
     inputs = [AUDIO / p["file"] for p in parts]
     channels = max(probe(p, "stream=channels")["streams"][0]["channels"] for p in inputs)
     rate = bitrate_for(inputs)
     join = "".join(f"[{i}:a]" for i in range(len(inputs))) + f"concat=n={len(inputs)}:v=0:a=1," if len(inputs) > 1 else "[0:a]"
+    if end is not None:
+        # The episode runs on into another chapter: keep only up to `end` seconds (source-edits.json).
+        join += f"atrim=end={end},asetpts=PTS-STARTPTS,"
     m = measure(inputs, join)
     norm = (f"loudnorm={TARGET}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
             f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
@@ -86,13 +91,16 @@ def main():
                 readings.setdefault(m["reading"], []).append(m)
         for reading, parts in readings.items():
             parts.sort(key=lambda p: p["part"])
+            edit = EDITS.get(voice, {}).get(reading, {})
+            if "take" in edit:
+                parts = [p for p in parts if p["part"] == edit["take"]]
             if len(parts) > 1 and (voice, reading) not in JOIN:
-                print(f"{voice:9} {reading:6} skipped: {len(parts)} takes, chosen in step 6", flush=True)
+                print(f"{voice:9} {reading:6} skipped: {len(parts)} takes and no choice in source-edits.json", flush=True)
                 continue
             out = COPIES / voice / f"{reading}.m4a"
             out.parent.mkdir(parents=True, exist_ok=True)
             if not (out.exists() and out.stat().st_size > 0):
-                make_copy(voice, reading, parts, out)
+                make_copy(voice, reading, parts, out, end=edit.get("end"))
             data = out.read_bytes()
             seconds = duration(out)
             listing.append({"voice": voice, "reading": reading, "file": f"{voice}/{reading}.m4a",

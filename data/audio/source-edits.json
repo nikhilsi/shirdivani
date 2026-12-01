@@ -1,0 +1,10 @@
+{
+ "about": "Edits to a reader's episodes before the app's copy is made (prepare_audio.py). take: which of several complete takes of one chapter to use (1 is the first published). end: where the reading ends, in seconds into the episode, when the episode goes on into another chapter after the closing line. Each cut sits in the middle of the pause between this chapter's last word and the next chapter's first, found from the episode's transcript.",
+ "surekha": {
+  "37": {"take": 1, "why": "two complete takes of the chapter, published as two episodes; they align with the text equally (80.7% and 80.0% of words heard), so the first"},
+  "41": {"take": 1, "why": "two complete takes of the chapter (87.7% and 87.1%), so the first"},
+  "47": {"end": 824.61, "why": "the episode goes on into all of chapter 48 after the closing line at 819.4 s"},
+  "48": {"end": 942.30, "why": "the episode goes on into all of chapter 49 after the closing line at 936.7 s"},
+  "50": {"end": 983.73, "why": "the episode goes on into the Epilogue after the closing line at 979.8 s"}
+ }
+}
