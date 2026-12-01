@@ -9,7 +9,7 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 | Step | What | State |
 |---|---|---|
 | 1 (#677) | Text and transcripts: pages, units, corrections, titles | Text pipeline done Dec 1 (d6cb1a2): 48 readings, 6,025 units, 141 corrections, 19 tests pass. The six readings (291 files) are downloaded and being transcribed. Next: the five-of-six wording corrections |
-| 2 (#678) | App shell from AmritBani: look, home layout, themes, settings | Started Dec 1 |
+| 2 (#678) | App shell from AmritBani: look, home layout, themes, settings | Built Dec 1 (420417b), 4 tests pass. Installed on Nikhil's iPhone as "ShirdiVani (test)"; waiting on his look |
 | 3 (#679) | The prose reader | To do |
 | 4 (#680) | Avani Pandya's audio: copies, timings, R2 | To do |
 | 5 (#681) | Chapter 11 end to end on Nikhil's iPhone | To do |
@@ -41,8 +41,9 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 
 ## Next
 
-1. Step 1 (#677): review the text structure and commit it. When the transcripts are done, correct the text to the wording the voices share and list every change.
-2. Step 2 (#678): the app shell from AmritBani.
+1. Nikhil opens "ShirdiVani (test)" on his iPhone and checks the chapter list (step 2's done line).
+2. Step 1 (#677): when the transcripts finish, run `readers_wording.py` on all 48 readings and work through the review list.
+3. Step 3 (#679): the prose reader. The draft chapter titles go to Nikhil there.
 
 ## Notes for later steps
 
@@ -51,3 +52,5 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 - The book's summaries and closing lines join their parts with "--" on the page. The reader shows each part on its own line instead.
 - Readers say "Shri Sai Satcharitra" before each chapter line. The title unit's timing has to cover it.
 - Keep CenterEye tasks, this file and checkpoints current as each piece of work lands.
+- Test builds for Nikhil's iPhone: `xcodebuild -project ios/ShirdiVani/ShirdiVani.xcodeproj -scheme ShirdiVani -configuration Debug -destination 'id=<iPhone UDID>' -derivedDataPath data/raw/build build`, then `xcrun devicectl device install app --device <UDID> data/raw/build/Build/Products/Debug-iphoneos/ShirdiVani.app`. Run `scripts/build_app_data.py` first.
+- App text drafts (About, Help, onboarding) are in `docs/app-text-for-review.md` for Nikhil's OK before TestFlight.
