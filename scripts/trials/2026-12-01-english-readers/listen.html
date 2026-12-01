@@ -1,0 +1,134 @@
+<title>ShirdiVani English voices</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, devotional and calm
+   IDEA the Sansthan's red book open at chapter 1, with six readers taking turns at the same page
+   PICTURE the six players themselves, each with its own progress through the same passage
+   COLOUR white ground, ink #24120e, book red #8c1c13 band, saffron #e8820c for what is playing
+   TYPE Spectral for titles and the passage, Inter for controls
+   LAYOUT red band with title and passage across the top; players in three columns below (two at 720px, one on a phone) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161010);--ink:light-dark(#24120e,#f3e9e4);--soft:light-dark(#6b5650,#bfaea8);--red:#8c1c13;--redink:#fbeee9;--saffron:light-dark(#c96a00,#f59a2a);--card:light-dark(#fbf6f4,#211817);--edge:light-dark(#ead9d3,#3a2a27);--track:light-dark(#eadcd6,#3a2a27)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--red);color:var(--redink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px))}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(20px,4vw,56px);align-items:start}
+h1{font:600 clamp(32px,4.4vw,48px)/1.05 Spectral,Georgia,serif;letter-spacing:-.02em;margin:0 0 14px}
+.lede{margin:0;font-size:16px;max-width:34em;color:var(--redink);opacity:.92}
+.page{background:#fffaf6;color:#2a1612;border-radius:4px;padding:clamp(18px,2.4vw,28px) clamp(18px,2.6vw,32px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.page h2{font:500 15px/1.3 Inter,sans-serif;margin:0 0 10px;color:#8c1c13}
+.page p{font:400 17px/1.6 Spectral,Georgia,serif;margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card.on{border-color:var(--saffron);box-shadow:0 0 0 1px var(--saffron) inset}
+.row{display:flex;gap:14px;align-items:center}
+.play{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;display:grid;place-items:center}
+.play:hover{background:#a3241a}
+.play:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+.card.on .play{background:var(--saffron)}
+.play svg{width:20px;height:20px;fill:currentColor}
+.name{font:600 21px/1.15 Spectral,Georgia,serif;margin:0}
+.lean{font-size:13px;color:var(--saffron);font-weight:600;margin:2px 0 0}
+.facts{margin:0;font-size:14px;color:var(--soft)}
+.bar{height:6px;background:var(--track);border-radius:3px;overflow:hidden;cursor:pointer}
+.bar i{display:block;height:100%;width:0;background:var(--saffron)}
+.time{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.card a{font-size:14px;color:var(--ink)}
+.note{color:var(--soft);font-size:14px;max-width:60em;margin:18px 0 0}
+.err{color:#b3261e;font-size:13px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.head{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<header class="band top">
+  <div class="wrap head">
+    <div>
+      <h1>Six English voices for chapter 1</h1>
+      <p class="lede">Each one reads the same 70 seconds of Gunaji's English: the start of the story of Baba grinding wheat. Loudness is evened out so a quiet recording doesn't sound worse. Tap a voice to play it. Starting one stops the others.</p>
+    </div>
+    <div class="page">
+      <h2>What you'll hear (chapter 1)</h2>
+      <p>It was sometime after 1910 A.D. that I went, one fine morning, to the Masjid in Shirdi for getting a darshan of Sai Baba. I was wonder-struck to see the following phenomenon. After washing His mouth and face, Sai Baba began to make preparations for grinding wheat. He spread a sack on the floor; and thereon set a hand-mill. He took some quantity of wheat in a winnowing fan, and then drawing up the sleeves of His Kafni (robe); and taking hold of the peg of the hand-mill, started grinding the wheat&hellip;</p>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <div class="grid" id="grid"></div>
+    <p class="note">All six read the whole book word for word in the two chapters checked (1 and 11). The full chapter link opens Apple Podcasts. Om Sai SatCharitra adds a short prayer of its own before and after each chapter. Sai Anand Foundation opens chapter 1 with a Gita verse. These clips start after those, so they aren't heard here.</p>
+  </div>
+</main>
+
+<script>
+{
+const voices = [
+  {id:"avani", name:"Avani Pandya", lean:true, facts:"shrisaikrupa.com · 2020 · 12.8 hours · nothing added to the book", url:"https://podcasts.apple.com/us/podcast/01-sai-chapter-shri-sai-satchritra/id1513775027?i=1000474844124"},
+  {id:"mnm", name:"Sai Deodhar", facts:"MnM Talkies · 2022 to 2023 · 12.1 hours · the most polished sound", url:"https://podcasts.apple.com/us/podcast/chapter-1/id1650739087?i=1000584916192"},
+  {id:"nergish", name:"Nergish Nirmal Udhas", facts:"2020 · 13.7 hours · a quiet recording", url:"https://podcasts.apple.com/us/podcast/sai-satcharitra-chapter-1/id1522577036?i=1000483321251"},
+  {id:"surekha", name:"Surekha Pandurangan", facts:"2020 · 13.6 hours · a quiet recording", url:"https://podcasts.apple.com/us/podcast/sri-sai-satcharitra-chapter-1/id1501840341?i=1000467638908"},
+  {id:"omsai", name:"Om Sai SatCharitra", facts:"Reader not named · 2021 to 2025 · 11.4 hours · adds a short prayer to each chapter", url:"https://podcasts.apple.com/us/podcast/sai-satcharitra-chapter-1-audio-in-english/id1562274717?i=1000516383853"},
+  {id:"saianand", name:"Sai Anand Foundation", facts:"Reader not named · 2023 to 2026 · 12.0 hours · a Gita verse before chapter 1", url:"https://podcasts.apple.com/us/podcast/chapter-1-sai-satcharitra-english-audio-book/id1807284154?i=1000702683732"}
+];
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+const PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>';
+const grid = document.getElementById("grid");
+grid.innerHTML = voices.map(v => `
+  <section class="card" id="card-${v.id}">
+    <div class="row">
+      <button class="play" id="play-${v.id}" aria-label="Play ${v.name}">${PLAY}</button>
+      <div>
+        <p class="name">${v.name}</p>
+        ${v.lean ? '<p class="lean">Claude\'s lean</p>' : ''}
+      </div>
+    </div>
+    <p class="facts">${v.facts}</p>
+    <div class="bar" id="bar-${v.id}" role="progressbar" aria-label="${v.name} progress"><i></i></div>
+    <div class="time"><span id="now-${v.id}">0:00</span><span>1:10</span></div>
+    <a href="${v.url}">Whole chapter 1 on Apple Podcasts</a>
+    <p class="err" id="err-${v.id}" hidden>This clip didn't load. Try the Apple Podcasts link.</p>
+  </section>`).join("");
+
+const fmt = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+const players = {};
+voices.forEach(v => {
+  const a = new Audio("clips/" + v.id + ".mp3");
+  a.preload = "metadata";
+  players[v.id] = a;
+  const btn = document.getElementById("play-" + v.id);
+  const card = document.getElementById("card-" + v.id);
+  const fill = document.querySelector("#bar-" + v.id + " i");
+  const now = document.getElementById("now-" + v.id);
+  const setState = on => {
+    card.classList.toggle("on", on);
+    btn.innerHTML = on ? PAUSE : PLAY;
+    btn.setAttribute("aria-label", (on ? "Pause " : "Play ") + v.name);
+  };
+  btn.addEventListener("click", () => {
+    if (a.paused) {
+      Object.entries(players).forEach(([k, p]) => { if (k !== v.id) p.pause(); });
+      a.play().catch(() => { document.getElementById("err-" + v.id).hidden = false; });
+    } else a.pause();
+  });
+  a.addEventListener("play", () => setState(true));
+  a.addEventListener("pause", () => setState(false));
+  a.addEventListener("ended", () => setState(false));
+  a.addEventListener("error", () => { document.getElementById("err-" + v.id).hidden = false; });
+  a.addEventListener("timeupdate", () => {
+    const d = a.duration || 70;
+    fill.style.width = (100 * a.currentTime / d) + "%";
+    now.textContent = fmt(a.currentTime);
+  });
+  document.getElementById("bar-" + v.id).addEventListener("click", e => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const d = a.duration || 70;
+    a.currentTime = Math.max(0, Math.min(d, d * (e.clientX - r.left) / r.width));
+  });
+});
+}
+</script>

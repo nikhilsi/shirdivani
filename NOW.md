@@ -18,7 +18,7 @@ The spec is drafted in [docs/spec.md](docs/spec.md). It waits for Nikhil's appro
 
 ## Next
 
-1. Nikhil picks the English recording by ear (spec 8.1). Chapter 1 from each of the six complete readings is linked in the spec's trial notes.
+1. Nikhil picks the English recording by ear (spec 8.1) on the listening page: https://claude.ai/artifact/9SrF3VBWNbx7R8vyfy1sXy. It plays the same 70 seconds of chapter 1 from each of the six complete readings.
 2. Nikhil approves the short spec, one open question at a time.
-3. Independent review of `docs/spec.md`. Every finding gets a written answer in `docs/reviews/`.
+3. Independent review of `docs/spec.md` (running Dec 1). Every finding gets a written answer in `docs/reviews/`.
 4. Build steps become tasks (spec section 6).

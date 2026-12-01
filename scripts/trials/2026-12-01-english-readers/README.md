@@ -41,6 +41,10 @@ Not checked: the other 46 chapters of each reading. The timing step checks every
 
 ## Chapter 1 to listen to
 
+The listening page, `listen.html`, plays the same 70 seconds of chapter 1 from each of the six (published privately at https://claude.ai/artifact/9SrF3VBWNbx7R8vyfy1sXy). `make_clips.py` cuts the clips into `data/raw/trials/english-readers/clips/`, starting at "It was sometime after 1910" with loudness evened out. The clips aren't in the repo.
+
+The whole chapter 1 of each, on Apple Podcasts:
+
 - [Avani Pandya](https://podcasts.apple.com/us/podcast/01-sai-chapter-shri-sai-satchritra/id1513775027?i=1000474844124)
 - [Om Sai SatCharitra](https://podcasts.apple.com/us/podcast/sai-satcharitra-chapter-1-audio-in-english/id1562274717?i=1000516383853)
 - [Sai Anand Foundation](https://podcasts.apple.com/us/podcast/chapter-1-sai-satcharitra-english-audio-book/id1807284154?i=1000702683732)
