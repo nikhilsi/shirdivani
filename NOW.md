@@ -4,7 +4,7 @@
 
 ## Phase: spec
 
-The spec is drafted in [docs/spec.md](docs/spec.md). It waits for Nikhil's approval. The first decision is the English recording, by ear. An independent review follows. Then the build steps become CenterEye tasks.
+The spec ([docs/spec.md](docs/spec.md)) was revised Dec 1 after an independent review. All 14 findings are answered in [docs/reviews/2026-12-01-spec-review.md](docs/reviews/2026-12-01-spec-review.md). It waits for Nikhil's approval of the remaining open questions.
 
 ## Decided (Nov 30 and Dec 1)
 
@@ -15,10 +15,10 @@ The spec is drafted in [docs/spec.md](docs/spec.md). It waits for Nikhil's appro
 - Human recordings only. No computer voices.
 - Any text edition is fine. The recording picks the text. The words on screen must match the reader.
 - Licensing is Nikhil's call.
+- Six English voices, as in GitaVani and AmritBani (Nikhil, Dec 1). The default is Avani Pandya, for now (Nikhil, Dec 1).
 
 ## Next
 
-1. Nikhil picks the English recording by ear (spec 8.1) on the listening page: https://claude.ai/artifact/9SrF3VBWNbx7R8vyfy1sXy. It plays the same 70 seconds of chapter 1 from each of the six complete readings.
-2. Nikhil approves the short spec, one open question at a time.
-3. Independent review of `docs/spec.md` (running Dec 1). Every finding gets a written answer in `docs/reviews/`.
-4. Build steps become tasks (spec section 6).
+1. Nikhil approves the remaining open questions (spec section 8).
+2. The approval line. It covers downloads, R2 uploads with the storage past the free tier, the website, its DNS and TestFlight.
+3. Build steps become tasks (spec section 6).

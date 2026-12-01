@@ -24,10 +24,10 @@
      "channels": 1,
      "kbps": 128,
      "loudness_lufs": -23.3,
-     "text_words": 1154,
+     "text_words": 1166,
      "heard_words": 1159,
-     "text_heard_pct": 84.7,
-     "heard_in_text_pct": 84.4,
+     "text_heard_pct": 85.9,
+     "heard_in_text_pct": 86.5,
      "big_differences": []
     },
     "11": {
@@ -38,10 +38,10 @@
      "channels": 1,
      "kbps": 64,
      "loudness_lufs": -19.9,
-     "text_words": 1793,
+     "text_words": 1795,
      "heard_words": 1760,
-     "text_heard_pct": 82.8,
-     "heard_in_text_pct": 84.3,
+     "text_heard_pct": 82.9,
+     "heard_in_text_pct": 84.5,
      "big_differences": []
     }
    }
@@ -65,10 +65,10 @@
      "channels": 2,
      "kbps": 260,
      "loudness_lufs": -17.1,
-     "text_words": 1154,
+     "text_words": 1166,
      "heard_words": 1260,
-     "text_heard_pct": 90.3,
-     "heard_in_text_pct": 82.7,
+     "text_heard_pct": 91.4,
+     "heard_in_text_pct": 84.6,
      "big_differences": [
       {
        "kind": "replace",
@@ -78,7 +78,7 @@
       },
       {
        "kind": "replace",
-       "at_text_word": 1148,
+       "at_text_word": 1160,
        "text_words": 1,
        "heard_words": 37
       }
@@ -92,10 +92,10 @@
      "channels": 2,
      "kbps": 262,
      "loudness_lufs": -8.4,
-     "text_words": 1793,
+     "text_words": 1795,
      "heard_words": 1850,
-     "text_heard_pct": 86.9,
-     "heard_in_text_pct": 84.3,
+     "text_heard_pct": 87.1,
+     "heard_in_text_pct": 84.5,
      "big_differences": [
       {
        "kind": "insert",
@@ -105,7 +105,7 @@
       },
       {
        "kind": "insert",
-       "at_text_word": 1793,
+       "at_text_word": 1795,
        "text_words": 0,
        "heard_words": 33
       }
@@ -132,10 +132,10 @@
      "channels": 1,
      "kbps": 128,
      "loudness_lufs": -21.3,
-     "text_words": 1154,
+     "text_words": 1166,
      "heard_words": 1211,
-     "text_heard_pct": 85.2,
-     "heard_in_text_pct": 81.2,
+     "text_heard_pct": 86.3,
+     "heard_in_text_pct": 83.1,
      "big_differences": [
       {
        "kind": "replace",
@@ -153,10 +153,10 @@
      "channels": 1,
      "kbps": 128,
      "loudness_lufs": -22.0,
-     "text_words": 1793,
+     "text_words": 1795,
      "heard_words": 1772,
-     "text_heard_pct": 86.1,
-     "heard_in_text_pct": 87.1,
+     "text_heard_pct": 86.2,
+     "heard_in_text_pct": 87.4,
      "big_differences": []
     }
    }
@@ -180,10 +180,10 @@
      "channels": 2,
      "kbps": 134,
      "loudness_lufs": -26.0,
-     "text_words": 1154,
+     "text_words": 1166,
      "heard_words": 1172,
-     "text_heard_pct": 86.2,
-     "heard_in_text_pct": 84.9,
+     "text_heard_pct": 87.4,
+     "heard_in_text_pct": 86.9,
      "big_differences": []
     },
     "11": {
@@ -194,10 +194,10 @@
      "channels": 2,
      "kbps": 133,
      "loudness_lufs": -25.9,
-     "text_words": 1793,
+     "text_words": 1795,
      "heard_words": 1784,
-     "text_heard_pct": 86.7,
-     "heard_in_text_pct": 87.1,
+     "text_heard_pct": 86.8,
+     "heard_in_text_pct": 87.3,
      "big_differences": []
     }
    }
@@ -221,10 +221,10 @@
      "channels": 2,
      "kbps": 128,
      "loudness_lufs": -27.5,
-     "text_words": 1154,
+     "text_words": 1166,
      "heard_words": 1156,
-     "text_heard_pct": 85.8,
-     "heard_in_text_pct": 85.6,
+     "text_heard_pct": 87.0,
+     "heard_in_text_pct": 87.7,
      "big_differences": []
     },
     "11": {
@@ -235,10 +235,10 @@
      "channels": 2,
      "kbps": 128,
      "loudness_lufs": -27.4,
-     "text_words": 1793,
+     "text_words": 1795,
      "heard_words": 1773,
-     "text_heard_pct": 84.9,
-     "heard_in_text_pct": 85.9,
+     "text_heard_pct": 85.1,
+     "heard_in_text_pct": 86.1,
      "big_differences": []
     }
    }
@@ -262,14 +262,14 @@
      "channels": 2,
      "kbps": 128,
      "loudness_lufs": -16.7,
-     "text_words": 1154,
+     "text_words": 1166,
      "heard_words": 1160,
-     "text_heard_pct": 84.5,
-     "heard_in_text_pct": 84.1,
+     "text_heard_pct": 85.7,
+     "heard_in_text_pct": 86.1,
      "big_differences": [
       {
        "kind": "replace",
-       "at_text_word": 1050,
+       "at_text_word": 1059,
        "text_words": 1,
        "heard_words": 13
       }
@@ -283,10 +283,10 @@
      "channels": 2,
      "kbps": 128,
      "loudness_lufs": -15.1,
-     "text_words": 1793,
+     "text_words": 1795,
      "heard_words": 1796,
-     "text_heard_pct": 86.3,
-     "heard_in_text_pct": 86.1,
+     "text_heard_pct": 86.4,
+     "heard_in_text_pct": 86.4,
      "big_differences": []
     }
    }
@@ -310,10 +310,10 @@
      "channels": 1,
      "kbps": 69,
      "loudness_lufs": -35.0,
-     "text_words": 1154,
+     "text_words": 1166,
      "heard_words": 828,
-     "text_heard_pct": 64.4,
-     "heard_in_text_pct": 89.7,
+     "text_heard_pct": 65.8,
+     "heard_in_text_pct": 92.6,
      "big_differences": [
       {
        "kind": "delete",
@@ -331,10 +331,10 @@
      "channels": 1,
      "kbps": 69,
      "loudness_lufs": -30.1,
-     "text_words": 1793,
+     "text_words": 1795,
      "heard_words": 1688,
-     "text_heard_pct": 85.9,
-     "heard_in_text_pct": 91.3,
+     "text_heard_pct": 86.1,
+     "heard_in_text_pct": 91.5,
      "big_differences": [
       {
        "kind": "delete",

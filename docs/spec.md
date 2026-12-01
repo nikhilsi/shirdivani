@@ -1,6 +1,6 @@
 # ShirdiVani: Spec
 
-**Status:** Draft for Nikhil's approval. The first open question is the English recording. Nikhil picks it by ear (section 8)  
+**Status:** Draft for Nikhil's approval. Revised Dec 1 after an independent review. Every finding has a written answer in [reviews/2026-12-01-spec-review.md](reviews/2026-12-01-spec-review.md)  
 **Date:** December 1, 2026  
 **Repo:** nikhilsi/shirdivani · **Site:** shirdivani.app · **Tracking:** CenterEye area shirdivani, idea #664
 
@@ -14,7 +14,7 @@ It is made first for Nikhil and his family. A small circle of testers on iPhone 
 
 It is the third app in a family:
 
-- **AmritBani** (nikhilsi/amritbani, in TestFlight) is the closest. Its player, the reader that follows the voice, the line-timing pipeline, Continue and the Cloudflare R2 hosting carry over.
+- **AmritBani** (nikhilsi/amritbani, in TestFlight) is the closest. Its player, the reader that follows the voice, voices with a fallback, the line-timing pipeline, Continue and the Cloudflare R2 hosting carry over.
 - **GitaVani** (nikhilsi/gitavani, on the App Store) is where AmritBani's themes, settings, onboarding, help and about screens came from.
 
 The new parts are prose instead of verse lines, the parayan schedules and the random passage.
@@ -22,33 +22,38 @@ The new parts are prose instead of verse lines, the parayan schedules and the ra
 ## 2. How the book is organized
 
 - **The original** is Marathi verse (ovis) by Govind Raghunath Dabholkar, called Hemadpant. It has 53 chapters by the Shri Saibaba Sansthan's count and was published in November 1930.
-- **N.V. Gunaji's English** (1944) is prose, "adapted" from the Marathi. It runs from chapter 1 to chapter 50. An Epilogue follows. It joins three pairs into single chapters: 16 and 17, 18 and 19, 43 and 44. Every English reading found does the same. So the English book has 47 chapters and the Epilogue: 48 readings. Some readers number the Epilogue 51.
-- **Inside a chapter:** paragraphs of prose. Each story has a heading.
+- **N.V. Gunaji's English** (1944) is prose, "adapted" from the Marathi. It runs from chapter 1 to chapter 50. An Epilogue follows.
+  - It joins three pairs into single chapters: 16 and 17, 18 and 19, 43 and 44. Every English reading found does the same.
+  - The original's chapter 50 is folded into English chapter 39. The original's 51 is English 50. The Epilogue is the original's 52 (Gunaji's notes in chapter 50 and the Epilogue).
+  - So the English book has 48 readings: 47 chapters and the Epilogue. Some readers number the Epilogue 51. The Epilogue holds the Fala Shruti.
+- **Inside a chapter** is a list of units, each of one kind: the chapter line, a summary of its stories, story headings, sentences of prose, notes and the closing line ("Bow to Shri Sai. Peace be to all"). Readers read all of them aloud except, in places, the notes.
 - **Other languages** number their chapters differently. The Sansthan's Hindi edition (translated by Shivram Thakur) and the Marathi need a chapter map. With it, switching language lands on the same story. It is built when the second language comes in (open question 2).
 
-**What lights up.** The verse apps light the line being recited. Prose has no lines. ShirdiVani lights the sentence being read (open question 3).
+**What lights up.** The verse apps light the line being recited. Prose has no lines. ShirdiVani lights the sentence being read. It also lights a heading or summary while that is read (open question 3).
 
 ## 3. What's in the first version
 
-The whole English book with everything below. Hindi and Marathi follow (open question 2).
+The whole English book in six voices with everything below. Hindi and Marathi follow (open question 2).
 
 ### 3.1 Home
 
 - **Continue:** a banner with where you stopped, showing the chapter and the first words of the sentence.
 - **Today's parayan,** when one is running (3.5).
 - **Random passage** (3.6).
-- **The chapters,** each with its number and title.
+- **The chapters,** each with its number and a short title. The titles are written by hand from each chapter's summary, in Gunaji's words, for Nikhil's OK.
 
 ### 3.2 The reading screen
 
 - Gunaji's text in its paragraphs, under the story headings.
-- The sentence being read is highlighted and the page scrolls with it. A Follow switch turns the scrolling off so you can read ahead.
+- The unit being read is highlighted and the page scrolls with it. A Follow switch turns the scrolling off so you can read ahead.
 - Tap any sentence to play from there.
 - Font size, the four themes (Sattva, Parchment, Dusk, Lotus) and Dynamic Type.
 - As in AmritBani, the highlighted sentence also gets a bar in the margin. The highlight doesn't rely on color alone. Follow scrolling jumps instead of gliding under Reduce Motion.
 
 ### 3.3 Playing
 
+- **Six voices.** Nikhil (Dec 1): offer every reader as a voice, as GitaVani and AmritBani do. All six read the same text (4.2). You pick the voice and the choice is remembered. The chapter screen shows which voice is playing. The default voice is Avani Pandya (Nikhil, Dec 1: "Avani can go as default for now").
+- **When a voice lacks a chapter.** If a voice's chapter is cut short or fails the timing check, that chapter plays in the default voice. The chapter screen says so, for example "Chapter 6 in Avani Pandya's voice". This is AmritBani's rule for a voice that lacks a length.
 - **A chapter plays into the next,** to the end of the book. A car ride doesn't stop every quarter hour. This also covers reading the whole book in one sitting (akhand parayan). A parayan day stops at the end of that day's chapters (3.5).
 - **It keeps playing with the phone locked.** The lock screen, Control Center and headphones show the chapter. They can play, pause and skip back or forward 15 seconds. A phone call or Siri pauses it. All of this is AmritBani's player.
 - **CarPlay:** open question 6.
@@ -58,26 +63,38 @@ The whole English book with everything below. Hindi and Marathi follow (open que
 
 Daily reading (dainik parayan) is a few pages a day, picking up where you stopped. The app opens to Continue.
 
-- A place is the chapter, the seconds into it and the sentence.
-- It is saved every few seconds while playing. It is also saved on pause, on an interruption and when the app goes to the background. This is AmritBani's rule.
-- Reading without playing also moves the place: the sentence at the top of the screen when you leave.
+- **Continue is the daily reading place.** Playing or reading a chapter opened from the chapter list or from Continue moves it.
+- **Each running parayan keeps its own place** (3.5). A random passage moves neither (3.6).
+- A place is the chapter, the seconds into it and the unit.
+- While playing, it is saved every few seconds. It is also saved on pause, on an interruption and when the app goes to the background. This is AmritBani's rule.
+- Reading without playing also moves the place. It becomes the first unit whose top edge is at or below the top of the reading area when you leave. This is new code (section 5).
+- After a change of voice, the place is restored by unit, not by seconds.
 
 ### 3.5 Parayan
 
-Pick a schedule and a start day. The app shows today's chapters, plays them and marks the day done.
+A parayan is a list of days. Pick a schedule and a start day.
 
-- **Saptah, 7 days.** The Sansthan's Hindi edition splits the book as chapters 1 to 6, 7 to 13, 14 to 22, 23 to 28, 29 to 35, 36 to 42 and 43 to the end. The joined English chapters fall inside one day each: 16 and 17 and 18 and 19 on day 3, 43 and 44 on day 7. The Epilogue ends day 7.
-- **Thursday to Thursday.** The same seven days starting on a Thursday, Baba's day. On the eighth day, a Thursday, the last chapter is read again.
-- **51 days,** one chapter a day. The English book has 48 readings (open question 5).
-- How a missed day works, the start day and reminders: open question 4.
+- **Today** is the first day not yet done. Each day also shows its date counted from the start, as a guide only. Nothing is lost if a day slips.
+- **A day is done** when its last chapter plays to the end, or when you tap Mark read after reading it without audio.
+- Today's chapters play from the parayan's own place and stop at the end of the day.
+
+The schedules:
+
+- **Saptah, 7 days,** starting on any day. The split comes from the Sansthan's Hindi edition, as quoted in a temple newsletter ([source](https://groups.google.com/g/weekly_puja_group/c/eOb7Rdy6DYk)): chapters 1 to 6, 7 to 13, 14 to 22, 23 to 28, 29 to 35, 36 to 42 and 43 to the end. It is applied to the English chapter numbers as given. The joined chapters fall inside one day each: 16-17 and 18-19 on day 3, 43-44 on day 7. The Epilogue ends day 7. Whether the Hindi edition numbers its chapters as the English does is unchecked. The chapter map checks it when Hindi comes in.
+- **Thursday to Thursday, 8 days.** It starts on a Thursday, Baba's day. It runs the same seven days. Day 8 reads the Epilogue again. A slipped day doesn't move day 8; it just shows its date.
+- **A chapter a day,** one reading a day. Devotees call it the 51-day parayan. In English it runs 48 days (open question 5).
 
 ### 3.6 Random passage
 
-Opening the book anywhere and reading what your eyes land on is a common practice (random parayan). One button opens the book at a random paragraph and plays from there (open question 7). It keeps playing on through the chapter until you stop.
+Opening the book anywhere and reading what your eyes land on is a common practice (random parayan). One button opens the book at a random paragraph and plays from there.
+
+- It starts only at a body paragraph whose first sentence is lit in the chosen voice. Never a heading, the closing line or mid-sentence.
+- Like any play, it runs on into the next chapter until you stop (3.3).
+- It doesn't move Continue or a parayan's place.
 
 ### 3.7 Carried over from AmritBani
 
-Onboarding, a Help screen and an About screen with credits for Hemadpant, N.V. Gunaji, the Sansthan's edition, the reader and the text source. Support address: support@shirdivani.app. Favorites and sharing a passage as an image card: open question 8.
+Onboarding, a Help screen and an About screen. About credits Hemadpant, N.V. Gunaji, every reader and the text source. Support address: support@shirdivani.app. Favorites and sharing a passage as an image card: open question 8.
 
 The app icon is designed with Nikhil, as AmritBani's was.
 
@@ -85,73 +102,106 @@ The app icon is designed with Nikhil, as AmritBani's was.
 
 ### 4.1 Text
 
-- **Gunaji's English, in its traditional wording.** Every complete reading follows it (4.4).
-- **Typed source:** saibaba.org (Shirdi Sai Baba Sanstha, USA) has one page per chapter. The pages are clean text with a few typing slips such as "Wordly" and "rotoated". The site's PDF can't be used: its font has no readable text layer. shirdibooks.com has an edited version that no reading follows. saibaba.org keeps the pages for the joined chapters and the Epilogue at other addresses; the pipeline finds them.
-- **Typing slips:** open question 9.
-- **IDs:** every chapter, paragraph and sentence gets a fixed ID, such as 11.4.2 for chapter 11, paragraph 4, sentence 2. Places, timings and favorites use these IDs.
-- **Size:** about 100,000 words, estimated Dec 1 from the recordings' length. It ships inside the app.
+**One text for every voice.** The six readers read the same edition, word for word with each other, in the two chapters checked (4.4). No typed copy of that edition has been found.
+
+- saibaba.org (Shirdi Sai Baba Sanstha, USA) has a page for each of the 48 readings, named in its index (sai1 to sai50, sai16_17, sai18_19, sai43_44, epilogue). The Sansthan's own typed edition (a 2008 copy, hosted on ashramsofindia.com) has the same wording.
+- The readers' edition differs from it in many places. In chapter 11 the readers say "a small mattress" for "a small beautiful bed", "an ocean of affection" for "a stream of affection", "enrolled" for "enlisted" and "neck" for "throat". The reviewer counted 39 such places in chapter 1 and 69 in chapter 11 where at least five of the six readers agree.
+
+**How the text is made:**
+
+1. Fetch the 48 pages. They are cp1252, not UTF-8.
+2. Join words broken across lines and fix plain typing slips ("Dababhat" for Dadabhat, "rotoated").
+3. Transcribe every reading in every voice and align each one to the page.
+4. Where at least five of the six voices agree on wording that differs from the page, take their wording.
+5. List places where two to four voices agree for a by-ear check.
+6. Every change in steps 2 to 4 goes into `data/text/corrections.json` with the page's wording, the new wording and the reason (a slip, or how many voices agreed).
+
+**Units and IDs:**
+
+- Each chapter is a list of units: title, summary, heading, sentence, note, closing. The structure comes from each page's markup, checked against the page chapter by chapter.
+- Chapter keys: 1 to 50, 16-17, 18-19, 43-44 and E for the Epilogue.
+- A unit's ID is its chapter key and its place in the chapter, such as 11.42. Places, timings and favorites use these IDs.
+- IDs freeze at the first TestFlight. From then on, the validator compares every build with the last released list. An ID may not vanish or change its text unless the change is listed.
+- Chapter titles live in `data/text/titles.json`, written by hand.
+
+**The splitter** keeps an abbreviation list (Mr., Mrs., Dr., Rs., i.e., viz., etc., A.D. and initials) and keeps numbered lists such as "(1) ... (2) ..." inside their sentence. It has unit tests (section 7).
+
+**Size:** about 100,000 words, estimated Dec 1 from the recordings' length. It ships inside the app.
 
 The pipeline, in Python as in AmritBani:
 
-- `fetch_text.py` pulls every chapter into `data/raw/` (not committed).
-- `build_app_data.py` splits each chapter into headings, paragraphs and sentences with their IDs. It writes the app's files.
-- `validate_app_data.py` checks all 48 readings are present, IDs are unique and every timing points at a sentence that exists.
+- `fetch_text.py` pulls the 48 pages into `data/raw/` (not committed).
+- `transcribe_readings.py` transcribes every reading of every voice into `data/raw/`.
+- `build_app_data.py` builds the units, applies the corrections and writes the app's files.
+- `validate_app_data.py` checks four things: all 48 readings are present, IDs are unique, IDs match the last release, and every timing points at a unit that exists. It also reports, for each voice, the share of each sentence's words heard.
 
 ### 4.2 Audio
 
-**English: the recording Nikhil picks** (open question 1). Seven English readings were found on Dec 1. Six are complete and read Gunaji word for word in both chapters checked (4.4):
+**Six voices.** Seven English readings were found on Dec 1. Six read the whole book. Each episode's length was checked against its chapter's word count (`check_completeness.py`):
 
-| Reader | Episodes | Hours | Years | Notes |
+| Reader | Hours | Years | Chapters at the expected length | Notes |
 |---|---|---|---|---|
-| Avani Pandya (shrisaikrupa.com) | 49 | 12.8 | 2020 | The book's own chapters, nothing added. Ends with a Fala Shruti and book aarti episode. 128 kbps mono |
-| Om Sai SatCharitra | 48 | 11.4 | 2021 to 2025 | Reader not named. A short prayer of its own opens and closes each chapter. 260 kbps stereo |
-| Sai Anand Foundation | 51 | 12.0 | 2023 to 2026 | Reader not named. A Gita verse opens chapter 1. Two meditation episodes besides the book |
-| Nergish Nirmal Udhas | 48 | 13.7 | 2020 | Quiet recording |
-| Surekha Pandurangan | 53 | 13.6 | 2020 | Quiet recording. Ends with an aarti episode |
-| Sai Deodhar (MnM Talkies) | 49 | 12.1 | 2022 to 2023 | The loudest and most produced. Her show notes promise explanations; none in the two chapters checked |
+| Avani Pandya (shrisaikrupa.com) | 12.8 | 2020 | all 48 | The Epilogue is split over two episodes, with an aarti after it |
+| Nergish Nirmal Udhas | 13.7 | 2020 | all 48 | A quiet recording |
+| Sai Deodhar (MnM Talkies) | 12.1 | 2022 to 2023 | all 48 | The loudest and most produced. Her show notes promise explanations; none in the two chapters checked |
+| Om Sai SatCharitra | 11.4 | 2021 to 2025 | all 48; long in chapter 1 and the Epilogue | Reader not named. A short prayer of its own opens and closes each chapter |
+| Sai Anand Foundation | 12.0 | 2023 to 2026 | 46: chapter 6 at half length, chapter 8 short | Reader not named. A Gita verse opens chapter 1 |
+| Surekha Pandurangan | 13.6 | 2020 | 43: chapters 37 and 41 in two episodes each; 47, 48 and 50 long | Probably repeated takes. The alignment finds them |
 
-Saai Lakshmi's reading is abridged and isn't a candidate.
+Saai Lakshmi's reading is abridged and isn't a voice.
+
+**Added words.** A reader's own prayer, verse or aarti before or after a chapter stays in the audio. Nothing lights up during it.
+
+**The copies:**
+
+- AAC at a constant 128 kbps with faststart, mono where the original is mono, as AmritBani's `prepare_book_audio.py` makes them. Seeks land exactly.
+- Loudness evened out to -18 LUFS across every chapter and voice. This step is new; AmritBani has none.
+- A reading can be made from several files joined (Avani's Epilogue) or from one file trimmed (Surekha's repeats).
+- Timings are made from the final copies.
 
 **Hosting:** our own copies on Cloudflare R2 under shirdivani.app, as AmritBani does. The app doesn't depend on anyone else's server.
 
-- One English reading is about 0.75 GB at 128 kbps.
-- AmritBani's bucket held 7.68 GB on Dec 1. If both apps share the OmSpark Cloudflare account, English fits inside R2's free 10 GB. Hindi and Marathi would bring it close to the limit. Past it, R2 charges by the GB each month.
-- The copies keep the original's quality. Loudness is evened out across chapters.
+- The six voices are about 76 hours, roughly 4.4 GB.
+- AmritBani's bucket held 7.68 GB on Dec 1. If both apps share the OmSpark Cloudflare account, the total runs about 2 GB past R2's free 10 GB. That costs about 3 cents a month at $0.015 per GB a month. It goes in the approval line with the other hosting steps.
 
-**On the phone:** as AmritBani. The first Play streams and keeps a copy. A Downloads setting keeps the whole book for offline listening, over Wi-Fi only.
+**On the phone:** as AmritBani. The first Play streams and keeps a copy. A Downloads setting keeps a voice's whole book for offline listening, over Wi-Fi only.
 
-**Added words:** a reader's own prayer before or after a chapter stays in the audio and nothing lights up during it.
+### 4.3 Timings
 
-### 4.3 Sentence timings
+AmritBani's tool does three things. Apple's on-device recognizer gives word times. A word-level alignment matches them to the text. A per-line check confirms each line. Here the line is a unit: mostly a sentence.
 
-AmritBani's tool does three things. Apple's on-device recognizer gives word times. A word-level alignment matches them to the text. A per-line check confirms each line. Here the line is a sentence.
-
-- **English should time well.** With no tuning, the recognizer heard 83 to 90% of Gunaji's words in order (4.4). Most misses are Sanskrit and Marathi names. A sentence passes on its other words.
+- **English should time well.** With no tuning, the recognizer heard 83 to 91% of the page's words in order (4.4). The misses are mostly names, plus the places where the readers' edition differs from the page. Once the text follows the readers (4.1), the second kind goes away.
 - **Calibration:** AmritBani calibrated against Khalis Foundation's timing files. No timing files exist for these recordings. So two recognizers (Apple's and whisper.cpp) are compared on two chapters. Nikhil also checks one chapter by ear on his phone.
-- **A sentence that fails the check** stays dark, as in AmritBani. The highlight goes off there and returns at the next sentence that passed.
+- **A unit that fails the check** stays dark, as in AmritBani. The highlight goes off there and returns at the next unit that passed.
+- **Every voice is timed.** Each chapter's pass rate is recorded per voice. A chapter below the bar plays in the default voice (3.3).
 
 ### 4.4 Trial (Dec 1)
 
-Scripts and number-only results are in `scripts/trials/2026-12-01-english-readers/`. Chapters 1 and 11 from each reading, transcribed and compared with Gunaji's text.
+Scripts and number-only results are in `scripts/trials/2026-12-01-english-readers/`. Chapters 1 and 11 from each reading were transcribed and compared with saibaba.org's text.
 
-| Reader | Chapter 1, text heard | Chapter 11, text heard | Stretches of 12+ words that differ |
+| Reader | Chapter 1, page words heard | Chapter 11, page words heard | Stretches of 12+ words that differ |
 |---|---|---|---|
-| Avani Pandya | 84.7% | 82.8% | none |
-| Om Sai SatCharitra | 90.3% | 86.9% | its own prayer at each chapter's start and end |
-| Sai Anand Foundation | 85.2% | 86.1% | a Gita verse before chapter 1 |
-| Nergish Nirmal Udhas | 86.2% | 86.7% | none |
-| Surekha Pandurangan | 85.8% | 84.9% | none |
-| Sai Deodhar | 84.5% | 86.3% | none (one recognizer slip) |
-| Saai Lakshmi | 64.4% | 85.9% | skips 317 words of chapter 1 and the opening of chapter 11 |
+| Avani Pandya | 85.9% | 82.9% | none |
+| Om Sai SatCharitra | 91.4% | 87.1% | its own prayer at each chapter's start and end |
+| Sai Anand Foundation | 86.3% | 86.2% | a Gita verse before chapter 1 |
+| Nergish Nirmal Udhas | 87.4% | 86.8% | none |
+| Surekha Pandurangan | 87.0% | 85.1% | none |
+| Sai Deodhar | 85.7% | 86.4% | none (one recognizer slip) |
+| Saai Lakshmi | 65.8% | 86.1% | skips 317 words of chapter 1 and the opening of chapter 11 |
 
-The other 46 chapters of each reading weren't checked. The timing step checks every sentence of the chosen one.
+No reader skips or adds a passage of 12 words or more in either chapter, except as shown. The remaining gap is word-level: names, and the places where the readers' edition differs from the page (4.1).
 
 ## 5. How it's built
 
 - **Platform:** iPhone first, iOS 17 or later, SwiftUI with `@Observable` and UserDefaults, as AmritBani. Android later.
 - **No external packages.** SwiftUI, Foundation, AVFoundation, MediaPlayer and UIKit only.
-- **Starting point:** a new Xcode project that copies AmritBani's player, places, downloads, following reader, theme system, settings, onboarding, help and about screens. It then adapts them. The code is copied rather than shared. Each app stays simple on its own.
-- **New code:** the prose reader (paragraphs and sentences in place of lines), the parayan schedules and the random passage.
+- **Starting point:** a new Xcode project that copies AmritBani's player, voices and fallback, places, downloads, following reader, theme system, settings, onboarding, help and about screens. It then adapts them. The code is copied rather than shared. Each app stays simple on its own.
+- **New code:**
+  - the prose reader, with units in place of lines;
+  - saving the place while reading without audio (3.4);
+  - a place per mode: Continue, each parayan (3.4);
+  - the parayan schedules;
+  - the random passage.
 - **Network:** only for audio. Everything already downloaded works offline.
 - **Privacy:** no accounts, no analytics and no tracking in the app. The privacy label says no data collected.
 
@@ -159,39 +209,40 @@ The other 46 chapters of each reading weren't checked. The timing step checks ev
 
 Each step becomes a CenterEye task with what done means, once this spec is approved.
 
-1. **Text pipeline.** Fetch, split, IDs, build and validate (4.1). Done when the validator passes on all 48 readings.
+1. **Text and transcripts.** Fetch the pages. Download and transcribe every reading of the six voices (on Nikhil's go). Build the units, the corrections and the titles. Done when the validator passes on all 48 readings and the corrections file is complete.
 2. **App shell** from AmritBani's pieces: themes with the highlight color, settings, about, onboarding. Done when it runs on Nikhil's iPhone with the chapter list showing.
-3. **Reader.** Chapters with headings, paragraphs and sentences. Done when Nikhil has read a few named chapters on his phone.
-4. **Audio.** Download the chosen reading, make the copies, time every sentence, upload to R2 (on Nikhil's go). Done when every chapter has a recorded pass rate and plays from R2.
-5. **One chapter end to end.** Chapter 11 with the highlight, lock-screen controls, Continue and speed, on Nikhil's iPhone. This is the first milestone.
-6. **The whole book.** Chapter into chapter, Continue across chapters, downloads and a CarPlay check in the car.
-7. **Parayan and random passage.**
-8. **The rest.** Help, About and onboarding text. Favorites and the share card if they stay in.
-9. **Website.** shirdivani.app with a landing page, privacy and support, the way amritbani.app works.
-10. **Breaker pass, phone walk, TestFlight.** A separate agent attacks the finished app. Nikhil walks it on his phone. Then it goes to testers through TestFlight (on Nikhil's go). The App Store comes on Nikhil's go.
+3. **Reader.** Chapters with their units. Done when Nikhil has read a few named chapters on his phone.
+4. **Audio for the default voice.** Make the copies, time every unit, upload to R2 (on Nikhil's go). Done when every chapter has a recorded pass rate and plays from R2.
+5. **One chapter end to end.** Chapter 11 in the default voice, with the highlight, lock-screen controls, Continue and speed, on Nikhil's iPhone. This is the first milestone.
+6. **The other five voices.** Copies, timings and upload, with the fallback for any chapter below the bar.
+7. **The whole book.** Chapter into chapter, Continue across chapters, the voice picker, downloads and a CarPlay check in the car.
+8. **Parayan and random passage.**
+9. **The rest.** Help, About and onboarding text. Favorites and the share card if they stay in.
+10. **Website.** shirdivani.app with a landing page, privacy and support, the way amritbani.app works.
+11. **Breaker pass, phone walk, TestFlight.** A separate agent attacks the finished app. Nikhil walks it on his phone. Then it goes to testers through TestFlight (on Nikhil's go). The App Store comes on Nikhil's go.
 
 Hindi and then Marathi follow. Each gets its own spec section first.
 
 ## 7. Testing
 
 - The data validator (4.1) runs on every data build.
-- Unit tests for the parts that can go wrong quietly: splitting sentences, finding the current sentence, saving and restoring a place, the parayan days.
-- Timing checks on every chapter of the chosen recording. Each chapter's pass rate is recorded.
-- A phone walk script in `docs/` for each release: a parayan day with the screen locked, a call in the middle, speed changes, Continue after closing the app, a random passage.
+- Unit tests for the parts that can go wrong quietly: the sentence splitter (with the abbreviations and numbered lists found in the book), finding the current unit, saving and restoring each kind of place, the parayan days and the voice fallback.
+- Timing checks on every chapter of every voice, with each pass rate recorded.
+- A phone walk script in `docs/` for each release: a parayan day with the screen locked, a call in the middle, speed changes, a voice change mid-chapter, Continue after closing the app, a random passage.
 
 ## 8. Open questions
 
 Each has a lean. The leans are the defaults unless Nikhil decides otherwise.
 
-1. **The English recording.** Nikhil picks by ear from the six in 4.2. Lean: Avani Pandya. Hers follows the book's own chapters with nothing added. It includes the Fala Shruti. The research's other reason for her no longer holds: five more readings are just as complete.
+1. **The default voice.** Decided Dec 1: Avani Pandya, for now. All six are offered (3.3). The R2 storage for the six voices (about 3 cents a month past the free tier, 4.2) goes in the approval line with the other hosting steps.
 2. **Hindi and Marathi in the first version?** Lean: the first TestFlight is English. Hindi comes next and Marathi after it. Each comes in when its text and recording are ready. A typed Marathi text is the one gap found so far.
-3. **What lights up.** Lean: the sentence. A paragraph runs too long to follow. Single words would flicker.
-4. **Parayan days.** Lean: any start day. Thursday is offered first. Days follow the calendar from the start. A day not read stays open and can still be read. No reminders in the first version.
-5. **51 days in English.** Lean: one reading a day. The English schedule runs 48 days. The app says why.
-6. **CarPlay.** Lean: the first version relies on the Now Playing controls AmritBani already has. Whether those show on CarPlay for an app without Apple's CarPlay audio entitlement is unverified: AmritBani can be tried in the car today. A library you browse on the car's screen needs that entitlement. Apple grants it on request. Later, if wanted.
-7. **The random passage.** Lean: a random paragraph start, never mid-sentence.
+3. **What lights up.** Lean: the sentence, plus a heading or summary while it's read. A paragraph runs too long to follow. Single words would flicker.
+4. **Parayan days.** Lean: as in 3.5. Today is the first day not done. A slipped day shows its date and nothing more. No reminders in the first version.
+5. **The chapter-a-day schedule.** Lean: one reading a day, 48 days in English, named "A chapter a day". Its description says devotees call it the 51-day parayan and why English has 48.
+6. **CarPlay.** Lean: the first version relies on the Now Playing controls AmritBani already has. Whether those show on CarPlay for an app without Apple's CarPlay audio entitlement is unverified. AmritBani can be tried in the car today. A library you browse on the car's screen needs that entitlement. Apple grants it on request. Later, if wanted.
+7. **The random passage.** Lean: as in 3.6.
 8. **Favorites and the share card.** Lean: carry both over from AmritBani.
-9. **Typing slips in the text.** Lean: fix plain typing slips only. Each fix is listed in a corrections file with the original and the reason. Wording stays as printed, even where a reader says it a little differently.
+9. **The text.** Lean: follow the readers, as in 4.1. Where the six agree, the screen shows what they say. Typing slips are fixed. Every change is listed.
 
 ## 9. Not in the first version
 
@@ -199,6 +250,6 @@ Each has a lean. The leans are the defaults unless Nikhil decides otherwise.
 - Nikhil's own English reading (perhaps a later version).
 - Computer voices. Human recordings only.
 - Explanations or commentary.
-- Aarti.
+- Aarti, except where a reader adds it.
 - Chapters 11 and 15 as a daily set.
 - Accounts, sync between devices, or a server beyond hosting files.

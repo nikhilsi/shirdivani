@@ -119,10 +119,10 @@ def words(text):
 
 
 def gunaji_words(n):
-    page = fetch(GUNAJI_PAGE.format(n=n), WORK / f"gunaji-ch{n}.html").read_text(encoding="utf-8", errors="replace")
+    page = fetch(GUNAJI_PAGE.format(n=n), WORK / f"gunaji-ch{n}.html").read_text(encoding="cp1252", errors="replace")
     page = re.sub(r"(?is)<(script|style).*?</\1>", " ", page)
+    page = re.sub(r"([A-Z])</FONT>(?=[a-z])", r"\1", page, flags=re.I)  # a drop cap is one letter in its own <FONT>
     text = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", page)).split())
-    text = re.sub(r"\b([A-Z]) ([a-z])", r"\1\2", text)          # drop caps split by the page's markup
     text = re.sub(r"^.*?Chapter [IVXL]+\s*", "", text, count=1)  # the page header
     text = re.sub(r"\s*Back\s*$", "", text)                       # the page footer
     return words(text)

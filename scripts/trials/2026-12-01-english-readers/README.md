@@ -5,7 +5,7 @@ The question: read-along needs the words on screen to match what the reader says
 ## What was used
 
 - Recordings: seven English podcast readings, found through Apple Podcasts search on Dec 1. Feeds and IDs are in `check_readers.py`. Chapters 1 and 11 from each (11 is one of the chapters devotees read daily). Not in the repo.
-- Text: Gunaji's English as typed on saibaba.org (Shirdi Sai Baba Sanstha, USA), one page per chapter. Not in the repo. shirdibooks.com has a lightly edited version of the same text ("an ancient and revered custom" for "the ancient and revered custom"). Every reading follows saibaba.org's wording.
+- Text: Gunaji's English as typed on saibaba.org (Shirdi Sai Baba Sanstha, USA), one page per chapter. Not in the repo. shirdibooks.com has a lightly edited version of the same text ("an ancient and revered custom" for "the ancient and revered custom"). No reading follows that edit. The readers do differ from saibaba.org in many single words, the same way as each other (see Results).
 - Recognizer: Apple SpeechAnalyzer, en-US, through AmritBani's build of `scripts/tools/transcribe.swift` with `TIMINGS=1`, on macOS 27.2.
 
 ## Steps
@@ -23,21 +23,37 @@ Run it again with `python3 -I check_readers.py 1 11`. It caches downloads in `da
 
 | Reader | Episodes | Hours | Ch 1 text heard | Ch 11 text heard | Stretches of 12+ words that differ |
 |---|---|---|---|---|---|
-| Avani Pandya (shrisaikrupa.com) | 49 | 12.8 | 84.7% | 82.8% | none |
-| Om Sai SatCharitra | 48 | 11.4 | 90.3% | 86.9% | a short prayer of its own at the start and end of each chapter |
-| Sai Anand Foundation | 51 | 12.0 | 85.2% | 86.1% | a Gita verse before chapter 1 |
-| Nergish Nirmal Udhas | 48 | 13.7 | 86.2% | 86.7% | none |
-| Surekha Pandurangan | 53 | 13.6 | 85.8% | 84.9% | none |
-| Sai Deodhar (MnM Talkies) | 49 | 12.1 | 84.5% | 86.3% | one recognizer slip (the three gunas), no commentary |
-| Saai Lakshmi | 48 | 10.1 | 64.4% | 85.9% | skips 317 words of chapter 1's salutations and the opening of chapter 11 |
+| Avani Pandya (shrisaikrupa.com) | 49 | 12.8 | 85.9% | 82.9% | none |
+| Om Sai SatCharitra | 48 | 11.4 | 91.4% | 87.1% | a short prayer of its own at the start and end of each chapter |
+| Sai Anand Foundation | 51 | 12.0 | 86.3% | 86.2% | a Gita verse before chapter 1 |
+| Nergish Nirmal Udhas | 48 | 13.7 | 87.4% | 86.8% | none |
+| Surekha Pandurangan | 53 | 13.6 | 87.0% | 85.1% | none |
+| Sai Deodhar (MnM Talkies) | 49 | 12.1 | 85.7% | 86.4% | one recognizer slip (the three gunas), no commentary |
+| Saai Lakshmi | 48 | 10.1 | 65.8% | 86.1% | skips 317 words of chapter 1's salutations and the opening of chapter 11 |
 
-- The first six read the whole chapter, word for word, in both chapters checked. Each has chapters 1 to 50 and the Epilogue.
-- Every reading has 10 to 17% of its words missed. Most misses are Sanskrit and Marathi names ("Hemadpant" heard as "Hamathan", "Vaishampayan" as "vaishoparan"). The recognizer misses them. The readers don't skip them. The misses cluster in the same passages for every voice, such as chapter 1's list of rishis.
+- The first six read the whole of both chapters. None skips or adds a passage of 12 words or more, apart from the additions shown.
+- They don't read saibaba.org word for word. They read one edition, the same as each other, that differs from the page in many single words. In chapter 11 all six say "a small mattress", "an ocean of affection", "enrolled" and "neck" where the page has "a small beautiful bed", "a stream of affection", "enlisted" and "throat". The spec review counted 39 such places in chapter 1 and 69 in chapter 11 where at least five of the six agree. The Sansthan's 2008 typed edition has the page's wording. No typed copy of the readers' edition has been found.
+- The rest of the 9 to 17% of words missed are mostly Sanskrit and Marathi names ("Hemadpant" heard as "Hamathan", "Vaishampayan" as "vaishoparan"). They cluster in the same passages for every voice, such as chapter 1's list of rishis.
 - Saai Lakshmi's reading is abridged. It has no Epilogue.
 - MnM Talkies' show notes say Sai Deodhar "explains Baba's philosophy in each episode". Neither chapter checked has any explanation.
 - Gunaji's book joins three pairs of chapters: 16 and 17, 18 and 19, 43 and 44. Every reading joins them the same way.
 
-Not checked: the other 46 chapters of each reading. The timing step checks every sentence of the chosen one.
+Not checked word by word: the other 46 chapters of each reading. The text pipeline transcribes them all.
+
+## Are all the chapters complete?
+
+Episode titles don't show whether a chapter was read to its end. `check_completeness.py` compares every episode's length with its chapter's word count on saibaba.org. A chapter at under 0.8 or over 1.25 times the reader's usual pace is flagged. `completeness.json` holds the numbers.
+
+| Reader | Usual pace | Flags |
+|---|---|---|
+| Avani Pandya | 137 words a minute | none |
+| Nergish Nirmal Udhas | 127 | none |
+| Sai Deodhar | 141 | none |
+| Om Sai SatCharitra | 151 | chapter 1 and the Epilogue long (its own prayers) |
+| Sai Anand Foundation | 144 | chapter 6 at half length, chapter 8 at 0.71 |
+| Surekha Pandurangan | 137 | chapters 37 and 41 in two episodes each; 47, 48 and 50 long |
+
+Avani Pandya's Epilogue runs over two episodes ("Epilogue" and "Fala Shruti & Book Aarti"). The check counts them together. The Fala Shruti is part of Gunaji's Epilogue. Every complete reading has it.
 
 ## Chapter 1 to listen to
 

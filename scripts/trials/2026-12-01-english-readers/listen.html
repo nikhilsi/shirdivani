@@ -6,7 +6,7 @@
 /* VOICE everyday, devotional and calm
    IDEA the Sansthan's red book open at chapter 1, with six readers taking turns at the same page
    PICTURE the six players themselves, each with its own progress through the same passage
-   COLOUR white ground, ink #24120e, book red #8c1c13 band, saffron #e8820c for what is playing
+   COLOR white ground, ink #24120e, book red #8c1c13 band, saffron #e8820c for what is playing
    TYPE Spectral for titles and the passage, Inter for controls
    LAYOUT red band with title and passage across the top; players in three columns below (two at 720px, one on a phone) */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#161010);--ink:light-dark(#24120e,#f3e9e4);--soft:light-dark(#6b5650,#bfaea8);--red:#8c1c13;--redink:#fbeee9;--saffron:light-dark(#c96a00,#f59a2a);--card:light-dark(#fbf6f4,#211817);--edge:light-dark(#ead9d3,#3a2a27);--track:light-dark(#eadcd6,#3a2a27)}
@@ -49,7 +49,7 @@ h1{font:600 clamp(32px,4.4vw,48px)/1.05 Spectral,Georgia,serif;letter-spacing:-.
   <div class="wrap head">
     <div>
       <h1>Six English voices for chapter 1</h1>
-      <p class="lede">Each one reads the same 70 seconds of Gunaji's English: the start of the story of Baba grinding wheat. Loudness is evened out so a quiet recording doesn't sound worse. Tap a voice to play it. Starting one stops the others.</p>
+      <p class="lede">Each one reads the same 70 seconds of Gunaji's English: the start of the story of Baba grinding wheat. Loudness is evened out so a quiet recording doesn't sound worse. All six will be voices in the app. This picks the one it starts with. Tap a voice to play it. Starting one stops the others.</p>
     </div>
     <div class="page">
       <h2>What you'll hear (chapter 1)</h2>
@@ -61,19 +61,19 @@ h1{font:600 clamp(32px,4.4vw,48px)/1.05 Spectral,Georgia,serif;letter-spacing:-.
 <main class="band">
   <div class="wrap">
     <div class="grid" id="grid"></div>
-    <p class="note">All six read the whole book word for word in the two chapters checked (1 and 11). The full chapter link opens Apple Podcasts. Om Sai SatCharitra adds a short prayer of its own before and after each chapter. Sai Anand Foundation opens chapter 1 with a Gita verse. These clips start after those, so they aren't heard here.</p>
+    <p class="note">All six read the same edition of Gunaji's English, word for word with each other, in the two chapters checked (1 and 11). The full chapter link opens Apple Podcasts. Om Sai SatCharitra adds a short prayer of its own before and after each chapter. Sai Anand Foundation opens chapter 1 with a Gita verse. These clips start after those, so they aren't heard here.</p>
   </div>
 </main>
 
 <script>
 {
 const voices = [
-  {id:"avani", name:"Avani Pandya", lean:true, facts:"shrisaikrupa.com · 2020 · 12.8 hours · nothing added to the book", url:"https://podcasts.apple.com/us/podcast/01-sai-chapter-shri-sai-satchritra/id1513775027?i=1000474844124"},
-  {id:"mnm", name:"Sai Deodhar", facts:"MnM Talkies · 2022 to 2023 · 12.1 hours · the most polished sound", url:"https://podcasts.apple.com/us/podcast/chapter-1/id1650739087?i=1000584916192"},
-  {id:"nergish", name:"Nergish Nirmal Udhas", facts:"2020 · 13.7 hours · a quiet recording", url:"https://podcasts.apple.com/us/podcast/sai-satcharitra-chapter-1/id1522577036?i=1000483321251"},
-  {id:"surekha", name:"Surekha Pandurangan", facts:"2020 · 13.6 hours · a quiet recording", url:"https://podcasts.apple.com/us/podcast/sri-sai-satcharitra-chapter-1/id1501840341?i=1000467638908"},
+  {id:"avani", name:"Avani Pandya", lean:true, facts:"shrisaikrupa.com · 2020 · 12.8 hours · every chapter complete · an aarti after the Epilogue", url:"https://podcasts.apple.com/us/podcast/01-sai-chapter-shri-sai-satchritra/id1513775027?i=1000474844124"},
+  {id:"mnm", name:"Sai Deodhar", facts:"MnM Talkies · 2022 to 2023 · 12.1 hours · every chapter complete · the most polished sound", url:"https://podcasts.apple.com/us/podcast/chapter-1/id1650739087?i=1000584916192"},
+  {id:"nergish", name:"Nergish Nirmal Udhas", facts:"2020 · 13.7 hours · every chapter complete · a quiet recording", url:"https://podcasts.apple.com/us/podcast/sai-satcharitra-chapter-1/id1522577036?i=1000483321251"},
+  {id:"surekha", name:"Surekha Pandurangan", facts:"2020 · 13.6 hours · a quiet recording · chapters 37 and 41 repeated", url:"https://podcasts.apple.com/us/podcast/sri-sai-satcharitra-chapter-1/id1501840341?i=1000467638908"},
   {id:"omsai", name:"Om Sai SatCharitra", facts:"Reader not named · 2021 to 2025 · 11.4 hours · adds a short prayer to each chapter", url:"https://podcasts.apple.com/us/podcast/sai-satcharitra-chapter-1-audio-in-english/id1562274717?i=1000516383853"},
-  {id:"saianand", name:"Sai Anand Foundation", facts:"Reader not named · 2023 to 2026 · 12.0 hours · a Gita verse before chapter 1", url:"https://podcasts.apple.com/us/podcast/chapter-1-sai-satcharitra-english-audio-book/id1807284154?i=1000702683732"}
+  {id:"saianand", name:"Sai Anand Foundation", facts:"Reader not named · 2023 to 2026 · 12.0 hours · chapters 6 and 8 cut short", url:"https://podcasts.apple.com/us/podcast/chapter-1-sai-satcharitra-english-audio-book/id1807284154?i=1000702683732"}
 ];
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
 const PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>';
