@@ -39,9 +39,3 @@ class AppSettings {
         continuePlace = defaults.data(forKey: "continuePlace").flatMap { try? JSONDecoder().decode(ContinuePlace.self, from: $0) }
     }
 }
-
-/// A place in the book: the chapter and the unit to pick up at.
-struct ContinuePlace: Codable, Hashable {
-    let chapter: String
-    let unit: String
-}

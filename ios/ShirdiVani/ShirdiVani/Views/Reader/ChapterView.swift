@@ -1,24 +1,43 @@
 import SwiftUI
 
-/// A plain view of one reading's text, in order (step 2). The reader that follows the voice, with the
-/// highlight, Follow and tap to play, is step 3 (#679).
+/// The prose reader (spec 3.2, 3.4). A chapter's units are drawn in the book's blocks: the title, the summary,
+/// story headings, paragraphs of flowing sentences, notes and the closing line (ReaderLogic).
+///
+/// - The unit being read (NowReading) is highlighted. A sentence gets the theme's highlight behind it and its
+///   block gets a bar in the margin, so the highlight doesn't rely on color alone, as in AmritBani.
+/// - Follow keeps the highlighted unit in view. It jumps instead of gliding under Reduce Motion.
+/// - When the player sets a "play from here" hook, every sentence is a link to itself, so a tap gives its ID.
+/// - Reading without audio moves the Continue place, when leaving the chapter or the app: the first unit at or
+///   below the top of the reading area. A chapter opened at the Continue place scrolls to it.
 struct ChapterView: View {
     let key: String
     let dataService: DataService
     let theme: AppTheme
     let settings: AppSettings
+    let nowReading: NowReading
+    /// False for a random passage or a parayan day, which don't move Continue (spec 3.4, step 8).
+    var movesContinue = true
+
+    @AppStorage("followAlong") private var follow = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// The blocks' frames on screen. A plain class, so scrolling updates it without redrawing the reader.
+    @State private var frames = FrameStore()
+    /// The top of the screen right after opening at the Continue place. If it hasn't moved when the reader
+    /// closes, the place is kept as it was: a tall paragraph would otherwise walk the place back a little
+    /// each time the chapter is opened and closed.
+    @State private var openedAt: String?
+
+    private static let viewport = "reader.viewport"
+
+    private var lit: String? { nowReading.chapter == key ? nowReading.unit : nil }
+    private var size: CGFloat { CGFloat(settings.scaledFontSize) }
 
     var body: some View {
         Group {
             if let chapter = dataService.chapter(key: key) {
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 16) {
-                        ForEach(chapter.paragraphs, id: \.first?.id) { paragraph in
-                            block(paragraph, chapter: chapter)
-                        }
-                    }
-                    .padding()
-                }
+                reader(chapter, blocks: ReaderLogic.blocks(chapter))
             } else {
                 Text("This chapter couldn't be read.")
                     .foregroundStyle(theme.secondaryTextColor)
@@ -32,55 +51,219 @@ struct ChapterView: View {
         .toolbarBackground(.visible, for: .navigationBar)
     }
 
-    private var bodyFont: Font { .system(size: settings.scaledFontSize, design: .serif) }
+    private func reader(_ chapter: Chapter, blocks: [ReaderBlock]) -> some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                // A plain VStack, not a lazy one: a chapter is at most a few hundred units, and a lazy stack
+                // guesses the heights of rows it hasn't drawn, so a jump far down a long chapter (Follow, or
+                // opening at the Continue place) landed short on the simulator (chapter 2, Dec 1). With every
+                // block laid out, the jump is exact and every block's frame is known.
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(blocks) { block in
+                        blockView(block, chapter: chapter)
+                            .id(block.index)
+                            .onGeometryChange(for: BlockFrame.self) { geo in
+                                let f = geo.frame(in: .named(Self.viewport))
+                                return BlockFrame(top: f.minY, bottom: f.maxY)
+                            } action: { frame in
+                                frames.frames[block.index] = frame
+                            }
+                    }
+                }
+                .padding(.horizontal, 6)
+                .padding(.vertical)
+            }
+            .coordinateSpace(.named(Self.viewport))
+            .onGeometryChange(for: Double.self) { $0.size.height } action: { frames.screenHeight = $0 }
+            .environment(\.openURL, OpenURLAction { url in
+                guard let id = ReaderLogic.unitID(from: url) else { return .systemAction }
+                nowReading.playFrom?(key, id)
+                return .handled
+            })
+            .safeAreaInset(edge: .bottom) {
+                if lit != nil { followBar }
+            }
+            .onAppear { open(proxy, chapter: chapter, blocks: blocks) }
+            .onChange(of: lit) { _, id in keepInView(proxy, blocks: blocks, unit: id, animated: true) }
+            .onChange(of: follow) { _, on in if on { keepInView(proxy, blocks: blocks, unit: lit, animated: true) } }
+            .onDisappear { savePlace(chapter: chapter, blocks: blocks) }
+            .onChange(of: scenePhase) { _, phase in
+                if phase != .active { savePlace(chapter: chapter, blocks: blocks) }
+            }
+        }
+    }
+
+    // MARK: Blocks
 
     @ViewBuilder
-    private func block(_ units: [TextUnit], chapter: Chapter) -> some View {
-        switch units.first?.kind {
+    private func blockView(_ block: ReaderBlock, chapter: Chapter) -> some View {
+        let isLit = lit.map(block.contains) ?? false
+        content(block, chapter: chapter)
+            .frame(maxWidth: .infinity, alignment: block.kind == .title || block.kind == .closing ? .center : .leading)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(RoundedRectangle(cornerRadius: 8).fill(isLit && !block.flows ? theme.highlightColor : Color.clear))
+            .overlay(alignment: .leading) {
+                if isLit {
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(theme.highlightBarColor)
+                        .frame(width: 4)
+                        .padding(.vertical, 6)
+                }
+            }
+            .accessibilityAddTraits(isLit ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private func content(_ block: ReaderBlock, chapter: Chapter) -> some View {
+        switch block.kind {
         case .title:
             VStack(spacing: 6) {
                 Text(verbatim: chapter.chapterLine)
-                    .font(.system(size: settings.scaledFontSize * 1.3, weight: .semibold, design: .serif))
+                    .font(.system(size: size * 1.3, weight: .semibold, design: .serif))
+                    .foregroundStyle(theme.primaryTextColor)
+                    .accessibilityAddTraits(.isHeader)
                 Text(verbatim: chapter.title)
-                    .font(.system(size: settings.scaledFontSize * 0.9, design: .serif))
+                    .font(.system(size: size * 0.9, design: .serif))
                     .foregroundStyle(theme.secondaryTextColor)
             }
-            .foregroundStyle(theme.primaryTextColor)
             .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .padding(.bottom, 4)
         case .summary:
+            // The page joins the summary's stories with "--"; each goes on its own line.
             VStack(alignment: .leading, spacing: 4) {
-                ForEach(units.flatMap(\.parts), id: \.self) { part in
+                ForEach(Array(block.units.flatMap(\.parts).enumerated()), id: \.offset) { _, part in
                     Text(verbatim: part)
-                        .font(.system(size: settings.scaledFontSize * 0.85, design: .serif).italic())
-                        .foregroundStyle(theme.secondaryTextColor)
+                        .font(.system(size: size * 0.85, design: .serif).italic())
+                        .foregroundStyle(lit.map(block.contains) == true ? theme.primaryTextColor : theme.secondaryTextColor)
                 }
             }
         case .heading:
-            Text(verbatim: units.map(\.text).joined(separator: " "))
-                .font(.system(size: settings.scaledFontSize * 1.05, weight: .semibold, design: .serif))
+            Text(verbatim: block.units.map(\.text).joined(separator: " "))
+                .font(.system(size: size * 1.05, weight: .semibold, design: .serif))
                 .foregroundStyle(theme.primaryTextColor)
-                .padding(.top, 8)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 6)
         case .closing:
             VStack(spacing: 2) {
-                ForEach(units.flatMap(\.parts), id: \.self) { part in
+                ForEach(Array(block.units.flatMap(\.parts).enumerated()), id: \.offset) { _, part in
                     Text(verbatim: part)
                 }
             }
-            .font(.system(size: settings.scaledFontSize * 0.9, design: .serif).italic())
-            .foregroundStyle(theme.secondaryTextColor)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 8)
+            .font(.system(size: size * 0.9, design: .serif).italic())
+            .foregroundStyle(lit.map(block.contains) == true ? theme.primaryTextColor : theme.secondaryTextColor)
+            .multilineTextAlignment(.center)
+            .padding(.top, 6)
         case .note:
-            Text(verbatim: units.map(\.text).joined(separator: " "))
-                .font(.system(size: settings.scaledFontSize * 0.8, design: .serif))
-                .foregroundStyle(theme.secondaryTextColor)
-        default:
-            Text(verbatim: units.map(\.text).joined(separator: " "))
-                .font(bodyFont)
-                .foregroundStyle(theme.primaryTextColor)
-                .lineSpacing(4)
+            flowing(block, color: theme.secondaryTextColor)
+                .font(.system(size: size * 0.8, design: .serif))
+                .lineSpacing(size * 0.15)
+        case .sentence:
+            flowing(block, color: theme.primaryTextColor)
+                .font(.system(size: size, design: .serif))
+                .lineSpacing(size * 0.2)
         }
+    }
+
+    /// A paragraph's sentences as one flowing text. The sentence being read gets the highlight, in the
+    /// primary text color, which passes contrast on the highlight in every theme where the secondary color
+    /// does not (AmritBani review finding 5). With a play hook, each sentence is a link to its own ID.
+    private func flowing(_ block: ReaderBlock, color: Color) -> Text {
+        var text = AttributedString()
+        for (i, unit) in block.units.enumerated() {
+            var piece = AttributedString(unit.text)
+            piece.foregroundColor = color
+            if unit.id == lit {
+                piece.backgroundColor = theme.highlightColor
+                piece.foregroundColor = theme.primaryTextColor
+            }
+            if nowReading.canPlayFrom {
+                piece.link = ReaderLogic.unitURL(unit.id)
+            }
+            text += piece
+            if i < block.units.count - 1 { text += AttributedString(" ") }
+        }
+        return Text(text)
+    }
+
+    /// The Follow switch, as on AmritBani's player bar. It shows while something in this chapter is being
+    /// read; the player bar takes it over in step 5.
+    private var followBar: some View {
+        HStack {
+            Spacer()
+            Button { follow.toggle() } label: {
+                // At the accessibility text sizes the icon alone, as on AmritBani's player bar.
+                if typeSize.isAccessibilitySize {
+                    Image(systemName: follow ? "checkmark.circle.fill" : "circle")
+                } else {
+                    Label("Follow", systemImage: follow ? "checkmark.circle.fill" : "circle")
+                        .font(.caption)
+                }
+            }
+            .accessibilityLabel("Follow along")
+            .accessibilityValue(follow ? "On" : "Off")
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 10)
+        .background(theme.cardBackgroundColor)
+    }
+
+    // MARK: Scrolling and the place
+
+    private func keepInView(_ proxy: ScrollViewProxy, blocks: [ReaderBlock], unit: String?, animated: Bool) {
+        guard follow, let unit, let block = ReaderLogic.block(of: unit, in: blocks) else { return }
+        let anchor = scrollAnchor(unit, in: block, target: 1.0 / 3)
+        withAnimation(animated && !reduceMotion ? .easeInOut(duration: 0.35) : nil) {
+            proxy.scrollTo(block.index, anchor: anchor)
+        }
+    }
+
+    /// Where to scroll so the unit's start sits at `target` of the screen (ReaderLogic.anchor).
+    private func scrollAnchor(_ unit: String, in block: ReaderBlock, target: Double) -> UnitPoint {
+        let f = frames.frames[block.index]
+        let y = ReaderLogic.anchor(start: ReaderLogic.position(of: unit, in: block, at: .start),
+                                   blockHeight: f.map { $0.bottom - $0.top }, screenHeight: frames.screenHeight,
+                                   target: target)
+        return UnitPoint(x: 0.5, y: y)
+    }
+
+    /// Scrolling waits a moment after the chapter appears: a scroll sent while the screen is still being pushed
+    /// lands before the page has its size and does nothing (checked on the simulator, Dec 1).
+    private static let settle: TimeInterval = 0.25
+
+    private func open(_ proxy: ScrollViewProxy, chapter: Chapter, blocks: [ReaderBlock]) {
+        if lit != nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.settle) {
+                keepInView(proxy, blocks: blocks, unit: lit, animated: false)
+            }
+            return
+        }
+        guard movesContinue, let unit = ReaderLogic.startUnit(for: settings.continuePlace, in: chapter),
+              let block = ReaderLogic.block(of: unit, in: blocks) else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.settle) {
+            proxy.scrollTo(block.index, anchor: scrollAnchor(unit, in: block, target: 0.03))
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { openedAt = frames.signature() }
+        }
+    }
+
+    private func savePlace(chapter: Chapter, blocks: [ReaderBlock]) {
+        guard movesContinue else { return }
+        if let openedAt, openedAt == frames.signature(), settings.continuePlace?.chapter == key { return }
+        guard let unit = ReaderLogic.firstUnit(atOrBelow: 0, blocks: blocks, frames: frames.frames) ?? chapter.units.first?.id
+        else { return }
+        let place = ContinuePlace(chapter: key, unit: unit)
+        if settings.continuePlace != place { settings.continuePlace = place }
+    }
+}
+
+/// The reader's block frames, kept out of SwiftUI's state so scrolling doesn't redraw the page.
+final class FrameStore {
+    var frames: [Int: BlockFrame] = [:]
+    /// The reading area's height.
+    var screenHeight: Double?
+
+    /// The first visible block and where its top is, to tell whether the page has moved.
+    func signature() -> String? {
+        guard let first = frames.filter({ $0.value.bottom > 0 }).min(by: { $0.key < $1.key }) else { return nil }
+        return "\(first.key)@\(Int(first.value.top.rounded()))"
     }
 }

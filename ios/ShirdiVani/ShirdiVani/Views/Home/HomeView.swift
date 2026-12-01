@@ -38,7 +38,7 @@ struct HomeView: View {
                                 Text(verbatim: summary.chapterLine)
                                     .font(.headline)
                                     .foregroundStyle(theme.primaryTextColor)
-                                Text(verbatim: summary.title)
+                                Text(verbatim: continueWords(place) ?? summary.title)
                                     .font(.footnote)
                                     .foregroundStyle(theme.secondaryTextColor)
                                     .lineLimit(1)
@@ -99,6 +99,12 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 4)
+    }
+
+    /// The first words of the sentence where reading stopped (spec 3.1).
+    private func continueWords(_ place: ContinuePlace) -> String? {
+        dataService.chapter(key: place.chapter)?.units.first { $0.id == place.unit }
+            .map { ReaderLogic.firstWords($0.text) }
     }
 
     /// A row for something not built yet: shown in its place, greyed, not a link.
