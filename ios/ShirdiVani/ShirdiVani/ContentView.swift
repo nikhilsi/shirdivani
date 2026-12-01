@@ -1,0 +1,106 @@
+import SwiftUI
+
+/// Where a tap in the app leads.
+enum Route: Hashable {
+    case settings, help, about
+    /// A chapter by its key: "11", "16-17", "E".
+    case chapter(String)
+}
+
+struct ContentView: View {
+    let dataService: DataService
+    let themeManager: ThemeManager
+    let settings: AppSettings
+
+    @State private var navigationPath = NavigationPath()
+    @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
+    @State private var showOnboarding = false
+    @ScaledMetric(relativeTo: .body) private var dynamicTypeBase: CGFloat = 16
+
+    var theme: AppTheme { themeManager.currentTheme }
+
+    var body: some View {
+        NavigationStack(path: $navigationPath) {
+            Group {
+                if let index = dataService.index {
+                    HomeView(index: index, dataService: dataService, themeManager: themeManager, settings: settings)
+                } else if let error = dataService.loadError {
+                    VStack(spacing: 16) {
+                        Image(systemName: "exclamationmark.triangle")
+                            .font(.system(size: 48))
+                            .foregroundStyle(theme.secondaryTextColor)
+                        Text("Unable to load")
+                            .font(.title2)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(theme.primaryTextColor)
+                        Text(error)
+                            .font(.subheadline)
+                            .foregroundStyle(theme.secondaryTextColor)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 32)
+                    }
+                } else {
+                    ProgressView("Loading…")
+                }
+            }
+            .navigationDestination(for: Route.self) { route in
+                destination(route)
+            }
+        }
+        // Every screen's toolbar can go home (AmritBani, phone test round 4).
+        .environment(\.goHome, { navigationPath = NavigationPath() })
+        .tint(theme.accentColor)
+        .preferredColorScheme(themeManager.isDarkTheme ? .dark : .light)
+        .fullScreenCover(isPresented: $showOnboarding) {
+            OnboardingView {
+                hasSeenOnboarding = true
+                showOnboarding = false
+            }
+        }
+        .onAppear {
+            if !hasSeenOnboarding {
+                showOnboarding = true
+            }
+            settings.dynamicTypeScale = dynamicTypeBase / 16.0
+        }
+        .onChange(of: dynamicTypeBase) { _, newValue in
+            settings.dynamicTypeScale = newValue / 16.0
+        }
+        #if DEBUG
+        .onChange(of: dataService.isLoaded) { _, loaded in
+            // Test aid for debug builds: launch with "-SVOpen <screen>" to open a screen, for screenshots.
+            // Screens: settings, help, about, chapter:<key>. "-hasSeenOnboarding YES" skips onboarding and
+            // "-selectedTheme dusk" picks a theme, through UserDefaults' launch arguments.
+            let args = ProcessInfo.processInfo.arguments
+            guard loaded, let i = args.firstIndex(of: "-SVOpen"), i + 1 < args.count else { return }
+            let parts = args[i + 1].split(separator: ":").map(String.init)
+            let route: Route? = switch parts.first {
+            case "settings": .settings
+            case "help": .help
+            case "about": .about
+            case "chapter" where parts.count == 2: .chapter(parts[1])
+            default: nil
+            }
+            if let route { navigationPath.append(route) }
+        }
+        #endif
+    }
+
+    @ViewBuilder
+    private func destination(_ route: Route) -> some View {
+        switch route {
+        case .settings:
+            SettingsView(themeManager: themeManager, settings: settings)
+                .appToolbar(gear: false)
+        case .help:
+            HelpView(theme: theme)
+                .appToolbar()
+        case .about:
+            AboutView(theme: theme)
+                .appToolbar()
+        case .chapter(let key):
+            ChapterView(key: key, dataService: dataService, theme: theme, settings: settings)
+                .appToolbar()
+        }
+    }
+}

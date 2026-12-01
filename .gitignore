@@ -27,3 +27,7 @@ audio/
 
 # Built app data (the Xcode build copies it in)
 data/app/
+
+# Swift test package build output
+ios/ShirdiVaniTests/.build/
+ios/ShirdiVaniTests/.swiftpm/

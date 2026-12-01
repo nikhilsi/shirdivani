@@ -1,0 +1,75 @@
+# App text waiting for Nikhil's OK
+
+Drafted Dec 1, 2026 with the app shell (step 2, #678). Rule: app text gets Nikhil's OK before it ships (CenterEye writing-rules, rule 28: a title and two to four short sentences, no taglines, no payoff clauses, no marketing lines). Each entry is marked built (in the shell now, as a draft) or later (drafted for a step still to come).
+
+Labels and buttons that AmritBani already uses, as Nikhil approved them there, are listed once at the end and not repeated here.
+
+## Onboarding
+
+| ID | State | Title | Text |
+|---|---|---|---|
+| O1 | built | ShirdiVani | Read Shri Sai Satcharitra while it is read aloud. The sentence being read is highlighted. Reading works without internet. It's free. There are no ads and no sign-in. |
+| O2 | later (step 8) | Parayan | Pick a 7-day saptah, Thursday to Thursday, or a chapter a day. The home screen shows today's chapters. You can also open the book at a random passage. |
+| O3 | built | Settings | The gear at the top right holds your choices. Pick a theme and a text size there. ShirdiVani also follows your phone's text size. |
+
+O1 follows AmritBani's approved first page. The shell shows O1 and O3 only, since parayan isn't built yet.
+
+## About
+
+| ID | State | Heading | Text |
+|---|---|---|---|
+| A1 | built | About | ShirdiVani is a free app for reading Shri Sai Satcharitra while it is read aloud. The sentence being read is highlighted. There are no ads and no sign-in. The app doesn't track you. |
+| A2 | built | The book | Govind Raghunath Dabholkar wrote Shri Sai Satcharitra in Marathi verse. Shri Sai Baba gave him the name Hemadpant. The book was published in 1930. N.V. Gunaji's English came out in 1944. |
+| A3 | built | The text | The English text comes from saibaba.org, the site of the Shirdi Sai Baba Sanstha, USA. ShirdiVani fixes typing slips and follows the wording the readers use. Every change is listed in ShirdiVani's public code. |
+| A4 | built | Readers | Six readers read the book aloud. Avani Pandya, Nergish Nirmal Udhas, Sai Deodhar and Surekha Pandurangan read for their own podcasts. Two more readings come from the Om Sai SatCharitra and Sai Anand Foundation podcasts. |
+| A5 | built | Privacy | ShirdiVani does not collect anything about you. Your settings and your place in the book stay on your phone. The app uses the internet only for recordings. |
+| A6 | built | (link) | Write to us: support@shirdivani.app |
+
+Below A3, a link row: saibaba.org.
+
+## Help
+
+| ID | State | Title | Text |
+|---|---|---|---|
+| H1 | built | Going home | Tap the house at the top left of any screen. |
+| H2 | built | Themes and text size | There are four themes. They are Sattva (light), Parchment (warm), Dusk (dark) and Lotus (saffron). Set the text size in Settings. ShirdiVani also follows your phone's text size. |
+| H3 | built | Questions | Write to support@shirdivani.app. |
+| H4 | later (step 5) | Following along | Open a chapter and tap Play. The sentence being read is highlighted. The page moves with it. Tap any sentence to play from there. Turn off Follow to read ahead. |
+| H5 | later (step 5) | Speed | Tap 1x in the player. Choose any speed from 0.25x to 2x. The voice keeps its pitch. |
+| H6 | later (step 3) | Continue | ShirdiVani remembers where you stopped reading or listening. The home screen shows it under Continue. |
+| H7 | later (step 7) | Voices | Six readers read the book. Tap Voice under the player to choose one. If a reader's recording of a chapter is incomplete, that chapter plays in Avani Pandya's voice. |
+| H8 | later (step 8) | Parayan | Pick a schedule and a start day. Today's chapters show on the home screen. Tap Mark read if you read a day without listening. |
+| H9 | later (step 8) | Random passage | Tap Random passage on the home screen. It opens the book at a random paragraph and plays from there. Your Continue place doesn't move. |
+| H10 | later (step 7) | Without the internet | A chapter is kept on your phone after it first plays. It then plays without the internet. Downloads in Settings keeps a reader's whole book. |
+
+H1 to H3 follow AmritBani's approved entries, with the names changed.
+
+## On the home screen
+
+| Where | Text |
+|---|---|
+| Heading under the bar | Shri Sai Satcharitra |
+| Bar title | ShirdiVani |
+| Today's parayan and Random passage rows, until step 8 | Not built yet (test builds only; the rows go live in step 8) |
+| Continue row, once the reader sets a place | Continue · *the chapter line, such as Chapter XI* · *the chapter's title* |
+| Chapter rows | *the number* · *the draft title from data/text/titles.json* |
+
+## Settings
+
+| Where | Text |
+|---|---|
+| Font size preview | Bow to Shri Sai. Peace be to all. (the book's closing line) |
+| Theme swatches | Aa, in the reading font (AmritBani shows ੴ) |
+| Rows | About ShirdiVani · Credits, sources and privacy; Help · How each part of the app works |
+
+## Errors
+
+| Where | Text |
+|---|---|
+| The bundled book is missing | The book is missing from this build. |
+| The bundled book can't be read | The book couldn't be read: *the system's reason* |
+| A chapter can't be read | This chapter couldn't be read. |
+
+## Kept as AmritBani has them
+
+Home, Help, Settings, About, Theme, Font size, Preview at *n* points, Continue, Next, Get started, Skip, Loading…, Unable to load, the theme names (Sattva, Parchment, Dusk, Lotus).
