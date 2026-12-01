@@ -81,14 +81,24 @@ struct HomeView: View {
     }
 
     private var header: some View {
-        // The bar's title already says ShirdiVani, so VoiceOver skips this heading (AmritBani's final pass).
-        Text("Shri Sai Satcharitra")
-            .font(.system(size: headingSize, weight: .medium, design: .serif))
-            .foregroundStyle(theme.primaryTextColor)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 4)
-            .accessibilityHidden(true)
+        VStack(spacing: 12) {
+            // The one picture in the app, where the printed book has its own: Shri Sai Baba before the first
+            // chapter (Nikhil, Dec 1). A photograph from about 1915, public domain (credited in About).
+            Image("Baba")
+                .resizable()
+                .scaledToFit()
+                .frame(maxHeight: 260)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .accessibilityLabel("Shri Sai Baba")
+            // The bar's title already says ShirdiVani, so VoiceOver skips this heading (AmritBani's final pass).
+            Text("Shri Sai Satcharitra")
+                .font(.system(size: headingSize, weight: .medium, design: .serif))
+                .foregroundStyle(theme.primaryTextColor)
+                .multilineTextAlignment(.center)
+                .accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 4)
     }
 
     /// A row for something not built yet: shown in its place, greyed, not a link.

@@ -39,6 +39,8 @@ The whole English book in six voices with everything below. Hindi and Marathi fo
 
 **Look and feel:** AmritBani's, home layout included (Nikhil, Dec 1). New design only where the book needs something AmritBani lacks, such as the parayan card.
 
+**One picture** (Nikhil, Dec 1): a photograph of Shri Sai Baba at the top of the home screen, where the printed book has his picture before the first chapter. It is the photograph of Baba seated on the stone, taken in Shirdi around 1915, public domain ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Shirdi_sai2.jpg)). The same picture is the lock screen's and CarPlay's artwork while a chapter plays (3.3). There are no pictures in the chapter list or inside chapters.
+
 - **Continue:** a banner with where you stopped, showing the chapter and the first words of the sentence.
 - **Today's parayan,** when one is running (3.5).
 - **Random passage** (3.6).
@@ -57,7 +59,7 @@ The whole English book in six voices with everything below. Hindi and Marathi fo
 - **Six voices.** Nikhil (Dec 1): offer every reader as a voice, as GitaVani and AmritBani do. All six read the same text (4.2). You pick the voice and the choice is remembered. The chapter screen shows which voice is playing. The default voice is Avani Pandya (Nikhil, Dec 1: "Avani can go as default for now").
 - **When a voice lacks a chapter.** If a voice's chapter is cut short or fails the timing check, that chapter plays in the default voice. The chapter screen says so, for example "Chapter 6 in Avani Pandya's voice". This is AmritBani's rule for a voice that lacks a length.
 - **A chapter plays into the next,** to the end of the book. A car ride doesn't stop every quarter hour. This also covers reading the whole book in one sitting (akhand parayan). A parayan day stops at the end of that day's chapters (3.5).
-- **It keeps playing with the phone locked.** The lock screen, Control Center and headphones show the chapter. They can play, pause and skip back or forward 15 seconds. A phone call or Siri pauses it. All of this is AmritBani's player.
+- **It keeps playing with the phone locked.** The lock screen, Control Center and headphones show the chapter, with the photograph of Baba as its artwork (3.1). They can play, pause and skip back or forward 15 seconds. A phone call or Siri pauses it. All of this is AmritBani's player.
 - **CarPlay:** open question 6.
 - **Speed:** 0.25x, 0.5x, 0.75x, 1x, 1.25x, 1.5x and 2x. The voice keeps its natural pitch at every speed. The choice is remembered. This is AmritBani's player too.
 
@@ -254,4 +256,5 @@ All nine are answered. Nikhil took every lean on Dec 1 ("yes to all") and chose 
 - Explanations or commentary.
 - Aarti, except where a reader adds it.
 - Chapters 11 and 15 as a daily set.
+- Pictures in the chapter list or inside chapters (Nikhil, Dec 1: not wanted).
 - Accounts, sync between devices, or a server beyond hosting files.

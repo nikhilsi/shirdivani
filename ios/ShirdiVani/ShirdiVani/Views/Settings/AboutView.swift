@@ -43,6 +43,10 @@ struct AboutView: View {
                 section(String(localized: "Readers"), String(localized: "Six readers read the book aloud. Avani Pandya, Nergish Nirmal Udhas, Sai Deodhar and Surekha Pandurangan read for their own podcasts. Two more readings come from the Om Sai SatCharitra and Sai Anand Foundation podcasts."))
 
                 divider
+                section(String(localized: "The photograph"), String(localized: "The photograph of Shri Sai Baba was taken in Shirdi around 1915. It is in the public domain."))
+                linkRow(String(localized: "The photograph on Wikimedia Commons"), url: "https://commons.wikimedia.org/wiki/File:Shirdi_sai2.jpg")
+
+                divider
                 section(String(localized: "Privacy"), String(localized: "ShirdiVani does not collect anything about you. Your settings and your place in the book stay on your phone. The app uses the internet only for recordings."))
 
                 divider

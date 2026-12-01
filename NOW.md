@@ -9,7 +9,7 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 | Step | What | State |
 |---|---|---|
 | 1 (#677) | Text and transcripts: pages, units, corrections, titles | Text pipeline done Dec 1 (d6cb1a2): 48 readings, 6,025 units, 141 corrections, 19 tests pass. The six readings (291 files) are downloaded and being transcribed. Next: the five-of-six wording corrections |
-| 2 (#678) | App shell from AmritBani: look, home layout, themes, settings | Built Dec 1 (420417b), 4 tests pass. Installed on Nikhil's iPhone as "ShirdiVani (test)"; waiting on his look |
+| 2 (#678) | App shell from AmritBani: look, home layout, themes, settings | Done Dec 1 (420417b), 4 tests pass. Checked by Nikhil on his iPhone ("looking good"). The photograph of Baba added to home after |
 | 3 (#679) | The prose reader | To do |
 | 4 (#680) | Avani Pandya's audio: copies, timings, R2 | To do |
 | 5 (#681) | Chapter 11 end to end on Nikhil's iPhone | To do |
@@ -32,6 +32,7 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 - Six English voices, as in GitaVani and AmritBani (Nikhil, Dec 1). The default is Avani Pandya, for now (Nikhil, Dec 1).
 - The spec's nine open questions take their leans (Nikhil, Dec 1: "yes to all").
 - AmritBani's look and feel and home layout, without over-fixating on design (Nikhil, Dec 1).
+- One picture: a photograph of Shri Sai Baba at the top of home and as the lock-screen artwork. No pictures in the chapter list or chapters (Nikhil, Dec 1).
 
 ## Approvals (Nikhil, Dec 1)
 
@@ -41,9 +42,8 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 
 ## Next
 
-1. Nikhil opens "ShirdiVani (test)" on his iPhone and checks the chapter list (step 2's done line).
-2. Step 1 (#677): when the transcripts finish, run `readers_wording.py` on all 48 readings and work through the review list.
-3. Step 3 (#679): the prose reader. The draft chapter titles go to Nikhil there.
+1. Step 1 (#677): when the transcripts finish, run `readers_wording.py` on all 48 readings and work through the review list.
+2. Step 3 (#679): the prose reader. The draft chapter titles go to Nikhil there.
 
 ## Notes for later steps
 

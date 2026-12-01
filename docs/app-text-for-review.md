@@ -24,6 +24,7 @@ O1 follows AmritBani's approved first page. The shell shows O1 and O3 only, sinc
 | A4 | built | Readers | Six readers read the book aloud. Avani Pandya, Nergish Nirmal Udhas, Sai Deodhar and Surekha Pandurangan read for their own podcasts. Two more readings come from the Om Sai SatCharitra and Sai Anand Foundation podcasts. |
 | A5 | built | Privacy | ShirdiVani does not collect anything about you. Your settings and your place in the book stay on your phone. The app uses the internet only for recordings. |
 | A6 | built | (link) | Write to us: support@shirdivani.app |
+| A7 | built | The photograph | The photograph of Shri Sai Baba was taken in Shirdi around 1915. It is in the public domain. Link: The photograph on Wikimedia Commons |
 
 Below A3, a link row: saibaba.org.
 
