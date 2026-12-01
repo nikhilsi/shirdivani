@@ -13,8 +13,8 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 | 3 (#679) | The prose reader | Done Dec 1 (a3dba89; reviewed, [answers](docs/reviews/2026-12-01-reader-review.md)). Nikhil read chapter 11 on his iPhone ("yes good") |
 | 4 (#680) | Avani Pandya's audio: copies, timings, R2 | Done Dec 1: 48 copies (AAC 128 kbps, -18 LUFS) on R2 at audio.shirdivani.app; timings 98.4% lit after their review (65f2d38; [answers](docs/reviews/2026-12-01-timings-review.md)) |
 | 5 (#681) | Chapter 11 end to end on Nikhil's iPhone | Done Dec 1: player reviewed and fixed ([answers](docs/reviews/2026-12-01-player-review.md)). Nikhil heard chapter 11 in step in Avani's voice and then in Sai Anand's, the new default ("yes good") |
-| 6 (#682) | The other five voices | Sai Anand done Dec 1 and made the default (67bed09). Nergish, Sai Deodhar, Om Sai in progress at 192 kbps. Then Surekha's repeated takes |
-| 7 (#683) | The whole book: chapter into chapter, voice picker, downloads, CarPlay check | To do |
+| 6 (#682) | The other five voices | Done Dec 1: all six voices on R2 (288 files checked by ETag). Timings: Sai Anand 98.6% on its complete chapters, Nergish 98.9%, Sai Deodhar 98.5%, Om Sai 99.1%, Surekha 98.7% (her takes and cuts in data/audio/source-edits.json) |
+| 7 (#683) | The whole book: chapter into chapter, voice picker, downloads, CarPlay check | Voice picker and downloads built and reviewed Dec 1 (c239e97; [answers](docs/reviews/2026-12-01-voices-review.md)). On Nikhil's iPhone. Left: his look, and the CarPlay check in the car |
 | 8 (#684) | Parayan and the random passage | To do |
 | 9 (#685) | Help, About, onboarding text, favorites, share card | To do |
 | 10 (#686) | Website at shirdivani.app | To do |
@@ -44,8 +44,8 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 
 ## Next
 
-1. Step 6 (#682): Nergish, Sai Deodhar and Om Sai (copies, timings, upload), then Surekha's takes. After the three-voice job, run `prepare_audio.py saianand` so the manifest keeps Sai Anand's 192 kbps entries.
-2. Step 7 (#683): the voice picker and the rest of the whole-book playing.
+1. Step 7 (#683): Nikhil tries the voice picker and downloads on his phone; the CarPlay check in his car.
+2. Step 8 (#684): the parayan schedules and the random passage.
 
 ## Notes for later steps
 
