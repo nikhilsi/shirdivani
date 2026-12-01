@@ -8,8 +8,8 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 
 | Step | What | State |
 |---|---|---|
-| 1 (#677) | Text and transcripts: pages, units, corrections, titles | Started Dec 1. The text structure is being built. The six readings (291 files) are downloading and being transcribed |
-| 2 (#678) | App shell from AmritBani: look, home layout, themes, settings | To do |
+| 1 (#677) | Text and transcripts: pages, units, corrections, titles | Text pipeline done Dec 1 (d6cb1a2): 48 readings, 6,025 units, 141 corrections, 19 tests pass. The six readings (291 files) are downloaded and being transcribed. Next: the five-of-six wording corrections |
+| 2 (#678) | App shell from AmritBani: look, home layout, themes, settings | Started Dec 1 |
 | 3 (#679) | The prose reader | To do |
 | 4 (#680) | Avani Pandya's audio: copies, timings, R2 | To do |
 | 5 (#681) | Chapter 11 end to end on Nikhil's iPhone | To do |
@@ -47,5 +47,7 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 ## Notes for later steps
 
 - Every step gets an independent review before Nikhil tests it. Findings and answers go in `docs/reviews/`.
-- App text for new screens gets drafted for Nikhil's OK (CenterEye writing-rules, rule 28). That includes the chapter titles.
+- App text for new screens gets drafted for Nikhil's OK (CenterEye writing-rules, rule 28). The draft chapter titles (`data/text/titles.json`, Gunaji's own words) go to him when the reader shows them on his phone (step 3).
+- The book's summaries and closing lines join their parts with "--" on the page. The reader shows each part on its own line instead.
+- Readers say "Shri Sai Satcharitra" before each chapter line. The title unit's timing has to cover it.
 - Keep CenterEye tasks, this file and checkpoints current as each piece of work lands.
