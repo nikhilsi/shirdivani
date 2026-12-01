@@ -11,8 +11,8 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 | 1 (#677) | Text and transcripts: pages, units, corrections, titles | Done Dec 1: 48 readings, 6,024 units, all 291 files transcribed, 1,122 readers' wording changes read and checked one by one (spec 4.1). Titles approved by Nikhil |
 | 2 (#678) | App shell from AmritBani: look, home layout, themes, settings | Done Dec 1 (420417b), 4 tests pass. Checked by Nikhil on his iPhone ("looking good"). The photograph of Baba added to home after |
 | 3 (#679) | The prose reader | Done Dec 1 (a3dba89; reviewed, [answers](docs/reviews/2026-12-01-reader-review.md)). Nikhil read chapter 11 on his iPhone ("yes good") |
-| 4 (#680) | Avani Pandya's audio: copies, timings, R2 | Copies made and transcribed Dec 1 (48, AAC 128 kbps, -18 LUFS). Timings being built. R2 needs Nikhil's upload key |
-| 5 (#681) | Chapter 11 end to end on Nikhil's iPhone | To do |
+| 4 (#680) | Avani Pandya's audio: copies, timings, R2 | Dec 1: 48 copies (AAC 128 kbps, -18 LUFS), timings with 98.0% of units lit (eb53ad5), all 48 on R2 at audio.shirdivani.app and checked. Timings review running |
+| 5 (#681) | Chapter 11 end to end on Nikhil's iPhone | Started Dec 1: the player, from AmritBani's |
 | 6 (#682) | The other five voices | To do |
 | 7 (#683) | The whole book: chapter into chapter, voice picker, downloads, CarPlay check | To do |
 | 8 (#684) | Parayan and the random passage | To do |
@@ -42,8 +42,8 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 
 ## Next
 
-1. Step 4 (#680): Avani's timings, then the R2 bucket at audio.shirdivani.app and the upload. Nikhil makes the bucket's upload key, as for AmritBani.
-2. Step 5 (#681): chapter 11 end to end on Nikhil's iPhone.
+1. Step 4 (#680): answer the timings review.
+2. Step 5 (#681): the player, then chapter 11 on Nikhil's iPhone, timing checked by his ear.
 
 ## Notes for later steps
 
@@ -52,5 +52,6 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 - The book's summaries and closing lines join their parts with "--" on the page. The reader shows each part on its own line instead.
 - Readers say "Shri Sai Satcharitra" before each chapter line. The title unit's timing has to cover it.
 - Keep CenterEye tasks, this file and checkpoints current as each piece of work lands.
+- R2: bucket shirdivani-audio (OmSpark Cloudflare account) at https://audio.shirdivani.app, created Dec 1. Uploads use the aws profile `shirdivani-r2` (Nikhil's key; see the CenterEye pat-registry card). `python3 -I scripts/upload_audio.py --check avani` checks every public address.
 - Test builds for Nikhil's iPhone: `xcodebuild -project ios/ShirdiVani/ShirdiVani.xcodeproj -scheme ShirdiVani -configuration Debug -destination 'id=<iPhone UDID>' -derivedDataPath data/raw/build build`, then `xcrun devicectl device install app --device <UDID> data/raw/build/Build/Products/Debug-iphoneos/ShirdiVani.app`. Run `scripts/build_app_data.py` first.
 - App text drafts (About, Help, onboarding) are in `docs/app-text-for-review.md` for Nikhil's OK before TestFlight.
