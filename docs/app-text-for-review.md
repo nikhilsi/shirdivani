@@ -51,7 +51,10 @@ H1 to H3 follow AmritBani's approved entries, with the names changed.
 |---|---|
 | Heading under the bar | Shri Sai Satcharitra |
 | Bar title | ShirdiVani |
-| Today's parayan and Random passage rows, until step 8 | Not built yet (test builds only; the rows go live in step 8) |
+| Today's parayan row, with no parayan | Today's parayan · Start a parayan · Saptah, Thursday to Thursday, or a chapter a day (built, step 8) |
+| Today's parayan row, while one runs | Today's parayan · *today's readings, such as Chapters XIV to XXII* · *the schedule* · Day *n* of *total*, for example "Saptah · Day 3 of 7" (built, step 8) |
+| Today's parayan row, once every day is read | Today's parayan · Parayan complete · *the schedule*. All *total* days are read. (built, step 8) |
+| Random passage row | Random passage · Opens the book at a random paragraph and plays it. (built, step 8; shown only when the build has recordings) |
 | Continue row, once the reader sets a place | Continue · *the chapter line, such as Chapter XI* · *the chapter's title* |
 | Chapter rows | *the number* · *the draft title from data/text/titles.json* |
 
@@ -70,6 +73,37 @@ H1 to H3 follow AmritBani's approved entries, with the names changed.
 | The bundled book is missing | The book is missing from this build. |
 | The bundled book can't be read | The book couldn't be read: *the system's reason* |
 | A chapter can't be read | This chapter couldn't be read. |
+
+## Parayan (step 8)
+
+Built Dec 1 (step 8, #684), as drafts. The screen opens from Today's parayan on the home screen.
+
+| Where | Text | State |
+|---|---|---|
+| The screen's title | Parayan | built |
+| Choosing: the section | Schedule | built |
+| Schedule names | Saptah, 7 days / Thursday to Thursday, 8 days / A chapter a day, 48 days | built, draft |
+| Under Saptah | The book in seven days, starting on any day. The days follow the Sansthan's Hindi edition. | built, draft |
+| Under Thursday to Thursday | Starts on a Thursday, Baba's day. The same seven days, then the Epilogue again on day 8. | built, draft |
+| Under A chapter a day | One reading a day. Devotees call it the 51-day parayan. This English book joins three pairs of chapters, so it takes 48 days. | built, draft (spec 8, question 5) |
+| The start day | Start day · *a date*. Thursday to Thursday offers Thursdays only: the last one and the next four, for example "Thursday, Dec 3" | built |
+| Under the start day | The dates are a guide. If you miss a day, the next day waits for you. | built, draft |
+| The button | Start | built |
+| Running: the heading | *the schedule's name* · Started *weekday, month day* · Day *n* of *total* | built, draft |
+| Running: today's section | Today: Day *n* · *weekday, month day* | built, draft |
+| Today's place, when it's in one of today's readings | Continue · *the chapter line* · *the sentence's first words* | built, as on the home screen |
+| Today's readings | *the chapter line* · *the title* (the Epilogue shows its name once) | built |
+| The button under today | Mark read | built, draft |
+| Mark read asks | Mark Day *n* read? · Mark read · Cancel | built, draft |
+| Under today | Play reads today's chapters and stops at the end of the day. If you read without listening, tap Mark read. | built, draft |
+| The days section | Days | built |
+| Each day | Day *n* · *short weekday, month day* · *its readings, such as Chapters I to VI, Chapters XLIII to L and the Epilogue, The Epilogue, Chapter XI* · Today (on today's row) | built, draft |
+| VoiceOver value on a day that's done | Read | built, draft |
+| Stop | Stop this parayan · under it: One parayan runs at a time. | built, draft |
+| Stop asks | Stop this parayan? · The days you have read and your place in it are forgotten. · Stop parayan · Cancel | built, draft |
+| Once every day is read | All *total* days are read. · Start another parayan | built, draft |
+
+Help (H8, H9) and the onboarding page about parayan (O2) above are still drafts for step 9, which builds Help, About and onboarding (#685).
 
 ## The player (step 5)
 

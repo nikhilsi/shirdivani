@@ -6,7 +6,8 @@ import UIKit
 /// PlaybackService, keeping the fixes its reviews found.
 ///
 /// - A Play starts a playlist: the chapter chosen and every chapter after it, so a chapter plays into the next to
-///   the end of the book. The AVQueuePlayer holds only the chapter playing and the next one, so the next is
+///   the end of the book. A parayan's play runs to the end of today's readings and stops, and its last chapter
+///   playing to the end marks the day done (spec 3.5). The AVQueuePlayer holds only the chapter playing and the next one, so the next is
 ///   buffered before this one ends. A chapter's timings load as it comes up.
 /// - The unit being read follows the audio clock and goes to NowReading, which the reader highlights.
 /// - The lock screen, Control Center and headphones show the chapter with the photograph of Baba, and can play,
@@ -84,6 +85,9 @@ final class PlaybackService {
     @ObservationIgnored private var currentItem: AVPlayerItem?
     @ObservationIgnored private var queuedItem: AVPlayerItem?
     @ObservationIgnored private var baseURL = ""
+    /// The readings this play runs through: the book, or today's for a parayan (ParayanLogic.playOrder). Kept so a
+    /// change of voice rebuilds the same playlist.
+    @ObservationIgnored private var order: [String] = []
     /// The book reached its end. Nothing is saved until something plays again.
     @ObservationIgnored private var finished = false
     @ObservationIgnored private var wasPlayingBeforeInterruption = false
@@ -155,7 +159,7 @@ final class PlaybackService {
     /// Play on a chapter's bar: resume this chapter when it's loaded for the same place; else start it at that
     /// place when the place is in this chapter, or at its top.
     func playChapter(_ key: String, target: PlaybackLogic.PlaceTarget = .continueReading) {
-        if now?.key == key, placeTarget == target {
+        if now?.key == key, placeTarget == target, !finished {
             play()
             return
         }
@@ -173,7 +177,7 @@ final class PlaybackService {
     /// Tap a sentence (spec 3.3): play from it, or from the next lit unit. A chapter with no timings can't play
     /// from a sentence: say so, rather than restart it from the top (player review finding 10).
     func play(chapter key: String, fromUnit unit: String, target: PlaybackLogic.PlaceTarget = .continueReading) {
-        if now?.key == key, placeTarget == target {
+        if now?.key == key, placeTarget == target, !finished {
             guard let start = PlaybackLogic.startTime(fromUnit: unit, in: entries) else {
                 showNote(String(localized: "This sentence can't be played on its own."))
                 return
@@ -202,7 +206,7 @@ final class PlaybackService {
     func changeVoice(to id: String?) {
         settings.voice = id
         guard let now, let first = items.first else { return }
-        var rebuilt = playlistItems(from: first.key)
+        var rebuilt = playlistItems(from: first.key, order: order)
         guard let i = rebuilt.firstIndex(where: { $0.key == now.key }) else { return }
         let wasPlaying = isPlaying
         if rebuilt[i].file == now.file {
@@ -232,7 +236,36 @@ final class PlaybackService {
         updateNowPlaying()
     }
 
+    /// A random passage (spec 3.6): a body paragraph picked at random from the whole book, every one equally
+    /// likely, whose first sentence is lit in the voice that would play its chapter. It plays from there on into
+    /// the next chapters, as any play does, and writes no place: Continue and the parayan's place stay put. Returns
+    /// where it starts, for the screen to open there; nil when nothing can play.
+    func playRandomPassage() -> PassageStart? {
+        var starts: [PassageStart] = []
+        for key in bookOrder {
+            guard let voice = playlistVoice(for: key), let chapter = data.chapter(key: key) else { continue }
+            starts += ParayanLogic.passageStarts(in: chapter, entries: data.timings(voice: voice.id, key: key))
+                .map { PassageStart(key: key, unit: $0) }
+        }
+        guard let pick = starts.randomElement() else { return nil }
+        play(chapter: pick.key, fromUnit: pick.unit, target: .nowhere)
+        return pick
+    }
+
+    /// The parayan's day was marked read, or the parayan stopped. A play of it carries on to the end of its
+    /// readings, but writes no place and finishes no day, so it can't put a place back into a day that's done.
+    func detach(fromParayan id: String) {
+        if placeTarget == .parayan(id) { placeTarget = .nowhere }
+    }
+
     #if DEBUG
+    /// Test aid: the places, for a test's log.
+    var placesForTests: String {
+        let p = settings.parayan.map { "\($0.schedule.rawValue) day \($0.daysDone + 1), \($0.daysDone) done" } ?? "none"
+        return "continue \(settings.continuePlace.map { "\($0.unit)@\(Int($0.seconds ?? -1))" } ?? "-"), "
+            + "parayan places \(settings.parayanPlaces.values.map { "\($0.unit)@\(Int($0.seconds ?? -1))" }), parayan \(p), "
+            + "target \(placeTarget)"
+    }
     /// Test aid: play silently, so a simulator test doesn't play out of the Mac's speakers.
     func muteForTests() { player.isMuted = true }
     /// Test aid: the playlist as "key:voice", the chapter playing marked with *, for a test's log.
@@ -240,6 +273,9 @@ final class PlaybackService {
         items.enumerated().prefix(index + 3).map { "\($0.element.key):\($0.element.voice.id)\($0.offset == index ? "*" : "")" }.joined(separator: " ")
     }
     #endif
+
+    /// The book's readings in order.
+    private var bookOrder: [String] { data.index?.chapters.map(\.key) ?? [] }
 
     private func playlistVoice(for key: String) -> Voice? {
         PlaybackLogic.voice(for: key, in: voiceOrder)
@@ -259,23 +295,24 @@ final class PlaybackService {
 
     // MARK: Loading
 
-    /// The book from `key` to its end, each chapter in the chosen voice, the default or the backup.
-    private func playlistItems(from key: String) -> [Item] {
-        guard let index = data.index else { return [] }
-        return PlaybackLogic.playlist(from: key, order: index.chapters.map(\.key), voices: voiceOrder).compactMap { e in
+    /// The readings in `order` from `key` to its end, each chapter in the chosen voice, the default or the backup.
+    private func playlistItems(from key: String, order: [String]) -> [Item] {
+        PlaybackLogic.playlist(from: key, order: order, voices: voiceOrder).compactMap { e in
             guard let file = e.voice.readings[e.key], let s = data.summary(key: e.key) else { return nil }
             return Item(key: e.key, chapterLine: s.chapterLine, title: s.title, voice: e.voice, file: file, entries: [])
         }
     }
 
-    /// Load the book from `key` to its end, start where `startAt` says in the first chapter, and play. The place
-    /// written from now on is `target`'s.
-    private func load(from key: String, target: PlaybackLogic.PlaceTarget, at startAt: (Item) -> Double) {
+    /// Load the readings from `key` to the end of the book (for a parayan, to the end of today's readings), start
+    /// where `startAt` says in the first chapter, and play. The place written from now on is `target`'s.
+    private func load(from key: String, target asked: PlaybackLogic.PlaceTarget, at startAt: (Item) -> Double) {
         guard let catalog = data.voices, !voiceOrder.isEmpty else { return }
-        savePlace(on: .load)        // where the old play was, if it was playing
-        let newItems = playlistItems(from: key)
+        let (target, newOrder) = ParayanLogic.play(from: key, target: asked, parayan: settings.parayan, book: bookOrder)
+        let newItems = playlistItems(from: key, order: newOrder)
         guard !newItems.isEmpty else { return }
+        savePlace(on: .load)        // where the old play was, if it was playing
         baseURL = catalog.baseUrl
+        order = newOrder
         items = newItems
         self.index = 0
         placeTarget = target
@@ -553,12 +590,16 @@ final class PlaybackService {
         updateNowPlaying()
     }
 
-    /// The book's last chapter ended. A finished book starts from the top next time, as a finished bani does
-    /// in AmritBani.
+    /// The playlist's last chapter ended: the book's, or the last of a parayan's day. A finished book starts from
+    /// the top next time, as a finished bani does in AmritBani. A parayan's day is done when that chapter is
+    /// today's last, and the next day starts at its top (spec 3.5).
     private func reachedEnd() {
         player.pause()      // the queue is empty, but AVQueuePlayer keeps its rate (AmritBani re-review, finding 1)
         isPlaying = false
         finished = true
+        if case .parayan(let id) = placeTarget, let p = settings.parayan, p.id == id, let key = now?.key {
+            settings.parayan = ParayanLogic.dayEnded(p, lastChapter: key, days: ParayanLogic.days(p.schedule, order: bookOrder))
+        }
         currentItem = nil
         queuedItem = nil
         settings.setPlace(nil, for: placeTarget)

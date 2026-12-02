@@ -24,8 +24,11 @@ struct ChapterView: View {
     let nowReading: NowReading
     let playback: PlaybackService
     /// The place this screen reads and writes: Continue for daily reading, a parayan's own place for a parayan
-    /// day, none for a random passage (spec 3.4, 3.6; step 8 sets the other two).
+    /// day, none for a random passage (spec 3.4, 3.5, 3.6).
     var placeTarget: PlaybackLogic.PlaceTarget = .continueReading
+    /// Where to open when it isn't at a place: a random passage opens at the paragraph it plays, Follow on or off
+    /// (spec 3.6).
+    var startUnit: String? = nil
 
     @AppStorage("followAlong") private var follow = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -124,7 +127,7 @@ struct ChapterView: View {
             }
             .environment(\.openURL, OpenURLAction { url in
                 guard let id = ReaderLogic.unitID(from: url) else { return .systemAction }
-                nowReading.playFrom?(shown, id)
+                nowReading.playFrom?(shown, id, placeTarget)
                 return .handled
             })
             .safeAreaInset(edge: .bottom) {
@@ -317,13 +320,16 @@ struct ChapterView: View {
 
     private func open(_ proxy: ScrollViewProxy, chapter: Chapter, blocks: [ReaderBlock]) {
         opening = true
-        if followUnit != nil {
+        // A random passage's paragraph, when it's in this chapter (not in the next one the screen followed into).
+        // With Follow on, Follow finds it (it's the unit playing at first), and keeps finding the unit playing later.
+        let passage = startUnit.flatMap { u in chapter.units.contains { $0.id == u } ? u : nil }
+        if followUnit != nil, follow || passage == nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.settle) {
                 keepInView(proxy, blocks: blocks, unit: followUnit, animated: false)
             }
             return
         }
-        let start = ReaderLogic.startUnit(for: settings.place(for: placeTarget), in: chapter)
+        let start = passage ?? ReaderLogic.startUnit(for: settings.place(for: placeTarget), in: chapter)
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.settle) {
             if let start, let block = ReaderLogic.block(of: start, in: blocks) {
                 let target = ReaderLogic.openTarget(fontSize: Double(size), screenHeight: frames.screenHeight)

@@ -8,9 +8,13 @@ struct HomeView: View {
     let dataService: DataService
     let themeManager: ThemeManager
     let settings: AppSettings
+    /// Random passage: plays from a random paragraph and opens the book there (spec 3.6).
+    let onRandomPassage: () -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .largeTitle) private var headingSize: CGFloat = 30
+    /// One width for the "now" rows' icons, so their words line up.
+    @ScaledMetric(relativeTo: .title2) private var iconWidth: CGFloat = 32
 
     var theme: AppTheme { themeManager.currentTheme }
 
@@ -22,33 +26,27 @@ struct HomeView: View {
                     .listRowInsets(EdgeInsets())
             }
 
-            // What's now. The parayan and the random passage are built in step 8 (#684); until then they
-            // show where they will be, and can't be tapped.
+            // What's now: Continue, today's parayan and a random passage (spec 3.1).
             Section {
                 if let place = settings.continuePlace, let summary = dataService.summary(key: place.chapter) {
                     NavigationLink(value: Route.chapter(summary.key)) {
-                        HStack(spacing: 12) {
-                            Image(systemName: "play.circle")
-                                .font(.title2)
-                                .foregroundStyle(theme.accentColor)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Continue")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(theme.accentColor)
-                                Text(verbatim: summary.chapterLine)
-                                    .font(.headline)
-                                    .foregroundStyle(theme.primaryTextColor)
-                                Text(verbatim: continueWords(place) ?? summary.title)
-                                    .font(.footnote)
-                                    .foregroundStyle(theme.secondaryTextColor)
-                                    .lineLimit(1)
-                            }
-                        }
-                        .padding(.vertical, 2)
+                        nowRow(icon: "play.circle", caption: String(localized: "Continue"), headline: summary.chapterLine,
+                               footnote: continueWords(place) ?? summary.title, footnoteLines: 1)
                     }
                 }
-                comingRow(icon: "calendar", title: String(localized: "Today's parayan"))
-                comingRow(icon: "shuffle", title: String(localized: "Random passage"))
+                NavigationLink(value: Route.parayan) {
+                    nowRow(icon: "calendar", caption: String(localized: "Today's parayan"),
+                           headline: parayanLines.headline, footnote: parayanLines.footnote)
+                }
+                // Only with recordings: a random passage plays (spec 3.6).
+                if dataService.voices != nil {
+                    Button(action: onRandomPassage) {
+                        nowRow(icon: "shuffle", caption: nil, headline: String(localized: "Random passage"),
+                               footnote: String(localized: "Opens the book at a random paragraph and plays it."))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
             }
             .listRowBackground(theme.cardBackgroundColor)
 
@@ -107,20 +105,44 @@ struct HomeView: View {
             .flatMap(ReaderLogic.continueWords)
     }
 
-    /// A row for something not built yet: shown in its place, greyed, not a link.
-    private func comingRow(icon: String, title: String) -> some View {
+    /// The parayan row's words: today's readings and the day, a finished parayan, or the invitation to start one.
+    private var parayanLines: (headline: String, footnote: String) {
+        guard let p = settings.parayan else {
+            return (String(localized: "Start a parayan"), String(localized: "Saptah, Thursday to Thursday, or a chapter a day"))
+        }
+        let days = ParayanLogic.days(p.schedule, order: index.chapters.map(\.key))
+        let name = ParayanView.shortName(p.schedule)
+        guard let today = ParayanLogic.today(p, days: days) else {
+            return (String(localized: "Parayan complete"), String(localized: "\(name). All \(days.count) days are read."))
+        }
+        return (ParayanLogic.chaptersLine(today.keys), String(localized: "\(name) · Day \(today.number) of \(days.count)"))
+    }
+
+    /// A row in the "now" section, laid out as Continue is: an icon, a small caption, a headline and a footnote.
+    /// At the accessibility text sizes the icon goes, so the words keep the width (as the chapter rows give it).
+    private func nowRow(icon: String, caption: String?, headline: String, footnote: String, footnoteLines: Int? = nil) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: icon)
-                .font(.title3)
-                .foregroundStyle(theme.secondaryTextColor)
-                .frame(width: 28)
-            Text(verbatim: title)
-                .font(.headline)
-                .foregroundStyle(theme.secondaryTextColor)
-            Spacer()
-            Text("Not built yet")
-                .font(.caption)
-                .foregroundStyle(theme.secondaryTextColor)
+            if !typeSize.isAccessibilitySize {
+                Image(systemName: icon)
+                    .font(.title2)
+                    .foregroundStyle(theme.accentColor)
+                    .frame(width: iconWidth)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                if let caption {
+                    Text(verbatim: caption)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(theme.accentColor)
+                }
+                Text(verbatim: headline)
+                    .font(.headline)
+                    .foregroundStyle(theme.primaryTextColor)
+                Text(verbatim: footnote)
+                    .font(.footnote)
+                    .foregroundStyle(theme.secondaryTextColor)
+                    .lineLimit(footnoteLines.map { typeSize.isAccessibilitySize ? $0 + 1 : $0 })
+            }
+            Spacer(minLength: 0)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)

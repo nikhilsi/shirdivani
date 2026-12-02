@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Reading settings, the chosen voice and the places, saved in UserDefaults (spec 3.2, 3.4). The parayan screens
-/// arrive with step 8; the player already reads and writes their places.
+/// Reading settings, the chosen voice, the places and the parayan running, saved in UserDefaults (spec 3.2, 3.4,
+/// 3.5).
 @Observable
 class AppSettings {
     var fontSize: Double {
@@ -35,24 +35,52 @@ class AppSettings {
         }
     }
 
-    /// The place a play writes to (PlaybackLogic.PlaceTarget).
-    func place(for target: PlaybackLogic.PlaceTarget) -> ContinuePlace? {
-        switch target {
-        case .continueReading: continuePlace
-        case .parayan(let id): parayanPlaces[id]
-        case .nowhere: nil
+    /// The parayan running, if any (spec 3.5). One at a time.
+    var parayan: Parayan? {
+        didSet {
+            if let parayan, let data = try? JSONEncoder().encode(parayan) {
+                UserDefaults.standard.set(data, forKey: "parayan")
+            } else {
+                UserDefaults.standard.removeObject(forKey: "parayan")
+            }
         }
     }
 
+    private var places: PlaybackLogic.Places {
+        PlaybackLogic.Places(continuePlace: continuePlace, parayanPlaces: parayanPlaces)
+    }
+
+    /// The place a play writes to (PlaybackLogic.PlaceTarget).
+    func place(for target: PlaybackLogic.PlaceTarget) -> ContinuePlace? {
+        places.place(for: target)
+    }
+
+    /// Moves only the target's place (PlaybackLogic.Places), and saves only what changed.
     func setPlace(_ place: ContinuePlace?, for target: PlaybackLogic.PlaceTarget) {
-        switch target {
-        case .continueReading:
-            if continuePlace != place { continuePlace = place }
-        case .parayan(let id):
-            if parayanPlaces[id] != place { parayanPlaces[id] = place }
-        case .nowhere:
-            break
-        }
+        var changed = places
+        changed.set(place, for: target)
+        if changed.continuePlace != continuePlace { continuePlace = changed.continuePlace }
+        if changed.parayanPlaces != parayanPlaces { parayanPlaces = changed.parayanPlaces }
+    }
+
+    /// Start a parayan (spec 3.5). It replaces any parayan running, and the old one's place goes with it.
+    func startParayan(_ schedule: ParayanSchedule, start: Date) {
+        parayanPlaces = [:]
+        parayan = Parayan(id: UUID().uuidString, schedule: schedule, start: ParayanLogic.dayString(start))
+    }
+
+    /// Stop the parayan running: its days done and its place are forgotten.
+    func stopParayan() {
+        parayan = nil
+        parayanPlaces = [:]
+    }
+
+    /// Mark read: today is done (spec 3.5). The parayan's place goes too, so the next day starts at its top, even
+    /// on Thursday to Thursday, where day 8 reads day 7's last reading again.
+    func markParayanDayRead(days: [ParayanDay]) {
+        guard let p = parayan else { return }
+        parayan = ParayanLogic.markRead(p, days: days)
+        setPlace(nil, for: .parayan(p.id))
     }
 
     /// Dynamic Type scale factor, set from ContentView's @ScaledMetric. Not saved.
@@ -78,5 +106,6 @@ class AppSettings {
         voice = defaults.string(forKey: "voice")
         parayanPlaces = defaults.data(forKey: "parayanPlaces")
             .flatMap { try? JSONDecoder().decode([String: ContinuePlace].self, from: $0) } ?? [:]
+        parayan = defaults.data(forKey: "parayan").flatMap { try? JSONDecoder().decode(Parayan.self, from: $0) }
     }
 }

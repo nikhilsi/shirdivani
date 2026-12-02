@@ -170,6 +170,30 @@ nonisolated enum PlaybackLogic {
         case nowhere
     }
 
+    /// The places a play or the reader can write: Continue and each running parayan's own (spec 3.4). AppSettings
+    /// keeps them; this says which one a write moves, so a test can check the others stay put.
+    struct Places: Equatable {
+        var continuePlace: ContinuePlace?
+        var parayanPlaces: [String: ContinuePlace]
+
+        func place(for target: PlaceTarget) -> ContinuePlace? {
+            switch target {
+            case .continueReading: continuePlace
+            case .parayan(let id): parayanPlaces[id]
+            case .nowhere: nil
+            }
+        }
+
+        /// Only the target's place moves. A random passage (nowhere) moves none (spec 3.6).
+        mutating func set(_ place: ContinuePlace?, for target: PlaceTarget) {
+            switch target {
+            case .continueReading: continuePlace = place
+            case .parayan(let id): parayanPlaces[id] = place
+            case .nowhere: break
+            }
+        }
+    }
+
     /// What can make the player write its place.
     enum PlaceEvent {
         case tick, pause, interruption, headphonesOut, streamFailed, background, chapterEnded, load, jump

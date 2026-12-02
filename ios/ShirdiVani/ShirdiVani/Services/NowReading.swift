@@ -15,10 +15,11 @@ final class NowReading {
     /// reader doesn't save one there, even while a dark unit plays and nothing is lit (spec 3.4).
     var loadedChapter: String?
 
-    /// "Play from here": called with a chapter key and a unit ID when a sentence is tapped. Nil until the
-    /// player exists; while it is nil the sentences aren't links. Observed, so a chapter already on screen
-    /// turns its sentences into links when the player sets it (reader review finding 9).
-    var playFrom: ((_ chapter: String, _ unit: String) -> Void)?
+    /// "Play from here": called with a chapter key, a unit ID and the screen's place target when a sentence is
+    /// tapped, so a tap in a parayan's chapter or a random passage writes where that screen's play writes (step 8).
+    /// Nil until the player exists; while it is nil the sentences aren't links. Observed, so a chapter already on
+    /// screen turns its sentences into links when the player sets it (reader review finding 9).
+    var playFrom: ((_ chapter: String, _ unit: String, _ target: PlaybackLogic.PlaceTarget) -> Void)?
 
     var canPlayFrom: Bool { playFrom != nil }
 
