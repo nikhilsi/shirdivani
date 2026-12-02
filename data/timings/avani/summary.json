@@ -1,7 +1,7 @@
 {
  "voice": "avani",
- "units": 6024,
- "passed": 5928,
+ "units": 6023,
+ "passed": 5927,
  "pass_rate": 0.9841,
  "good_word_cost": 0.45,
  "min_matched_share": 0.4,
@@ -36,10 +36,10 @@
   },
   {
    "chapter": "5",
-   "units": 188,
-   "passed": 188,
+   "units": 187,
+   "passed": 187,
    "pass_rate": 1.0,
-   "text": "34387606ad196b84"
+   "text": "ca042cc596945032"
   },
   {
    "chapter": "6",

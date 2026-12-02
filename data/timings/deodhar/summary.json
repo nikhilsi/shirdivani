@@ -1,7 +1,7 @@
 {
  "voice": "deodhar",
- "units": 6024,
- "passed": 5931,
+ "units": 6023,
+ "passed": 5930,
  "pass_rate": 0.9846,
  "good_word_cost": 0.45,
  "min_matched_share": 0.4,
@@ -36,10 +36,10 @@
   },
   {
    "chapter": "5",
-   "units": 188,
-   "passed": 186,
-   "pass_rate": 0.9894,
-   "text": "34387606ad196b84"
+   "units": 187,
+   "passed": 185,
+   "pass_rate": 0.9893,
+   "text": "ca042cc596945032"
   },
   {
    "chapter": "6",
