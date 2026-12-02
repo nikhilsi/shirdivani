@@ -17,7 +17,7 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 | 7 (#683) | The whole book: chapter into chapter, voice picker, downloads, CarPlay check | Done Dec 1: Nikhil approved (5/5). The CarPlay check moved to step 11's phone walk |
 | 8 (#684) | Parayan schedules and the random passage | Built, reviewed and fixed Dec 1 (54aa44a; [answers](docs/reviews/2026-12-01-parayan-review.md)). Nikhil chose (b): a day counts only from the parayan screen, with Mark unread. On his iPhone, waiting for his look |
 | 9 (#685) | Help, About, onboarding text, favorites, share card | Built, reviewed and fixed Dec 1 (a231ea5; [answers](docs/reviews/2026-12-01-step9-review.md)). On his iPhone. Left: Nikhil reads all app text once (docs/app-text-for-review.md); the app icon (he narrowed it to the lamp or the photo with the lamp) |
-| 10 (#686) | Website at shirdivani.app | To do |
+| 10 (#686) | Website at shirdivani.app | Done Dec 1: live on GitHub Pages (omsparkllc/shirdivani-site, from ~/src/gh/shirdivani-site) with HTTPS enforced; DNS in the OmSpark Cloudflare account; Google Analytics G-9L0F1SES4T; landing and support text approved by Nikhil |
 | 11 (#687) | Breaker pass, phone walk, TestFlight | To do |
 
 ## Decided (Nov 30 and Dec 1)
@@ -44,9 +44,9 @@ The spec ([docs/spec.md](docs/spec.md)) is approved (Dec 1). It was revised afte
 
 ## Next
 
-1. Nikhil tries steps 8 and 9 on his phone, picks the icon, and reads the app text once.
-2. The icon into the app (AppIcon set is empty today); its source goes in design/icon/.
-3. Step 10 (#686): the website at shirdivani.app.
+1. Phone round 1 on Nikhil's iPhone (Dec 2 morning): steps 8 and 9, the voices and the icon, in AmritBani's test-page pattern (tools/phone-test/, docs/phone-tests/round-N.json, results in docs/phone-tests/results.md; card ids start at T1).
+2. The app text read-through (docs/app-text-for-review.md) for Nikhil's OK, with the hedging lines cut first (About's "It is in the public domain", "Every change is listed in ShirdiVani's public code").
+3. Step 11 (#687): the breaker pass, then the phone walk with CarPlay, then TestFlight.
 
 ## Notes for later steps
 
