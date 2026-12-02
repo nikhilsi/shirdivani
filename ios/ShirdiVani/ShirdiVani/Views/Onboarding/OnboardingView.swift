@@ -33,7 +33,7 @@ struct OnboardingView: View {
         OnboardingPage(
             icon: "calendar",
             title: String(localized: "Parayan"),
-            description: String(localized: "Pick a 7-day saptah, Thursday to Thursday, or a chapter a day. The home screen shows today's chapters. You can also open the book at a random passage.")
+            description: String(localized: "Pick a 7-day saptah, Thursday to Thursday in 8 days, or a chapter a day. The home screen shows today's chapters. You can also open the book at a random passage.")
         ),
         OnboardingPage(
             icon: "gearshape.fill",

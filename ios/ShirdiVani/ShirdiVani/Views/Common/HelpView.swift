@@ -30,7 +30,7 @@ struct HelpView: View {
         HelpItem(
             icon: "calendar",
             title: String(localized: "Parayan"),
-            description: String(localized: "Pick a schedule and a start day. Today's chapters show on the home screen. Play them from the parayan screen, or tap Mark read if you read without listening. To take back the latest day, tap Mark unread under it.")
+            description: String(localized: "Pick a schedule and a start day. Today's chapters show on the home screen. A day counts as read when its last chapter plays to the end from the parayan screen, or when you tap Mark read. Mark unread under the latest day takes it back.")
         ),
         HelpItem(
             icon: "shuffle",
@@ -40,7 +40,7 @@ struct HelpView: View {
         HelpItem(
             icon: "heart",
             title: String(localized: "Favorites and sharing"),
-            description: String(localized: "Touch and hold a paragraph. Choose a sentence to keep in Favorites or to share as a picture. The heart at the top right opens your Favorites.")
+            description: String(localized: "Touch and hold a paragraph. Choose a sentence to keep in Favorites or to share as a picture. The heart at the top right opens your Favorites. To remove one, swipe it left there, or choose it again under Favorites.")
         ),
         HelpItem(
             icon: "arrow.down.circle",

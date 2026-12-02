@@ -52,7 +52,7 @@ struct AboutView: View {
                 linkRow(String(localized: "The photograph on Wikimedia Commons"), url: "https://commons.wikimedia.org/wiki/File:Shirdi_sai2.jpg")
 
                 divider
-                section(String(localized: "Privacy"), String(localized: "ShirdiVani does not collect anything about you. Your settings and your place in the book stay on your phone. The app uses the internet only for recordings."))
+                section(String(localized: "Privacy"), String(localized: "ShirdiVani does not collect anything about you. Your settings, your favorites and your place in the book stay on your phone. The app uses the internet only for recordings."))
 
                 divider
                 linkRow(String(localized: "Write to us: support@shirdivani.app"), url: "mailto:support@shirdivani.app")

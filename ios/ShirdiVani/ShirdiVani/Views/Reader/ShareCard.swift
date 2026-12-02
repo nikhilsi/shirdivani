@@ -1,3 +1,4 @@
+import LinkPresentation
 import SwiftUI
 
 /// A sentence to share: the card as an image, and the same words as text (spec 3.7; AmritBani's ShareItem).
@@ -5,6 +6,9 @@ struct ShareItem: Identifiable {
     let id = UUID()
     let image: UIImage?
     let text: String
+    /// The share sheet's heading over the card: where the sentence is, the chapter first, since a long heading is
+    /// cut short at its end.
+    var title: String = ""
 
     @MainActor
     static func make(unit: TextUnit, chapterLine: String, theme: AppTheme) -> ShareItem {
@@ -14,7 +18,8 @@ struct ShareItem: Identifiable {
         let text = FavoritesLogic.shareText(unit, chapterLine: chapterLine,
                                             bookName: String(localized: "Shri Sai Satcharitra"),
                                             sharedFrom: String(localized: "Shared from ShirdiVani"))
-        return ShareItem(image: renderer.uiImage, text: text)
+        return ShareItem(image: renderer.uiImage, text: text,
+                         title: String(localized: "\(chapterLine), Shri Sai Satcharitra"))
     }
 }
 
@@ -53,16 +58,41 @@ struct ShareCardView: View {
     }
 }
 
-/// The system share sheet.
+/// The system share sheet. The card goes through CardSource, so the sheet's heading shows the card rather than the
+/// first words of the text (step 9 review finding 6).
 struct ShareSheet: UIViewControllerRepresentable {
     let item: ShareItem
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
         var items: [Any] = []
-        if let image = item.image { items.append(image) }
+        if let image = item.image { items.append(CardSource(image: image, title: item.title)) }
         items.append(item.text)
         return UIActivityViewController(activityItems: items, applicationActivities: nil)
     }
 
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+}
+
+/// The card for the share sheet: the image itself to every app, and the card as the sheet's preview.
+final class CardSource: NSObject, UIActivityItemSource {
+    let image: UIImage
+    let title: String
+
+    init(image: UIImage, title: String) {
+        self.image = image
+        self.title = title
+    }
+
+    func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any { image }
+
+    func activityViewController(_ activityViewController: UIActivityViewController,
+                                itemForActivityType activityType: UIActivity.ActivityType?) -> Any? { image }
+
+    func activityViewControllerLinkMetadata(_ activityViewController: UIActivityViewController) -> LPLinkMetadata? {
+        let metadata = LPLinkMetadata()
+        metadata.title = title
+        metadata.imageProvider = NSItemProvider(object: image)
+        metadata.iconProvider = NSItemProvider(object: image)
+        return metadata
+    }
 }

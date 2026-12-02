@@ -9,7 +9,7 @@ Labels and buttons that AmritBani already uses, as Nikhil approved them there, a
 | ID | State | Title | Text |
 |---|---|---|---|
 | O1 | built | ShirdiVani | Read Shri Sai Satcharitra while it is read aloud. The sentence being read is highlighted. Reading works without internet. It's free. There are no ads and no sign-in. |
-| O2 | built | Parayan | Pick a 7-day saptah, Thursday to Thursday, or a chapter a day. The home screen shows today's chapters. You can also open the book at a random passage. |
+| O2 | built | Parayan | Pick a 7-day saptah, Thursday to Thursday in 8 days, or a chapter a day. The home screen shows today's chapters. You can also open the book at a random passage. |
 | O3 | built | Settings | The gear at the top right holds your choices. Pick a theme and a text size there. ShirdiVani also follows your phone's text size. |
 
 O1 follows AmritBani's approved first page. The pages show in order O1, O2, O3 (step 9).
@@ -22,7 +22,7 @@ O1 follows AmritBani's approved first page. The pages show in order O1, O2, O3 (
 | A2 | built | The book | Govind Raghunath Dabholkar wrote Shri Sai Satcharitra in Marathi verse. Shri Sai Baba gave him the name Hemadpant. The book was published in 1930. N.V. Gunaji's English came out in 1944. |
 | A3 | built | The text | The English text comes from saibaba.org, the site of the Shirdi Sai Baba Sanstha, USA. ShirdiVani fixes typing slips and follows the wording the readers use. Every change is listed in ShirdiVani's public code. |
 | A4 | built | Readers | Each voice in the catalog, its name and where its recording comes from (the credit lines under "Voices and downloads" below). Built from the catalog, so it never names a reader or a count the app doesn't have (voices review, finding 8). |
-| A5 | built | Privacy | ShirdiVani does not collect anything about you. Your settings and your place in the book stay on your phone. The app uses the internet only for recordings. |
+| A5 | built | Privacy | ShirdiVani does not collect anything about you. Your settings, your favorites and your place in the book stay on your phone. The app uses the internet only for recordings. |
 | A6 | built | (link) | Write to us: support@shirdivani.app |
 | A7 | built | The photograph | The photograph of Shri Sai Baba was taken in Shirdi around 1915. It is in the public domain. Link: The photograph on Wikimedia Commons |
 
@@ -39,13 +39,12 @@ Below A3, a link row: saibaba.org.
 | H5 | built | Speed | Tap 1x in the player. Choose any speed from 0.25x to 2x. The voice keeps its pitch. |
 | H6 | built | Continue | ShirdiVani remembers where you stopped reading or listening. The home screen shows it under Continue. |
 | H7 | built | Voices | Tap Voice under the player to choose a reader. If a reader's recording of a chapter is incomplete, that chapter plays in the Sai Anand Foundation's reading, or in Avani Pandya's. The voice list shows which chapters. |
-| H8 | built | Parayan | Pick a schedule and a start day. Today's chapters show on the home screen. Play them from the parayan screen, or tap Mark read if you read without listening. To take back the latest day, tap Mark unread under it. |
+| H8 | built | Parayan | Pick a schedule and a start day. Today's chapters show on the home screen. A day counts as read when its last chapter plays to the end from the parayan screen, or when you tap Mark read. Mark unread under the latest day takes it back. |
 | H9 | built | Random passage | Tap Random passage on the home screen. It opens the book at a random paragraph and plays from there. Your Continue place doesn't move. |
 | H10 | built | Without the internet | A chapter is kept on your phone after it first plays. It then plays without the internet. Downloads in Settings keeps a voice's whole book. |
+| H11 | built | Favorites and sharing | Touch and hold a paragraph. Choose a sentence to keep in Favorites or to share as a picture. The heart at the top right opens your Favorites. To remove one, swipe it left there, or choose it again under Favorites. |
 
-| H11 | built | Favorites and sharing | Touch and hold a paragraph. Choose a sentence to keep in Favorites or to share as a picture. The heart at the top right opens your Favorites. |
-
-H1 to H3 follow AmritBani's approved entries, with the names changed; H5 is AmritBani's Speed entry word for word. H11 is AmritBani's "Favorites and sharing" with a paragraph and a sentence in place of a line. H8 gained its last two sentences in step 9: a day is read only when it plays from the parayan screen, and Mark unread (parayan review finding 3, Nikhil's option b).
+H1 to H3 follow AmritBani's approved entries, with the names changed; H5 is AmritBani's Speed entry word for word. H11 is AmritBani's "Favorites and sharing" with a paragraph and a sentence in place of a line. H8 says in step 9 that a day counts only when its last chapter plays to the end from the parayan screen, and that Mark unread takes the latest day back (parayan review finding 3, Nikhil's option b; step 9 review finding 9). H11 says how to remove a favorite, and A5 names favorites among what stays on the phone (finding 9). O2 names Thursday to Thursday's 8 days, so it doesn't read as one 7-day saptah run Thursday to Thursday (finding 4).
 
 The Help screen shows them in AmritBani's order, the reading first: H4, H7, H5, H8, H9, H11, H10, H6, H1, H2, H3. Its heading is "How ShirdiVani works" (AmritBani's, with the name changed).
 
@@ -156,15 +155,18 @@ Built Dec 1 (step 9, #685), as drafts. From AmritBani's touch-and-hold menu, Fav
 | Where | Text | State |
 |---|---|---|
 | Touch and hold a paragraph of one sentence (a note, the closing line) | Add to Favorites / Remove from Favorites; Share | built, AmritBani's |
-| Touch and hold a paragraph of several sentences | Favorites, then each sentence's first words with a checkmark when it's kept; Share, then each sentence's first words | built, draft |
+| Touch and hold a paragraph of several sentences | Favorites, then each sentence's first words with a checkmark when it's kept; Share, then each sentence's first words. Two sentences whose first words match get more words until they differ (step 9 review finding 7) | built, draft |
+| VoiceOver actions on a paragraph | One sentence: Add to Favorites / Remove from Favorites; Share. Several: Favorites and sharing, which opens a list titled with the chapter line, each sentence with Add to Favorites / Remove from Favorites and Share, and Done (step 9 review finding 8) | built, draft |
 | The toolbar's heart | VoiceOver: Favorites. Filled once there are favorites | built, AmritBani's |
 | The Favorites screen's title | Favorites | built, AmritBani's |
-| Each favorite | *the chapter line* · *the sentence* | built |
+| Each favorite | *the chapter line* · *the sentence*, up to four lines (step 9 review finding 5) | built |
 | Touch and hold a favorite | Share; Remove from Favorites | built, draft (AmritBani's list has swipe only) |
 | No favorites | No favorites yet · Touch and hold a paragraph. Then choose a sentence under Favorites. | built, draft; AmritBani's first line, its second with a paragraph and a sentence |
-| A favorite no longer in the text | *the chapter line, when the chapter is there* · This sentence changed when the text was updated, so it can't be shown. Swipe left to remove it. | built, draft |
+| A favorite no longer in the text | *the chapter line, when the chapter is there* · This sentence changed when the text was updated, so it can't be shown. Swipe left or touch and hold to remove it. Touch and hold, and VoiceOver's actions: Remove from Favorites (step 9 review finding 8) | built, draft |
 | The card | *the chapter line* · *the sentence* · Shri Sai Satcharitra · ShirdiVani | built; no picture (AmritBani's card has no place for one) |
 | The words sent with the card | *the sentence* / Shri Sai Satcharitra, *the chapter line* / (blank line) / Shared from ShirdiVani | built, AmritBani's "Shared from AmritBani" with the name changed |
+| The share sheet's heading, over the card | *the chapter line*, Shri Sai Satcharitra (the chapter first: the sheet cuts a long heading at its end) | built, draft (step 9 review finding 6) |
+| iOS asks before the first Save Image | ShirdiVani saves a sentence's card to your photos when you choose Save Image. | built, draft; AmritBani's "AmritBani saves a line's card to your photos when you choose Save Image." with the name and a sentence (step 9 review finding 1) |
 
 ## Kept as AmritBani has them
 

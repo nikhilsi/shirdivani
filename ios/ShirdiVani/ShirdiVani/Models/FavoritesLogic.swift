@@ -59,7 +59,26 @@ nonisolated enum FavoritesLogic {
     }
 
     /// The label for a sentence in the reader's menu: its first words.
-    static func menuLabel(_ unit: TextUnit) -> String {
-        ReaderLogic.firstWords(cardWords(unit).replacingOccurrences(of: "\n", with: " "), count: 9)
+    static func menuLabel(_ unit: TextUnit, words: Int = 9) -> String {
+        ReaderLogic.firstWords(cardWords(unit).replacingOccurrences(of: "\n", with: " "), count: words)
+    }
+
+    /// The labels for a paragraph's sentences in the menu: nine words each, and more for sentences whose labels would
+    /// otherwise read the same, until they differ or are whole (5.33 and 5.34 begin with the same ten words; step 9
+    /// review finding 7).
+    static func menuLabels(_ units: [TextUnit]) -> [String] {
+        var counts = Array(repeating: 9, count: units.count)
+        var labels = units.indices.map { menuLabel(units[$0], words: counts[$0]) }
+        for _ in 0..<200 {
+            let groups = Dictionary(grouping: units.indices, by: { labels[$0] }).values.filter { $0.count > 1 }
+            // Sentences that are whole and still read the same can't be told apart by more words.
+            let growing = groups.flatMap { $0 }.filter { labels[$0].hasSuffix("\u{2026}") }
+            if growing.isEmpty { break }
+            for i in growing {
+                counts[i] += 3
+                labels[i] = menuLabel(units[i], words: counts[i])
+            }
+        }
+        return labels
     }
 }

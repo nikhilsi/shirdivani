@@ -11,7 +11,7 @@ final class FavoritesLogicTests: XCTestCase {
         TextUnit(id: "11.2", kind: .sentence, paragraph: 2, text: "Let us now describe Sai as Sagun Brahma."),
         TextUnit(id: "11.3", kind: .sentence, paragraph: 2, text: "Why fear when I am here?"),
         TextUnit(id: "11.4", kind: .note, paragraph: 3, text: "A note."),
-        TextUnit(id: "11.5", kind: .closing, paragraph: 4, text: "Bow to Shri Sai -- Peace be to all",
+        TextUnit(id: "11.5", kind: .closing, paragraph: 4, text: "Bow to Shri Sai - Peace be to all",
                  displayParts: ["Bow to Shri Sai", "Peace be to all"]),
     ])
 
@@ -116,6 +116,51 @@ final class FavoritesLogicTests: XCTestCase {
         XCTAssertEqual(FavoritesLogic.menuLabel(long), "One two three four five six seven eight nine\u{2026}")
         XCTAssertEqual(FavoritesLogic.menuLabel(chapter11.units[3]), "Why fear when I am here?")
         XCTAssertEqual(FavoritesLogic.menuLabel(chapter11.units[5]), "Bow to Shri Sai Peace be to all")
+    }
+
+    func testMenuLabelsThatWouldMatchGetMoreWords() {
+        let a = TextUnit(id: "5.33", kind: .sentence, paragraph: 9,
+                         text: "The carts were loosened in the open court-yard of Khandoba\u{2019}s temple.")
+        let b = TextUnit(id: "5.34", kind: .sentence, paragraph: 9,
+                         text: "The carts were loosened in the open court-yard of Khandoba\u{2019}s temple, and the members of the party descended one by one.")
+        let c = TextUnit(id: "5.35", kind: .sentence, paragraph: 9, text: "Bhagat Mhalsapati saw the young Fakir.")
+        XCTAssertEqual(FavoritesLogic.menuLabel(a), FavoritesLogic.menuLabel(b))
+        let labels = FavoritesLogic.menuLabels([a, b, c])
+        XCTAssertEqual(labels[0], "The carts were loosened in the open court-yard of Khandoba\u{2019}s temple.")
+        XCTAssertEqual(labels[1], "The carts were loosened in the open court-yard of Khandoba\u{2019}s temple, and\u{2026}")
+        XCTAssertEqual(labels[2], "Bhagat Mhalsapati saw the young Fakir.")
+        XCTAssertEqual(Set(labels).count, 3)
+        // Labels that already differ keep nine words.
+        XCTAssertEqual(FavoritesLogic.menuLabels([b, c])[0], FavoritesLogic.menuLabel(b))
+    }
+
+    func testIdenticalWholeSentencesDontLoop() {
+        let a = TextUnit(id: "1.1", kind: .sentence, paragraph: 1, text: "Same words.")
+        let b = TextUnit(id: "1.2", kind: .sentence, paragraph: 1, text: "Same words.")
+        XCTAssertEqual(FavoritesLogic.menuLabels([a, b]), ["Same words.", "Same words."])
+    }
+
+    /// No paragraph in the book shows two sentences with the same label, unless the sentences are the same.
+    func testNoParagraphInTheBookHasTwoMatchingLabels() throws {
+        var url = URL(fileURLWithPath: #filePath)
+        for _ in 0..<5 { url.deleteLastPathComponent() }
+        let dir = url.appendingPathComponent("data/app")
+        guard FileManager.default.fileExists(atPath: dir.appendingPathComponent("index.json").path) else {
+            throw XCTSkip("data/app isn't built.")
+        }
+        let index = try DataFile.decode(ChapterIndex.self, at: dir.appendingPathComponent("index.json"))
+        XCTAssertEqual(index.chapters.count, 48)
+        for summary in index.chapters {
+            let chapter = try DataFile.decode(Chapter.self, at: dir.appendingPathComponent("chapters/\(summary.key).json"))
+            for (_, units) in Dictionary(grouping: chapter.units.filter { FavoritesLogic.canKeep($0.kind) }, by: \.paragraph) {
+                let labels = FavoritesLogic.menuLabels(units)
+                for (i, label) in labels.enumerated() {
+                    for j in labels.indices where j > i && labels[j] == label {
+                        XCTAssertEqual(units[i].text, units[j].text, "\(units[i].id) and \(units[j].id)")
+                    }
+                }
+            }
+        }
     }
 
     // MARK: The real book

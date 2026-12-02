@@ -17,8 +17,10 @@ import SwiftUI
 /// - While this chapter's recording plays, the screen stays awake (finding 3).
 /// - Touch and hold a paragraph to keep one of its sentences in Favorites or share it as a card (spec 3.7). A
 ///   paragraph runs to 120 words on average and some to 900, too long for a card, so the menu lists its sentences.
-/// - Opened at a favorite, the sentence is marked, and Follow holds still until this screen's own play starts, so a
-///   chapter playing elsewhere doesn't pull the page away (AmritBani review finding 15).
+/// - Opened at a favorite, the sentence is marked, and Follow holds still until this screen starts or taps a play
+///   (`startedHere`, like AmritBani's holdFollow), so a chapter playing elsewhere, or another favorite's or a random
+///   passage's play of this same chapter, doesn't pull the page away (AmritBani review finding 15; step 9 review
+///   finding 2). Its Play plays from the favorite's sentence (finding 3).
 struct ChapterView: View {
     /// The chapter the screen was opened on. The screen moves on with the player (`followed`).
     let key: String
@@ -57,6 +59,10 @@ struct ChapterView: View {
     @State private var awakeHolder = UUID()
     /// A sentence being shared (the share sheet).
     @State private var sharing: ShareItem?
+    /// On a favorite's screen: this screen has started or tapped a play (Play, Start over, a sentence). Until then a
+    /// play of this chapter for no place (another favorite's, a random passage's) isn't this screen's (step 9 review
+    /// finding 2). Other screens own any play that `isLoaded` says is theirs.
+    @State private var startedHere = false
 
     /// The chapter on screen.
     private var shown: String { followed ?? key }
@@ -69,7 +75,9 @@ struct ChapterView: View {
     private var followUnit: String? { nowReading.chapter == shown ? (nowReading.playing ?? nowReading.unit) : nil }
     /// The play loaded is this screen's own: this chapter, this screen's place, not finished (parayan review
     /// finding 1). A Continue play paused in a chapter isn't a parayan day's play of it, nor the reverse.
-    private var isLoaded: Bool { playback.isLoaded(shown, target: placeTarget) }
+    private var isLoaded: Bool { ownsPlays && playback.isLoaded(shown, target: placeTarget) }
+    /// Whether a loaded play can be this screen's: always, except on a favorite's screen before it starts a play.
+    private var ownsPlays: Bool { markUnit == nil || startedHere }
     /// Another play is playing, of another chapter or of this one for another place (the strip says which and
     /// offers to pause it).
     private var otherPlaying: Bool { playback.isPlaying && !isLoaded }
@@ -98,14 +106,14 @@ struct ChapterView: View {
         .onChange(of: playback.now?.key) { old, new in
             // This screen's play went on to the next chapter while this one was on screen: follow it. Another
             // play (Continue's, under a parayan day's screen) doesn't take this screen along (finding 1).
-            if follow, let old, old == shown, let new, new != shown, playback.isLoaded(new, target: placeTarget) {
+            if follow, ownsPlays, let old, old == shown, let new, new != shown, playback.isLoaded(new, target: placeTarget) {
                 followed = new
             }
         }
         .onChange(of: playback.jumps) { _, _ in
             // The listener moved this screen's play from this chapter (Next, Previous, the lock screen): follow it
             // even with Follow off (AmritBani sets finding 5; player review finding 2).
-            if playback.jumpedFrom == shown, let new = playback.now?.key, new != shown,
+            if ownsPlays, playback.jumpedFrom == shown, let new = playback.now?.key, new != shown,
                playback.isLoaded(new, target: placeTarget) { followed = new }
         }
         .sheet(item: $sharing) { ShareSheet(item: $0) }
@@ -148,6 +156,7 @@ struct ChapterView: View {
             }
             .environment(\.openURL, OpenURLAction { url in
                 guard let id = ReaderLogic.unitID(from: url) else { return .systemAction }
+                startedHere = true
                 nowReading.playFrom?(shown, id, placeTarget)
                 return .handled
             })
@@ -161,8 +170,11 @@ struct ChapterView: View {
                                   voice: playback.chosenVoice?.name ?? playback.voiceName(for: shown),
                                   fallback: playback.fallbackNote(for: shown),
                                   continueLine: isLoaded ? nil : continueLine(chapter),
-                                  onPlay: { playback.playChapter(shown, target: placeTarget) },
-                                  onStartOver: { playback.startOver(shown, target: placeTarget) },
+                                  onPlay: { play() },
+                                  onStartOver: {
+                                      startedHere = true
+                                      playback.startOver(shown, target: placeTarget)
+                                  },
                                   follow: $follow)
                     } else if lit != nil {
                         followBar
@@ -199,7 +211,8 @@ struct ChapterView: View {
                         .padding(.vertical, 6)
                 }
             }
-            .accessibilityAddTraits(isLit || isMarked ? .isSelected : [])
+            // Selected means "being read"; a favorite opened here has only its mark (step 9 review finding 8).
+            .accessibilityAddTraits(isLit ? .isSelected : [])
             .modifier(SentenceMenu(units: block.units.filter { FavoritesLogic.canKeep($0.kind) }, chapterLine: chapter.chapterLine,
                                    settings: settings, theme: theme, fontSize: size, sharing: $sharing))
     }
@@ -292,6 +305,18 @@ struct ChapterView: View {
             if i < units.count - 1 { text += AttributedString(" ") }
         }
         return text
+    }
+
+    /// Play on this screen's bar when its play isn't loaded. On a favorite's screen, before its own play starts, it
+    /// plays from the favorite's sentence (or the next lit one), not from the chapter's title (step 9 review finding 3).
+    private func play() {
+        if let markUnit, !startedHere, shown == key {
+            startedHere = true
+            playback.play(chapter: shown, fromUnit: markUnit, target: placeTarget)
+        } else {
+            startedHere = true
+            playback.playChapter(shown, target: placeTarget)
+        }
     }
 
     /// The saved place's first words, when this screen's place is in this chapter (the player bar offers it).

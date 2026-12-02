@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Favorite sentences, the newest first (spec 3.7; AmritBani's Favorites). A sentence opens the book there; swipe to
-/// remove one; touch and hold to share it. One whose ID is gone after a text change stays listed, marked as gone, so
-/// it can be removed (FavoritesLogic.Entry).
+/// Favorite sentences, the newest first (spec 3.7; AmritBani's Favorites). A sentence opens the book there; swipe or
+/// touch and hold to remove one; touch and hold to share it. A row shows up to four lines; the whole sentence is a tap
+/// away (step 9 review finding 5). One whose ID is gone after a text change stays listed, marked as gone, so it can be
+/// removed (FavoritesLogic.Entry), by swiping or touching and holding, or with VoiceOver's actions (finding 8).
 struct FavoritesView: View {
     let dataService: DataService
     @Bindable var settings: AppSettings
@@ -65,6 +66,7 @@ struct FavoritesView: View {
                     Text(verbatim: FavoritesLogic.cardWords(unit))
                         .font(.system(.body, design: .serif))
                         .foregroundStyle(theme.primaryTextColor)
+                        .lineLimit(4)
                 }
                 .padding(.vertical, 2)
                 .accessibilityElement(children: .combine)
@@ -81,19 +83,27 @@ struct FavoritesView: View {
                     Label("Remove from Favorites", systemImage: "heart.slash")
                 }
             }
-        case .missing(_, let chapterLine):
+        case .missing(let id, let chapterLine):
             VStack(alignment: .leading, spacing: 4) {
                 if let chapterLine {
                     Text(verbatim: chapterLine)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(theme.accentColor)
                 }
-                Text("This sentence changed when the text was updated, so it can't be shown. Swipe left to remove it.")
+                Text("This sentence changed when the text was updated, so it can't be shown. Swipe left or touch and hold to remove it.")
                     .font(.subheadline.italic())
                     .foregroundStyle(theme.secondaryTextColor)
             }
             .padding(.vertical, 2)
             .accessibilityElement(children: .combine)
+            .accessibilityAction(named: Text("Remove from Favorites")) { settings.toggleFavorite(id) }
+            .contextMenu {
+                Button(role: .destructive) {
+                    settings.toggleFavorite(id)
+                } label: {
+                    Label("Remove from Favorites", systemImage: "heart.slash")
+                }
+            }
         }
     }
 }
