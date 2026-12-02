@@ -107,7 +107,7 @@ Favorites and the share card, from AmritBani (open question 8; step 9):
 - Favorites are kept on the phone by sentence ID, the newest first, so they survive updates. The heart at the top right of every screen opens them. A favorite opens the book at its sentence, marked; like a random passage, it moves no place (3.6). One whose sentence is gone after a text change stays listed as gone until removed.
 - The card shows the chapter line, the sentence, the book's name and the app's, in the reader's theme. No picture.
 
-The app icon is designed with Nikhil, as AmritBani's was.
+**App icon** (Nikhil, Dec 1): Baba from the 1915 photograph, lifted out of it so the stone wall drops away, in the photograph's own tones on saffron that deepens toward a clay diya before him. Made by `design/icon/make_icon.py` (Apple's on-device subject lifting, then the photo's crop and tone, then the lamp), rendered to `design/icon/AppIcon-1024.png`. Chosen from seven drafts: a lamp, the dhuni, a neem leaf, the photograph, and three ways of putting the photograph with the lamp.
 
 ## 4. Data
 
