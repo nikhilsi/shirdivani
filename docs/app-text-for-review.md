@@ -2,6 +2,8 @@
 
 Drafted Dec 1, 2026 with the app shell (step 2, #678). Rule: app text gets Nikhil's OK before it ships (CenterEye writing-rules, rule 28: a title and two to four short sentences, no taglines, no payoff clauses, no marketing lines). Each entry is marked built (in the shell now, as a draft) or later (drafted for a step still to come).
 
+To cut before Nikhil's read-through (Nikhil, Dec 1, on the website draft: lines like "It is in the public domain." "feel like CYA"): A3's "Every change is listed in ShirdiVani's public code." and A7's "It is in the public domain." Credits name the source and stop.
+
 Labels and buttons that AmritBani already uses, as Nikhil approved them there, are listed once at the end and not repeated here.
 
 ## Onboarding
