@@ -15,6 +15,10 @@ import SwiftUI
 ///   the lock screen), the screen follows even with Follow off. When another chapter plays, a strip says so,
 ///   with Pause (player review finding 2).
 /// - While this chapter's recording plays, the screen stays awake (finding 3).
+/// - Touch and hold a paragraph to keep one of its sentences in Favorites or share it as a card (spec 3.7). A
+///   paragraph runs to 120 words on average and some to 900, too long for a card, so the menu lists its sentences.
+/// - Opened at a favorite, the sentence is marked, and Follow holds still until this screen's own play starts, so a
+///   chapter playing elsewhere doesn't pull the page away (AmritBani review finding 15).
 struct ChapterView: View {
     /// The chapter the screen was opened on. The screen moves on with the player (`followed`).
     let key: String
@@ -29,6 +33,8 @@ struct ChapterView: View {
     /// Where to open when it isn't at a place: a random passage opens at the paragraph it plays, Follow on or off
     /// (spec 3.6).
     var startUnit: String? = nil
+    /// A favorite opened here: marked until this screen's own play starts (spec 3.7).
+    var markUnit: String? = nil
 
     @AppStorage("followAlong") private var follow = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -49,6 +55,8 @@ struct ChapterView: View {
     @State private var followed: String?
     /// This screen's hold on the screen staying awake (ScreenAwake).
     @State private var awakeHolder = UUID()
+    /// A sentence being shared (the share sheet).
+    @State private var sharing: ShareItem?
 
     /// The chapter on screen.
     private var shown: String { followed ?? key }
@@ -66,6 +74,11 @@ struct ChapterView: View {
     /// offers to pause it).
     private var otherPlaying: Bool { playback.isPlaying && !isLoaded }
     private var keepAwake: Bool { isLoaded && playback.isPlaying }
+    /// The favorite opened here, until this screen's own play starts.
+    private var marked: String? { isLoaded ? nil : markUnit }
+    /// Follow keeps the playing unit in view: any play of this chapter on a screen opened from the list or Continue;
+    /// on a screen opened at a passage or a favorite, only its own play, so another play holds still (finding 15).
+    private var followsPlay: Bool { startUnit == nil || isLoaded }
     /// The text size, capped so the largest accessibility sizes still draw and words don't break (finding 1).
     private var size: CGFloat { CGFloat(ReaderLogic.readerFontSize(settings.scaledFontSize)) }
 
@@ -95,6 +108,7 @@ struct ChapterView: View {
             if playback.jumpedFrom == shown, let new = playback.now?.key, new != shown,
                playback.isLoaded(new, target: placeTarget) { followed = new }
         }
+        .sheet(item: $sharing) { ShareSheet(item: $0) }
         .onChange(of: keepAwake) { _, awake in ScreenAwake.set(awake, for: awakeHolder) }
         .onAppear { ScreenAwake.set(keepAwake, for: awakeHolder) }
         .onDisappear { ScreenAwake.set(false, for: awakeHolder) }
@@ -156,8 +170,8 @@ struct ChapterView: View {
                 }
             }
             .onAppear { open(proxy, chapter: chapter, blocks: blocks) }
-            .onChange(of: followUnit) { _, id in keepInView(proxy, blocks: blocks, unit: id, animated: true) }
-            .onChange(of: follow) { _, on in if on { keepInView(proxy, blocks: blocks, unit: followUnit, animated: true) } }
+            .onChange(of: followUnit) { _, id in if followsPlay { keepInView(proxy, blocks: blocks, unit: id, animated: true) } }
+            .onChange(of: follow) { _, on in if on, followsPlay { keepInView(proxy, blocks: blocks, unit: followUnit, animated: true) } }
             .onDisappear { savePlace(chapter: chapter, blocks: blocks) }
             .onChange(of: scenePhase) { _, phase in
                 if phase != .active { savePlace(chapter: chapter, blocks: blocks) }
@@ -170,20 +184,24 @@ struct ChapterView: View {
     @ViewBuilder
     private func blockView(_ block: ReaderBlock, chapter: Chapter) -> some View {
         let isLit = lit.map(block.contains) ?? false
+        let isMarked = !isLit && (marked.map(block.contains) ?? false)
         content(block, chapter: chapter)
             .frame(maxWidth: .infinity, alignment: block.kind == .title || block.kind == .closing ? .center : .leading)
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .background(RoundedRectangle(cornerRadius: 8).fill(isLit && !block.flows ? theme.highlightColor : Color.clear))
             .overlay(alignment: .leading) {
-                if isLit {
+                // The block being read gets the bar; a favorite opened here, AmritBani's thinner mark.
+                if isLit || isMarked {
                     RoundedRectangle(cornerRadius: 2)
-                        .fill(theme.highlightBarColor)
-                        .frame(width: 4)
+                        .fill(isLit ? theme.highlightBarColor : theme.secondaryTextColor)
+                        .frame(width: isLit ? 4 : 2)
                         .padding(.vertical, 6)
                 }
             }
-            .accessibilityAddTraits(isLit ? .isSelected : [])
+            .accessibilityAddTraits(isLit || isMarked ? .isSelected : [])
+            .modifier(SentenceMenu(units: block.units.filter { FavoritesLogic.canKeep($0.kind) }, chapterLine: chapter.chapterLine,
+                                   settings: settings, theme: theme, fontSize: size, sharing: $sharing))
     }
 
     @ViewBuilder
@@ -263,6 +281,9 @@ struct ChapterView: View {
                 piece.backgroundColor = theme.highlightColor
                 piece.foregroundColor = theme.primaryTextColor
                 piece.underlineStyle = Text.LineStyle(pattern: .solid, color: theme.highlightBarColor)
+            } else if unit.id == marked {
+                // The favorite opened here: underlined, without the highlight that means "being read".
+                piece.underlineStyle = Text.LineStyle(pattern: .solid, color: theme.accentColor)
             }
             if nowReading.canPlayFrom {
                 piece.link = ReaderLogic.unitURL(unit.id)
@@ -330,7 +351,7 @@ struct ChapterView: View {
         // A random passage's paragraph, when it's in this chapter (not in the next one the screen followed into).
         // With Follow on, Follow finds it (it's the unit playing at first), and keeps finding the unit playing later.
         let passage = startUnit.flatMap { u in chapter.units.contains { $0.id == u } ? u : nil }
-        if followUnit != nil, follow || passage == nil {
+        if followUnit != nil, (follow && followsPlay) || passage == nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.settle) {
                 keepInView(proxy, blocks: blocks, unit: followUnit, animated: false)
             }

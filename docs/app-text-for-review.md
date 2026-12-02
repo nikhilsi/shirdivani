@@ -9,10 +9,10 @@ Labels and buttons that AmritBani already uses, as Nikhil approved them there, a
 | ID | State | Title | Text |
 |---|---|---|---|
 | O1 | built | ShirdiVani | Read Shri Sai Satcharitra while it is read aloud. The sentence being read is highlighted. Reading works without internet. It's free. There are no ads and no sign-in. |
-| O2 | later (step 8) | Parayan | Pick a 7-day saptah, Thursday to Thursday, or a chapter a day. The home screen shows today's chapters. You can also open the book at a random passage. |
+| O2 | built | Parayan | Pick a 7-day saptah, Thursday to Thursday, or a chapter a day. The home screen shows today's chapters. You can also open the book at a random passage. |
 | O3 | built | Settings | The gear at the top right holds your choices. Pick a theme and a text size there. ShirdiVani also follows your phone's text size. |
 
-O1 follows AmritBani's approved first page. The shell shows O1 and O3 only, since parayan isn't built yet.
+O1 follows AmritBani's approved first page. The pages show in order O1, O2, O3 (step 9).
 
 ## About
 
@@ -35,15 +35,19 @@ Below A3, a link row: saibaba.org.
 | H1 | built | Going home | Tap the house at the top left of any screen. |
 | H2 | built | Themes and text size | There are four themes. They are Sattva (light), Parchment (warm), Dusk (dark) and Lotus (saffron). Set the text size in Settings. ShirdiVani also follows your phone's text size. |
 | H3 | built | Questions | Write to support@shirdivani.app. |
-| H4 | later (step 5) | Following along | Open a chapter and tap Play. The sentence being read is highlighted. The page moves with it. Tap any sentence to play from there. Turn off Follow to read ahead. |
-| H5 | later (step 5) | Speed | Tap 1x in the player. Choose any speed from 0.25x to 2x. The voice keeps its pitch. |
-| H6 | later (step 3) | Continue | ShirdiVani remembers where you stopped reading or listening. The home screen shows it under Continue. |
-| H7 | later (step 7) | Voices | Tap Voice under the player to choose a reader. If a reader's recording of a chapter is incomplete, that chapter plays in the Sai Anand Foundation's reading, or in Avani Pandya's. The voice list shows which chapters. |
-| H8 | later (step 8) | Parayan | Pick a schedule and a start day. Today's chapters show on the home screen. Tap Mark read if you read a day without listening. |
-| H9 | later (step 8) | Random passage | Tap Random passage on the home screen. It opens the book at a random paragraph and plays from there. Your Continue place doesn't move. |
-| H10 | later (step 7) | Without the internet | A chapter is kept on your phone after it first plays. It then plays without the internet. Downloads in Settings keeps a voice's whole book. |
+| H4 | built | Following along | Open a chapter and tap Play. The sentence being read is highlighted. The page moves with it. Tap any sentence to play from there. Turn off Follow to read ahead. |
+| H5 | built | Speed | Tap 1x in the player. Choose any speed from 0.25x to 2x. The voice keeps its pitch. |
+| H6 | built | Continue | ShirdiVani remembers where you stopped reading or listening. The home screen shows it under Continue. |
+| H7 | built | Voices | Tap Voice under the player to choose a reader. If a reader's recording of a chapter is incomplete, that chapter plays in the Sai Anand Foundation's reading, or in Avani Pandya's. The voice list shows which chapters. |
+| H8 | built | Parayan | Pick a schedule and a start day. Today's chapters show on the home screen. Play them from the parayan screen, or tap Mark read if you read without listening. To take back the latest day, tap Mark unread under it. |
+| H9 | built | Random passage | Tap Random passage on the home screen. It opens the book at a random paragraph and plays from there. Your Continue place doesn't move. |
+| H10 | built | Without the internet | A chapter is kept on your phone after it first plays. It then plays without the internet. Downloads in Settings keeps a voice's whole book. |
 
-H1 to H3 follow AmritBani's approved entries, with the names changed.
+| H11 | built | Favorites and sharing | Touch and hold a paragraph. Choose a sentence to keep in Favorites or to share as a picture. The heart at the top right opens your Favorites. |
+
+H1 to H3 follow AmritBani's approved entries, with the names changed; H5 is AmritBani's Speed entry word for word. H11 is AmritBani's "Favorites and sharing" with a paragraph and a sentence in place of a line. H8 gained its last two sentences in step 9: a day is read only when it plays from the parayan screen, and Mark unread (parayan review finding 3, Nikhil's option b).
+
+The Help screen shows them in AmritBani's order, the reading first: H4, H7, H5, H8, H9, H11, H10, H6, H1, H2, H3. Its heading is "How ShirdiVani works" (AmritBani's, with the name changed).
 
 ## On the home screen
 
@@ -107,7 +111,7 @@ Built Dec 1 (step 8, #684), as drafts. The screen opens from Today's parayan on 
 | Stop asks | Stop this parayan? · The days you have read and your place in it are forgotten. · Stop parayan · Cancel | built, draft |
 | Once every day is read | All *total* days are read. · Start another parayan | built, draft |
 
-Help (H8, H9) and the onboarding page about parayan (O2) above are still drafts for step 9, which builds Help, About and onboarding (#685).
+Help (H8, H9) and the onboarding page about parayan (O2) above are built in step 9 (#685), still as drafts.
 
 ## The player (step 5)
 
@@ -144,6 +148,23 @@ Help (H8, H9) and the onboarding page about parayan (O2) above are still drafts 
 The download states are AmritBani's: Download, Stop, Remove, Downloading: *x* of *y*, Waiting for Wi-Fi: *x* of *y*, *x* of *y* on this iPhone, On this iPhone, Not enough space, OK.
 
 VoiceOver also announces the problem messages and "Waiting for the internet." as they appear (finding 8). The player's other words are AmritBani's, unchanged: Continue from: *the sentence's first words*, Start over, Play, Pause, Speed, Follow, Follow along, Position, Waiting for the internet., This recording is missing from the app., The recording couldn't play. Check your internet connection. Then tap Play to try again.
+
+## Favorites and sharing (step 9)
+
+Built Dec 1 (step 9, #685), as drafts. From AmritBani's touch-and-hold menu, Favorites screen and share card. A paragraph holds several sentences and runs to 120 words on average (some to 900), too long for a card, so the menu names each sentence by its first nine words.
+
+| Where | Text | State |
+|---|---|---|
+| Touch and hold a paragraph of one sentence (a note, the closing line) | Add to Favorites / Remove from Favorites; Share | built, AmritBani's |
+| Touch and hold a paragraph of several sentences | Favorites, then each sentence's first words with a checkmark when it's kept; Share, then each sentence's first words | built, draft |
+| The toolbar's heart | VoiceOver: Favorites. Filled once there are favorites | built, AmritBani's |
+| The Favorites screen's title | Favorites | built, AmritBani's |
+| Each favorite | *the chapter line* · *the sentence* | built |
+| Touch and hold a favorite | Share; Remove from Favorites | built, draft (AmritBani's list has swipe only) |
+| No favorites | No favorites yet · Touch and hold a paragraph. Then choose a sentence under Favorites. | built, draft; AmritBani's first line, its second with a paragraph and a sentence |
+| A favorite no longer in the text | *the chapter line, when the chapter is there* · This sentence changed when the text was updated, so it can't be shown. Swipe left to remove it. | built, draft |
+| The card | *the chapter line* · *the sentence* · Shri Sai Satcharitra · ShirdiVani | built; no picture (AmritBani's card has no place for one) |
+| The words sent with the card | *the sentence* / Shri Sai Satcharitra, *the chapter line* / (blank line) / Shared from ShirdiVani | built, AmritBani's "Shared from AmritBani" with the name changed |
 
 ## Kept as AmritBani has them
 

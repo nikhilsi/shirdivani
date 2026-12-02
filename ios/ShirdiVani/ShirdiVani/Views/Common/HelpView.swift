@@ -6,12 +6,52 @@ struct HelpItem {
     let description: String
 }
 
-/// How each part of the app works, in AmritBani's layout. Entries are added as each build step lands. The
-/// text is a draft for Nikhil's OK (docs/app-text-for-review.md, H1 to H3).
+/// How each part of the app works, in AmritBani's layout and order: the reading first, then the rest. The text is
+/// a draft for Nikhil's OK (docs/app-text-for-review.md, H1 to H11).
 struct HelpView: View {
     let theme: AppTheme
 
     private let items: [HelpItem] = [
+        HelpItem(
+            icon: "play.circle",
+            title: String(localized: "Following along"),
+            description: String(localized: "Open a chapter and tap Play. The sentence being read is highlighted. The page moves with it. Tap any sentence to play from there. Turn off Follow to read ahead.")
+        ),
+        HelpItem(
+            icon: "person.2",
+            title: String(localized: "Voices"),
+            description: String(localized: "Tap Voice under the player to choose a reader. If a reader's recording of a chapter is incomplete, that chapter plays in the Sai Anand Foundation's reading, or in Avani Pandya's. The voice list shows which chapters.")
+        ),
+        HelpItem(
+            icon: "speedometer",
+            title: String(localized: "Speed"),
+            description: String(localized: "Tap 1x in the player. Choose any speed from 0.25x to 2x. The voice keeps its pitch.")
+        ),
+        HelpItem(
+            icon: "calendar",
+            title: String(localized: "Parayan"),
+            description: String(localized: "Pick a schedule and a start day. Today's chapters show on the home screen. Play them from the parayan screen, or tap Mark read if you read without listening. To take back the latest day, tap Mark unread under it.")
+        ),
+        HelpItem(
+            icon: "shuffle",
+            title: String(localized: "Random passage"),
+            description: String(localized: "Tap Random passage on the home screen. It opens the book at a random paragraph and plays from there. Your Continue place doesn't move.")
+        ),
+        HelpItem(
+            icon: "heart",
+            title: String(localized: "Favorites and sharing"),
+            description: String(localized: "Touch and hold a paragraph. Choose a sentence to keep in Favorites or to share as a picture. The heart at the top right opens your Favorites.")
+        ),
+        HelpItem(
+            icon: "arrow.down.circle",
+            title: String(localized: "Without the internet"),
+            description: String(localized: "A chapter is kept on your phone after it first plays. It then plays without the internet. Downloads in Settings keeps a voice's whole book.")
+        ),
+        HelpItem(
+            icon: "bookmark",
+            title: String(localized: "Continue"),
+            description: String(localized: "ShirdiVani remembers where you stopped reading or listening. The home screen shows it under Continue.")
+        ),
         HelpItem(
             icon: "house",
             title: String(localized: "Going home"),

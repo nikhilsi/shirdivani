@@ -6,14 +6,14 @@ struct OnboardingPage {
     let description: String
 }
 
-/// First-launch pages, in AmritBani's layout. The text is a draft for Nikhil's OK
-/// (docs/app-text-for-review.md, O1 and O3; O2 about parayan joins in step 8).
+/// First-launch pages, in AmritBani's layout: what the app is, the parayan, and Settings. The text is a draft for
+/// Nikhil's OK (docs/app-text-for-review.md, O1 to O3).
 struct OnboardingView: View {
     let onComplete: () -> Void
 
     @State private var currentPage = OnboardingView.startPage
 
-    /// Test aid for debug builds: launch with "-SVOnboardingPage 1" to open on the second screen.
+    /// Test aid for debug builds: launch with "-SVOnboardingPage 1" to open on the second page.
     private static var startPage: Int {
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments
@@ -29,6 +29,11 @@ struct OnboardingView: View {
             icon: "book.closed.fill",
             title: "ShirdiVani",
             description: String(localized: "Read Shri Sai Satcharitra while it is read aloud. The sentence being read is highlighted. Reading works without internet. It's free. There are no ads and no sign\u{2011}in.")
+        ),
+        OnboardingPage(
+            icon: "calendar",
+            title: String(localized: "Parayan"),
+            description: String(localized: "Pick a 7-day saptah, Thursday to Thursday, or a chapter a day. The home screen shows today's chapters. You can also open the book at a random passage.")
         ),
         OnboardingPage(
             icon: "gearshape.fill",

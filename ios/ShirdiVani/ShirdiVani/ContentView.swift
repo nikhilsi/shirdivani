@@ -2,13 +2,15 @@ import SwiftUI
 
 /// Where a tap in the app leads.
 enum Route: Hashable {
-    case settings, help, about, voices, downloads, parayan
+    case settings, help, about, voices, downloads, parayan, favorites
     /// A chapter by its key: "11", "16-17", "E". It reads and writes Continue.
     case chapter(String)
     /// One of today's readings in the parayan with this ID: it reads and writes that parayan's own place (spec 3.5).
     case parayanChapter(String, parayan: String)
     /// A random passage: the chapter opened at the paragraph playing. It moves no place (spec 3.6).
     case passage(String, unit: String)
+    /// A favorite: the chapter opened at the sentence, marked. Like a random passage, it moves no place (spec 3.7).
+    case favorite(String, unit: String)
 }
 
 struct ContentView: View {
@@ -28,6 +30,10 @@ struct ContentView: View {
     /// Said in the Random passage row when nothing could play (finding 2), gone after a few seconds.
     @State private var randomNote: String?
     @ScaledMetric(relativeTo: .body) private var dynamicTypeBase: CGFloat = 16
+    #if DEBUG
+    /// Test aid: the share card for a unit, shown as the image a share sends ("-SVCard <unit>").
+    @State private var debugCard: String?
+    #endif
 
     var theme: AppTheme { themeManager.currentTheme }
 
@@ -60,10 +66,20 @@ struct ContentView: View {
                 destination(route)
             }
         }
-        // Every screen's toolbar can go home (AmritBani, phone test round 4).
+        // Every screen's toolbar can go home (AmritBani, phone test round 4), and its heart shows whether there are
+        // favorites.
         .environment(\.goHome, { navigationPath = NavigationPath() })
+        .environment(settings)
         .tint(theme.accentColor)
         .preferredColorScheme(themeManager.isDarkTheme ? .dark : .light)
+        #if DEBUG
+        .sheet(item: Binding(get: { debugCard.map(DebugCard.init) }, set: { debugCard = $0?.id })) { card in
+            if case .found(_, let chapterLine, let unit) = FavoritesLogic.entry(card.id, chapter: { dataService.chapter(key: $0) }),
+               let image = ShareItem.make(unit: unit, chapterLine: chapterLine, theme: theme).image {
+                Image(uiImage: image).resizable().scaledToFit().padding()
+            }
+        }
+        #endif
         .fullScreenCover(isPresented: $showOnboarding) {
             OnboardingView {
                 hasSeenOnboarding = true
@@ -94,12 +110,20 @@ struct ContentView: View {
         #if DEBUG
         .onChange(of: dataService.isLoaded) { _, loaded in
             // Test aid for debug builds: launch with "-SVOpen <screen>" to open a screen, for screenshots.
-            // Screens: settings, help, about, voices, downloads, parayan, chapter:<key>, parayanChapter:<key>. "-hasSeenOnboarding YES" skips onboarding and
+            // Screens: settings, help, about, voices, downloads, parayan, favorites, chapter:<key>, parayanChapter:<key>,
+            // favorite:<unit>. "-hasSeenOnboarding YES" skips onboarding and
             // "-selectedTheme dusk" picks a theme, through UserDefaults' launch arguments.
             // "-SVPlace <unit>" sets the Continue place, as if reading had stopped there.
             // "-SVLight <unit>" highlights a unit as if it were being read (e.g. 11.12), and "-SVTapLights YES"
             // makes a tap on a sentence highlight it, standing in for the player's "play from here" (step 5).
             let args = ProcessInfo.processInfo.arguments
+            // "-SVFavorites 11.42,2.10" sets the favorites; "-SVCard 11.42" shows that unit's share card (step 9).
+            if loaded, let i = args.firstIndex(of: "-SVFavorites"), i + 1 < args.count {
+                settings.favoriteUnits = args[i + 1].split(separator: ",").map(String.init)
+            }
+            if loaded, let i = args.firstIndex(of: "-SVCard"), i + 1 < args.count {
+                debugCard = args[i + 1]
+            }
             if loaded, let i = args.firstIndex(of: "-SVLight"), i + 1 < args.count {
                 nowReading.light(args[i + 1])
             }
@@ -186,6 +210,9 @@ struct ContentView: View {
     }
 
     #if DEBUG
+    /// The unit whose card the "-SVCard" test aid shows.
+    private struct DebugCard: Identifiable { let id: String }
+
     /// Test aid: a screen named on the command line, such as "parayan" or "parayanChapter:1".
     private func testRoute(_ name: String) -> Route? {
         let parts = name.split(separator: ":").map(String.init)
@@ -196,6 +223,8 @@ struct ContentView: View {
         case "voices": .voices
         case "downloads": .downloads
         case "parayan": .parayan
+        case "favorites": .favorites
+        case "favorite" where parts.count == 2: ReaderLogic.chapterKey(ofUnit: parts[1]).map { .favorite($0, unit: parts[1]) }
         case "chapter" where parts.count == 2: .chapter(parts[1])
         case "parayanChapter" where parts.count == 2: settings.parayan.map { .parayanChapter(parts[1], parayan: $0.id) }
         default: nil
@@ -259,6 +288,13 @@ struct ContentView: View {
         case .passage(let key, let unit):
             ChapterView(key: key, dataService: dataService, theme: theme, settings: settings, nowReading: nowReading,
                         playback: playback, placeTarget: .nowhere, startUnit: unit)
+                .appToolbar()
+        case .favorites:
+            FavoritesView(dataService: dataService, settings: settings, theme: theme)
+                .appToolbar(heart: false)
+        case .favorite(let key, let unit):
+            ChapterView(key: key, dataService: dataService, theme: theme, settings: settings, nowReading: nowReading,
+                        playback: playback, placeTarget: .nowhere, startUnit: unit, markUnit: unit)
                 .appToolbar()
         }
     }

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Reading settings, the chosen voice, the places and the parayan running, saved in UserDefaults (spec 3.2, 3.4,
-/// 3.5).
+/// Reading settings, the chosen voice, the places, the parayan running and the favorites, saved in UserDefaults
+/// (spec 3.2, 3.4, 3.5, 3.7).
 @Observable
 class AppSettings {
     var fontSize: Double {
@@ -89,6 +89,17 @@ class AppSettings {
         parayan = ParayanLogic.undoLastDay(p)
     }
 
+    /// Favorite sentences by unit ID, the newest first (spec 3.7; FavoritesLogic).
+    var favoriteUnits: [String] {
+        didSet { FavoritesLogic.save(favoriteUnits, to: .standard) }
+    }
+
+    func isFavorite(_ id: String) -> Bool { favoriteUnits.contains(id) }
+
+    func toggleFavorite(_ id: String) {
+        favoriteUnits = FavoritesLogic.toggled(favoriteUnits, id)
+    }
+
     /// Dynamic Type scale factor, set from ContentView's @ScaledMetric. Not saved.
     var dynamicTypeScale: Double = 1.0
 
@@ -113,5 +124,6 @@ class AppSettings {
         parayanPlaces = defaults.data(forKey: "parayanPlaces")
             .flatMap { try? JSONDecoder().decode([String: ContinuePlace].self, from: $0) } ?? [:]
         parayan = defaults.data(forKey: "parayan").flatMap { try? JSONDecoder().decode(Parayan.self, from: $0) }
+        favoriteUnits = FavoritesLogic.load(from: defaults)
     }
 }

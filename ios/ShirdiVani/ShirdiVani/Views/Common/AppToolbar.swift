@@ -11,12 +11,14 @@ extension EnvironmentValues {
 }
 
 /// The same toolbar on every screen, as in AmritBani and GitaVani: at the top left a house that goes home in
-/// one tap (not on Home itself), and at the top right the gear for Settings. AmritBani's heart for Favorites
-/// comes back with favorites in step 9.
+/// one tap (not on Home itself), and at the top right a heart for Favorites, filled once there are some (step 9),
+/// and the gear for Settings.
 struct AppToolbar: ViewModifier {
     var home = true
+    var heart = true
     var gear = true
     @Environment(\.goHome) private var goHome
+    @Environment(AppSettings.self) private var settings: AppSettings?
 
     func body(content: Content) -> some View {
         content.toolbar {
@@ -26,10 +28,20 @@ struct AppToolbar: ViewModifier {
                         .accessibilityLabel("Home")
                 }
             }
-            if gear {
+            if heart || gear {
                 ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink(value: Route.settings) { Image(systemName: "gearshape") }
-                        .accessibilityLabel("Settings")
+                    HStack(spacing: 16) {
+                        if heart {
+                            NavigationLink(value: Route.favorites) {
+                                Image(systemName: settings?.favoriteUnits.isEmpty == false ? "heart.fill" : "heart")
+                            }
+                            .accessibilityLabel("Favorites")
+                        }
+                        if gear {
+                            NavigationLink(value: Route.settings) { Image(systemName: "gearshape") }
+                                .accessibilityLabel("Settings")
+                        }
+                    }
                 }
             }
         }
@@ -37,7 +49,7 @@ struct AppToolbar: ViewModifier {
 }
 
 extension View {
-    func appToolbar(home: Bool = true, gear: Bool = true) -> some View {
-        modifier(AppToolbar(home: home, gear: gear))
+    func appToolbar(home: Bool = true, heart: Bool = true, gear: Bool = true) -> some View {
+        modifier(AppToolbar(home: home, heart: heart, gear: gear))
     }
 }

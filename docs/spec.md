@@ -100,7 +100,12 @@ Opening the book anywhere and reading what your eyes land on is a common practic
 
 ### 3.7 Carried over from AmritBani
 
-Onboarding, a Help screen and an About screen. About credits Hemadpant, N.V. Gunaji, every reader and the text source. Support address: support@shirdivani.app. Favorites and sharing a passage as an image card: open question 8.
+Onboarding, a Help screen and an About screen. About credits Hemadpant, N.V. Gunaji, every reader and the text source. Support address: support@shirdivani.app.
+
+Favorites and the share card, from AmritBani (open question 8; step 9):
+- Touch and hold a paragraph to keep one of its sentences in Favorites or share it as a picture. A paragraph is too long for a card, so a paragraph of several sentences lists them by their first words.
+- Favorites are kept on the phone by sentence ID, the newest first, so they survive updates. The heart at the top right of every screen opens them. A favorite opens the book at its sentence, marked; like a random passage, it moves no place (3.6). One whose sentence is gone after a text change stays listed as gone until removed.
+- The card shows the chapter line, the sentence, the book's name and the app's, in the reader's theme. No picture.
 
 The app icon is designed with Nikhil, as AmritBani's was.
 
