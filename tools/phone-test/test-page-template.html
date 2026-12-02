@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShirdiVani phone test</title>
+<style>
+:root {
+  --bg: #f7f6f3; --card: #ffffff; --fg: #1d1d1f; --muted: #6b6b70; --border: #e2e0da;
+  --accent: #2f5bd3; --accent-soft: #e8eefc; --warn: #b3261e; --warn-soft: #fbe9e7;
+  --ok: #1e7a46; --ok-soft: #e5f4ea; --chip: #efede8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17171a; --card: #202024; --fg: #ececf0; --muted: #a0a0a8; --border: #33333a;
+    --accent: #8fb0ff; --accent-soft: #263150; --warn: #ff8a80; --warn-soft: #3a2220;
+    --ok: #7fd3a0; --ok-soft: #1f3328; --chip: #2a2a30;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17171a; --card: #202024; --fg: #ececf0; --muted: #a0a0a8; --border: #33333a;
+  --accent: #8fb0ff; --accent-soft: #263150; --warn: #ff8a80; --warn-soft: #3a2220;
+  --ok: #7fd3a0; --ok-soft: #1f3328; --chip: #2a2a30;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 16px 80px; }
+header.top { position: sticky; top: 0; z-index: 5; background: var(--bg);
+  border-bottom: 1px solid var(--border); padding: 12px 0 10px; }
+.toprow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+h1 { font-size: 20px; margin: 0; }
+.meta { color: var(--muted); font-size: 13px; }
+.spacer { flex: 1; }
+button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--card); color: var(--fg); padding: 6px 12px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+:root[data-theme="dark"] button.primary, .dark button.primary { color: #111; }
+.progress { font-size: 13px; color: var(--muted); }
+.deadlines { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+.deadline { background: var(--warn-soft); color: var(--warn); border-radius: 999px;
+  padding: 3px 10px; font-size: 13px; font-weight: 600; }
+nav.toc { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+nav.toc a { font-size: 12px; color: var(--accent); text-decoration: none; background: var(--accent-soft);
+  padding: 2px 8px; border-radius: 999px; }
+section { margin-top: 26px; }
+section > h2 { font-size: 16px; margin: 0 0 4px; }
+section > .intro { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 16px; margin-bottom: 12px; }
+.card.answered { border-left: 4px solid var(--ok); }
+.card .head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.card .id { font-size: 12px; color: var(--muted); font-weight: 600; }
+.card .title { font-weight: 650; font-size: 15.5px; }
+.chip { font-size: 12px; background: var(--chip); border-radius: 999px; padding: 1px 8px; color: var(--muted); }
+.chip.due { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+.card ul { margin: 8px 0 0; padding-left: 18px; }
+.card li { margin: 2px 0; }
+.lean { margin-top: 8px; font-size: 14px; }
+.lean b { color: var(--accent); }
+.opts { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+.opt { border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; font-size: 13px;
+  background: var(--bg); user-select: none; cursor: pointer; }
+.opt.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+textarea, input.note { width: 100%; font: inherit; font-size: 14px; color: var(--fg); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; margin-top: 8px; }
+textarea { min-height: 38px; resize: vertical; }
+.rows .row { background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 12px; margin-bottom: 8px; }
+.rows .row.answered { border-left: 4px solid var(--ok); }
+.row .text { font-size: 14px; }
+.row .opts { margin-top: 6px; }
+.row input.note { margin-top: 6px; padding: 4px 8px; font-size: 13px; }
+.info { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px; }
+.info .group { padding: 6px 0; border-bottom: 1px dashed var(--border); }
+.info .group:last-child { border-bottom: 0; }
+.info .label { font-weight: 650; font-size: 14px; }
+.info ul { margin: 4px 0 0; padding-left: 18px; font-size: 14px; }
+#answers { min-height: 140px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+.copied { color: var(--ok); font-size: 13px; margin-left: 8px; }
+.card.done, .row.done { opacity: .62; border-left: 4px solid var(--ok); }
+.donenote { margin-top: 6px; font-size: 14px; color: var(--ok); }
+.sentmark { font-size: 12px; color: var(--muted); margin-left: 6px; }
+button.small { font-size: 12px; padding: 4px 8px; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.stale { margin-top: 8px; background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 6px 10px; font-weight: 600; font-size: 13px; }
+@media print { header.top { position: static; } button, nav.toc { display: none; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="toprow">
+    <h1 id="title"></h1>
+    <span class="meta" id="meta"></span>
+    <span class="spacer"></span>
+    <span class="progress" id="progress"></span>
+    <button id="reset" title="Clear every answer on this page">Clear</button>
+    <button class="small" id="copyall" title="Copy every answer, including ones already sent">Copy all</button>
+    <button class="primary" id="copy" title="Copy only answers that are new or changed since your last copy">Copy my answers</button><span class="copied" id="copied"></span>
+  </div>
+  <div class="deadlines" id="deadlines"></div>
+  <nav class="toc" id="toc"></nav>
+</div></header>
+<main class="wrap" id="main"></main>
+<script>
+const RUN = /*RUN_DATA*/null;
+const KEY = "phone-test-" + RUN.id;   // apart from the sweep's answers
+const BKEY = KEY + ":built";
+const EMPTY = JSON.stringify(["", ""]);
+let storageOK = true;
+try { localStorage.setItem(KEY + ":probe", "1"); localStorage.removeItem(KEY + ":probe"); } catch (e) { storageOK = false; }
+function readStored() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+let state = readStored();
+// Merge answers saved by another tab: the newer entry for each item wins (entries carry a time, t).
+function mergeFrom(other) {
+  let changed = false;
+  Object.keys(other || {}).forEach(id => {
+    const a = state[id], b = other[id];
+    if (b && (!a || (b.t || 0) > (a.t || 0))) { state[id] = b; changed = true; }
+  });
+  return changed;
+}
+function save() {
+  if (storageOK) { try { mergeFrom(readStored()); localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  refresh();
+}
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+function entry(id) { return state[id] || (state[id] = {}); }
+function touch(id) { const s = entry(id); s.t = Date.now(); return s; }
+function answered(id) { const s = state[id]; return !!(s && (s.opt || (s.note && s.note.trim()))); }
+// What an answer looks like now, compared with what was last copied.
+function sig(id) { const s = state[id] || {}; return JSON.stringify([s.opt || "", (s.note || "").trim()]); }
+// "new", "changed" or "cleared" since the last copy; "" when there is nothing to send.
+function status(id) {
+  const s = state[id] || {}, was = s.copied || "", now = sig(id);
+  if (answered(id)) return was === now ? "" : (was && was !== EMPTY ? "changed" : "new");
+  return was && was !== EMPTY ? "cleared" : "";
+}
+// Items Claude has handled come back in the data with a "done" line: shown grey, never copied.
+function doneBlock(item, holder) { holder.classList.add("done"); holder.appendChild(el("div", "donenote", "Done: " + item.done)); }
+// A saved choice whose option is gone from this build no longer counts (the note stays).
+function dropStaleOptions() {
+  RUN.sections.forEach(sec => (sec.items || []).forEach(item => {
+    const s = state[item.id];
+    if (s && s.opt && !(item.options || []).includes(s.opt)) s.opt = "";
+  }));
+}
+
+function optsRow(item, holder) {
+  const box = el("div", "opts");
+  (item.options || []).forEach(o => {
+    const b = el("span", "opt", o);
+    if (entry(item.id).opt === o) b.classList.add("on");
+    b.onclick = () => {
+      const s = touch(item.id);
+      s.opt = s.opt === o ? "" : o;
+      box.querySelectorAll(".opt").forEach(x => x.classList.toggle("on", x.textContent === s.opt));
+      save();
+    };
+    box.appendChild(b);
+  });
+  holder.appendChild(box);
+}
+function noteBox(item, holder, small) {
+  const n = small ? el("input", "note") : el("textarea");
+  n.placeholder = item.notePrompt || "Your direction (optional)";
+  n.value = entry(item.id).note || "";
+  n.oninput = () => { touch(item.id).note = n.value; save(); };
+  holder.appendChild(n);
+}
+function chips(item, head) {
+  if (item.due) head.appendChild(el("span", "chip due", item.due));
+  (item.refs || []).forEach(r => head.appendChild(el("span", "chip", r)));
+}
+
+function renderCards(sec, root) {
+  sec.items.forEach(item => {
+    const c = el("div", "card"); c.dataset.id = item.id;
+    const head = el("div", "head");
+    head.appendChild(el("span", "id", item.id));
+    head.appendChild(el("span", "title", item.title));
+    chips(item, head);
+    c.appendChild(head);
+    if (item.done) { doneBlock(item, c); root.appendChild(c); return; }
+    if (item.lines && item.lines.length) {
+      const ul = el("ul");
+      item.lines.forEach(l => ul.appendChild(el("li", null, l)));
+      c.appendChild(ul);
+    }
+    if (item.lean) { const p = el("div", "lean"); p.appendChild(el("b", null, "My lean: ")); p.appendChild(document.createTextNode(item.lean)); c.appendChild(p); }
+    optsRow(item, c); noteBox(item, c, false);
+    root.appendChild(c);
+  });
+}
+function renderRows(sec, root) {
+  const wrap = el("div", "rows");
+  sec.items.forEach(item => {
+    const r = el("div", "row"); r.dataset.id = item.id;
+    const head = el("div", "head");
+    head.appendChild(el("span", "id", item.id + "  "));
+    head.appendChild(el("span", "text", item.title));
+    chips(item, head);
+    r.appendChild(head);
+    if (item.done) { doneBlock(item, r); wrap.appendChild(r); return; }
+    optsRow(item, r); noteBox(item, r, true);
+    wrap.appendChild(r);
+  });
+  root.appendChild(wrap);
+}
+function renderInfo(sec, root) {
+  const box = el("div", "info");
+  sec.groups.forEach(g => {
+    const d = el("div", "group");
+    d.appendChild(el("div", "label", g.label));
+    const ul = el("ul"); g.lines.forEach(l => ul.appendChild(el("li", null, l))); d.appendChild(ul);
+    box.appendChild(d);
+  });
+  root.appendChild(box);
+}
+function renderMissed(sec, root) {
+  const item = { id: "MISSED", notePrompt: sec.prompt || "Anything you saw in your mail, texts or calendar that this run should have raised" };
+  const c = el("div", "card"); c.dataset.id = item.id; noteBox(item, c, false); root.appendChild(c);
+}
+
+function build() {
+  document.getElementById("title").textContent = RUN.title;
+  document.title = RUN.title;
+  let meta = RUN.meta || "";
+  if (!storageOK) meta += " · browser storage is blocked, so answers will not survive a reload";
+  document.getElementById("meta").textContent = meta;
+  const bar = el("div", "stale", "A newer version of this page is open. Close this tab and use the newer one.");
+  bar.id = "stale"; bar.hidden = true;
+  document.querySelector("header.top .wrap").appendChild(bar);
+  const dl = document.getElementById("deadlines");
+  (RUN.deadlines || []).forEach(d => dl.appendChild(el("span", "deadline", d)));
+  const toc = document.getElementById("toc"), main = document.getElementById("main");
+  RUN.sections.forEach((sec, i) => {
+    const s = el("section"); s.id = "s" + i;
+    const count = sec.items ? " (" + sec.items.length + ")" : "";
+    s.appendChild(el("h2", null, sec.title + count));
+    if (sec.intro) s.appendChild(el("p", "intro", sec.intro));
+    ({ cards: renderCards, rows: renderRows, info: renderInfo, missed: renderMissed }[sec.kind])(sec, s);
+    main.appendChild(s);
+    const a = el("a", null, sec.title); a.href = "#s" + i; toc.appendChild(a);
+  });
+  const out = el("section"); out.id = "out";
+  out.appendChild(el("h2", null, "Your answers"));
+  out.appendChild(el("p", "intro", "This is what Copy my answers puts on the clipboard. Paste it into the chat."));
+  const ta = el("textarea"); ta.id = "answers"; ta.readOnly = true; out.appendChild(ta);
+  main.appendChild(out);
+  refresh();
+}
+function copyable(all) {
+  const out = [];
+  RUN.sections.forEach(sec => {
+    const items = sec.kind === "missed" ? [{ id: "MISSED", short: "What you missed" }] : (sec.items || []);
+    items.forEach(item => {
+      if (item.done) return;
+      if (all ? answered(item.id) : status(item.id) !== "") out.push(item);
+    });
+  });
+  return out;
+}
+function answerText(all) {
+  const lines = [RUN.title + (all ? ": all my current answers" : ": my new answers")];
+  copyable(all).forEach(item => {
+    const s = state[item.id] || {}, st = all ? "" : status(item.id);
+    const name = item.id + " " + (item.short || item.title);
+    if (st === "cleared") { lines.push(name + ": cleared, ignore my earlier answer."); return; }
+    let line = name + (st === "changed" ? " (changed):" : ":");
+    if (s.opt) line += " " + s.opt + ".";
+    if (s.note && s.note.trim()) line += " " + s.note.trim();
+    lines.push(line);
+  });
+  return lines.length > 1 ? lines.join("\n") : (all ? "(nothing answered yet)" : "(nothing new since your last copy)");
+}
+function refresh() {
+  // The counter covers only sections marked "track" (Waiting on you, filings), not FYI or lists.
+  const parts = RUN.sections.filter(sec => sec.track).map(sec => {
+    const items = sec.items || [];
+    return sec.title + " " + items.filter(i => i.done || answered(i.id)).length + "/" + items.length;
+  });
+  document.querySelectorAll("[data-id]").forEach(n => {
+    const id = n.dataset.id;
+    n.classList.toggle("answered", answered(id));
+    let m = n.querySelector(".sentmark");
+    const sent = answered(id) && status(id) === "" && !n.classList.contains("done");
+    if (sent && !m) { m = el("span", "sentmark", "sent to Claude"); (n.querySelector(".head") || n).appendChild(m); }
+    if (!sent && m) m.remove();
+  });
+  document.getElementById("progress").textContent = parts.join(" · ");
+  const ta = document.getElementById("answers"); if (ta) ta.value = answerText(false);
+}
+// Show another tab's newer answers here without a reload.
+function syncDom() {
+  document.querySelectorAll("[data-id]").forEach(n => {
+    const s = state[n.dataset.id] || {};
+    n.querySelectorAll(".opt").forEach(o => o.classList.toggle("on", o.textContent === s.opt));
+    const box = n.querySelector("textarea, input.note");
+    if (box && document.activeElement !== box) box.value = s.note || "";
+  });
+}
+// A rebuilt page records its build time. An older tab of the same run then stops copying.
+function claimBuild() {
+  try { const l = localStorage.getItem(BKEY); if (RUN.built && (!l || RUN.built > l)) localStorage.setItem(BKEY, RUN.built); } catch (e) {}
+}
+function checkStale() {
+  let latest = null; try { latest = localStorage.getItem(BKEY); } catch (e) {}
+  const stale = !!(latest && RUN.built && latest > RUN.built);
+  document.getElementById("stale").hidden = !stale;
+  document.getElementById("copy").disabled = stale;
+  document.getElementById("copyall").disabled = stale;
+}
+async function doCopy(all) {
+  const items = copyable(all), text = answerText(all), flag = document.getElementById("copied");
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch (e) {
+    const ta = document.getElementById("answers"); ta.value = text; ta.focus(); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+  }
+  if (ok) { items.forEach(i => { touch(i.id).copied = sig(i.id); }); save(); }
+  flag.textContent = ok ? "Copied " + items.length : "Select the text below and copy it";
+  setTimeout(() => { flag.textContent = ""; }, 2500);
+}
+document.getElementById("copy").onclick = () => doCopy(false);
+document.getElementById("copyall").onclick = () => doCopy(true);
+document.getElementById("reset").onclick = () => {
+  if (!confirm("Clear every answer on this page?")) return;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  state = {}; location.reload();
+};
+window.addEventListener("storage", e => {
+  if (e.key === KEY && e.newValue) { try { if (mergeFrom(JSON.parse(e.newValue))) { syncDom(); refresh(); } } catch (x) {} }
+  if (e.key === BKEY) checkStale();
+});
+dropStaleOptions();
+claimBuild();
+build();
+checkStale();
+</script>
+</body>
+</html>
