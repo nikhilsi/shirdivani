@@ -54,7 +54,8 @@ H1 to H3 follow AmritBani's approved entries, with the names changed.
 | Today's parayan row, with no parayan | Today's parayan · Start a parayan · Saptah, Thursday to Thursday, or a chapter a day (built, step 8) |
 | Today's parayan row, while one runs | Today's parayan · *today's readings, such as Chapters XIV to XXII* · *the schedule* · Day *n* of *total*, for example "Saptah · Day 3 of 7" (built, step 8) |
 | Today's parayan row, once every day is read | Today's parayan · Parayan complete · *the schedule*. All *total* days are read. (built, step 8) |
-| Random passage row | Random passage · Opens the book at a random paragraph and plays it. (built, step 8; shown only when the build has recordings) |
+| Random passage row | Random passage · Opens the book at a random paragraph and plays from there. (built, step 8; shown only when the build has recordings. "plays from there" matches spec 3.6 and H9: parayan review finding 7) |
+| Random passage row, without the internet and no chapter on the phone | No chapter is on this iPhone to play without the internet. (built, draft; shown in place of the footnote for 5 seconds and read out by VoiceOver; "iPad" on an iPad. Parayan review finding 2) |
 | Continue row, once the reader sets a place | Continue · *the chapter line, such as Chapter XI* · *the chapter's title* |
 | Chapter rows | *the number* · *the draft title from data/text/titles.json* |
 
@@ -90,7 +91,7 @@ Built Dec 1 (step 8, #684), as drafts. The screen opens from Today's parayan on 
 | Under the start day | The dates are a guide. If you miss a day, the next day waits for you. | built, draft |
 | The button | Start | built |
 | Running: the heading | *the schedule's name* · Started *weekday, month day* · Day *n* of *total* | built, draft |
-| Running: today's section | Today: Day *n* · *weekday, month day* | built, draft |
+| Running: today's section | Today: Day *n* · *weekday, month day*, when that day's date is today; otherwise Day *n* · *weekday, month day*, for example "Day 8 · Thursday, Dec 3" (a slipped day, a future start, or a day reached early) | built, draft (parayan review finding 5) |
 | Today's place, when it's in one of today's readings | Continue · *the chapter line* · *the sentence's first words* | built, as on the home screen |
 | Today's readings | *the chapter line* · *the title* (the Epilogue shows its name once) | built |
 | The button under today | Mark read | built, draft |
@@ -99,6 +100,9 @@ Built Dec 1 (step 8, #684), as drafts. The screen opens from Today's parayan on 
 | The days section | Days | built |
 | Each day | Day *n* · *short weekday, month day* · *its readings, such as Chapters I to VI, Chapters XLIII to L and the Epilogue, The Epilogue, Chapter XI* · Today (on today's row) | built, draft |
 | VoiceOver value on a day that's done | Read | built, draft |
+| Under the most recent day done | Mark Day *n* unread | built, draft (parayan review finding 3, Nikhil's option b) |
+| Mark unread asks | Mark Day *n* unread? · Day *n* becomes today again. · Mark unread · Cancel | built, draft |
+| Above the player when a day finishes by playing | Day *n* is read. | built, draft; read out by VoiceOver, gone after 4 seconds (parayan review finding 4) |
 | Stop | Stop this parayan · under it: One parayan runs at a time. | built, draft |
 | Stop asks | Stop this parayan? · The days you have read and your place in it are forgotten. · Stop parayan · Cancel | built, draft |
 | Once every day is read | All *total* days are read. · Start another parayan | built, draft |

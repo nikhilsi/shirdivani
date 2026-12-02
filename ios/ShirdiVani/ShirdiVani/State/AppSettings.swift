@@ -83,6 +83,12 @@ class AppSettings {
         setPlace(nil, for: .parayan(p.id))
     }
 
+    /// Undo the most recent day done (ParayanLogic.undoLastDay). The parayan's place stays as it is.
+    func undoParayanDay() {
+        guard let p = parayan else { return }
+        parayan = ParayanLogic.undoLastDay(p)
+    }
+
     /// Dynamic Type scale factor, set from ContentView's @ScaledMetric. Not saved.
     var dynamicTypeScale: Double = 1.0
 

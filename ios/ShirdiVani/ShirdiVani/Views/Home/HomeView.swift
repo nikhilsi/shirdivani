@@ -10,6 +10,9 @@ struct HomeView: View {
     let settings: AppSettings
     /// Random passage: plays from a random paragraph and opens the book there (spec 3.6).
     let onRandomPassage: () -> Void
+    /// Said in the Random passage row for a moment when nothing could play, such as without the internet and no
+    /// chapter on the phone (parayan review finding 2).
+    var randomNote: String? = nil
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .largeTitle) private var headingSize: CGFloat = 30
@@ -42,7 +45,7 @@ struct HomeView: View {
                 if dataService.voices != nil {
                     Button(action: onRandomPassage) {
                         nowRow(icon: "shuffle", caption: nil, headline: String(localized: "Random passage"),
-                               footnote: String(localized: "Opens the book at a random paragraph and plays it."))
+                               footnote: randomNote ?? String(localized: "Opens the book at a random paragraph and plays from there."))
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

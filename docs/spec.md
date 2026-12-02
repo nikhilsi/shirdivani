@@ -79,7 +79,8 @@ Daily reading (dainik parayan) is a few pages a day, picking up where you stoppe
 A parayan is a list of days. Pick a schedule and a start day.
 
 - **Today** is the first day not yet done. Each day also shows its date counted from the start, as a guide only. Nothing is lost if a day slips.
-- **A day is done** when its last chapter plays to the end, or when you tap Mark read after reading it without audio.
+- **A day is done** when its last chapter plays to the end in a play started from the parayan screen, or when you tap Mark read after reading it without audio. A chapter opened from the chapter list, Continue or a random passage never finishes a day.
+- **Undo:** the most recent day done, by play or by Mark read, can be marked unread after a confirmation. Today goes back one day; the parayan's place stays as it is (Nikhil, Dec 1; parayan review finding 3).
 - Today's chapters play from the parayan's own place and stop at the end of the day.
 
 The schedules:
@@ -93,6 +94,7 @@ The schedules:
 Opening the book anywhere and reading what your eyes land on is a common practice (random parayan). One button opens the book at a random paragraph and plays from there.
 
 - It starts only at a body paragraph whose first sentence is lit in the chosen voice. Never a heading, the closing line or mid-sentence.
+- The paragraph has at least 12 words, so a one-line exchange such as chapter XXXIX's "Nana - Yes." doesn't start one. Without the internet it picks only among chapters on the phone (parayan review findings 2 and 6).
 - Like any play, it runs on into the next chapter until you stop (3.3).
 - It doesn't move Continue or a parayan's place.
 

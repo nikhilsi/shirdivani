@@ -47,6 +47,29 @@ class DataService {
         return t.entries
     }
 
+    /// Decode the chapters and timings not cached yet off the main thread, then cache them. A random passage reads
+    /// the whole book at once (48 chapters and 48 timings, about 1.5 MB of JSON), which on the main thread held up
+    /// the first tap (parayan review finding 7). After this, chapter(key:) and timings(voice:key:) are cache hits.
+    func preload(chapters keys: [String], timings pairs: [(key: String, voice: String)]) async {
+        guard let dir = dataURL else { return }
+        let chapterKeys = keys.filter { chapterCache[$0] == nil }
+        let timingKeys = pairs.map { "\($0.voice)/\($0.key)" }.filter { timingsCache[$0] == nil }
+        guard !chapterKeys.isEmpty || !timingKeys.isEmpty else { return }
+        let (chapters, timings) = await Task.detached(priority: .userInitiated) {
+            var chapters: [String: Chapter] = [:]
+            var timings: [String: [TimingEntry]] = [:]
+            for key in chapterKeys {
+                chapters[key] = try? DataFile.decode(Chapter.self, at: dir.appendingPathComponent("chapters/\(key).json"))
+            }
+            for key in timingKeys {
+                timings[key] = (try? DataFile.decode(ChapterTimings.self, at: dir.appendingPathComponent("timings/\(key).json")))?.entries
+            }
+            return (chapters, timings)
+        }.value
+        chapterCache.merge(chapters) { cached, _ in cached }
+        timingsCache.merge(timings) { cached, _ in cached }
+    }
+
     func summary(key: String) -> ChapterSummary? {
         index?.chapters.first { $0.key == key }
     }

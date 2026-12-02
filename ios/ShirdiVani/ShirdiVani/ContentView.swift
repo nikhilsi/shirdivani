@@ -22,6 +22,11 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
     @State private var showOnboarding = false
+    /// A random passage is being picked (its chapters decode off the main thread the first time), so a second tap
+    /// meanwhile does nothing.
+    @State private var pickingPassage = false
+    /// Said in the Random passage row when nothing could play (finding 2), gone after a few seconds.
+    @State private var randomNote: String?
     @ScaledMetric(relativeTo: .body) private var dynamicTypeBase: CGFloat = 16
 
     var theme: AppTheme { themeManager.currentTheme }
@@ -31,7 +36,7 @@ struct ContentView: View {
             Group {
                 if let index = dataService.index {
                     HomeView(index: index, dataService: dataService, themeManager: themeManager, settings: settings,
-                             onRandomPassage: openRandomPassage)
+                             onRandomPassage: { openRandomPassage() }, randomNote: randomNote)
                 } else if let error = dataService.loadError {
                     VStack(spacing: 16) {
                         Image(systemName: "exclamationmark.triangle")
@@ -121,10 +126,13 @@ struct ContentView: View {
                 }
             }
             if loaded, UserDefaults.standard.bool(forKey: "SVMute") { playback.muteForTests() }
-            // "-SVRandom YES" taps Random passage (step 8).
+            // "-SVRandom YES" taps Random passage (step 8); "-SVOffline YES" acts as if there were no internet.
             if loaded, UserDefaults.standard.bool(forKey: "SVRandom") {
-                openRandomPassage()
-                print("SVTest random passage: \(playback.playlistForTests) at \(playback.time), \(playback.placesForTests)")
+                let started = Date()
+                openRandomPassage {
+                    print("SVTest random passage after \(Int(Date().timeIntervalSince(started) * 1000)) ms: "
+                          + "\(playback.playlistForTests) at \(playback.time), \(playback.offlineForTests), note \(randomNote ?? "-")")
+                }
                 return
             }
             // "-SVParayanPlay <chapter>" opens one of today's readings in the running parayan and plays it;
@@ -137,6 +145,7 @@ struct ContentView: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2) { playback.seek(to: seconds) }
                 }
                 print("SVTest parayan play: \(playback.playlistForTests) at \(playback.time)")
+                afterPlayTestAids(args)
                 return
             }
             // "-SVPlay <chapter>" opens a chapter and plays it; "-SVSeek <seconds>" then jumps into it. For the
@@ -167,25 +176,56 @@ struct ContentView: View {
                         print("SVTest after Previous: \(playback.playlistForTests), voice \(playback.voice?.id ?? "-")")
                     }
                 }
+                afterPlayTestAids(args)
                 return
             }
             guard loaded, let i = args.firstIndex(of: "-SVOpen"), i + 1 < args.count else { return }
-            let parts = args[i + 1].split(separator: ":").map(String.init)
-            let route: Route? = switch parts.first {
-            case "settings": .settings
-            case "help": .help
-            case "about": .about
-            case "voices": .voices
-            case "downloads": .downloads
-            case "parayan": .parayan
-            case "chapter" where parts.count == 2: .chapter(parts[1])
-            case "parayanChapter" where parts.count == 2: settings.parayan.map { .parayanChapter(parts[1], parayan: $0.id) }
-            default: nil
-            }
-            if let route { navigationPath.append(route) }
+            if let route = testRoute(args[i + 1]) { navigationPath.append(route) }
         }
         #endif
     }
+
+    #if DEBUG
+    /// Test aid: a screen named on the command line, such as "parayan" or "parayanChapter:1".
+    private func testRoute(_ name: String) -> Route? {
+        let parts = name.split(separator: ":").map(String.init)
+        return switch parts.first {
+        case "settings": .settings
+        case "help": .help
+        case "about": .about
+        case "voices": .voices
+        case "downloads": .downloads
+        case "parayan": .parayan
+        case "chapter" where parts.count == 2: .chapter(parts[1])
+        case "parayanChapter" where parts.count == 2: settings.parayan.map { .parayanChapter(parts[1], parayan: $0.id) }
+        default: nil
+        }
+    }
+
+    /// Test aids after "-SVPlay" or "-SVParayanPlay", for the screens that share a chapter with another play
+    /// (parayan review finding 1): "-SVPauseAfter <seconds>" pauses, and "-SVOpenAfter <seconds>:<screen>" then
+    /// opens a screen over it, for example "4:parayanChapter:1".
+    private func afterPlayTestAids(_ args: [String]) {
+        if let j = args.firstIndex(of: "-SVPauseAfter"), j + 1 < args.count, let seconds = Double(args[j + 1]) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { playback.pause() }
+        }
+        if let j = args.firstIndex(of: "-SVOpenAfter"), j + 1 < args.count {
+            let parts = args[j + 1].split(separator: ":", maxSplits: 1).map(String.init)
+            if parts.count == 2, let seconds = Double(parts[0]), let route = testRoute(parts[1]) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + seconds) {
+                    navigationPath.append(route)
+                    let key: String? = switch route {
+                    case .chapter(let k), .parayanChapter(let k, _): k
+                    default: nil
+                    }
+                    let target: PlaybackLogic.PlaceTarget = if case .parayanChapter(_, let id) = route { .parayan(id) } else { .continueReading }
+                    print("SVTest opened \(parts[1]): screen controls the loaded play \(key.map { playback.isLoaded($0, target: target) } ?? false), "
+                          + "playing \(playback.isPlaying), \(playback.placesForTests)")
+                }
+            }
+        }
+    }
+    #endif
 
     @ViewBuilder
     private func destination(_ route: Route) -> some View {
@@ -224,8 +264,30 @@ struct ContentView: View {
     }
 
     /// Random passage on the home screen (spec 3.6): it starts playing, and the screen opens at its paragraph.
-    private func openRandomPassage() {
-        guard let start = playback.playRandomPassage() else { return }
-        navigationPath.append(Route.passage(start.key, unit: start.unit))
+    /// Without the internet and with no chapter on the phone, the row says so instead (finding 2); VoiceOver reads
+    /// it out.
+    private func openRandomPassage(then done: @escaping () -> Void = {}) {
+        guard !pickingPassage else { return }
+        pickingPassage = true
+        Task {
+            let outcome = await playback.playRandomPassage()
+            pickingPassage = false
+            switch outcome {
+            case .started(let start):
+                navigationPath.append(Route.passage(start.key, unit: start.unit))
+            case .nothingOnPhone:
+                // "iPhone" or "iPad", as DownloadsView words it (AmritBani breaker finding 12).
+                let note = String(localized: "No chapter is on this \(UIDevice.current.model) to play without the internet.")
+                randomNote = note
+                AccessibilityNotification.Announcement(note).post()
+                Task {
+                    try? await Task.sleep(for: .seconds(5))
+                    if randomNote == note { randomNote = nil }
+                }
+            case .nothing:
+                break
+            }
+            done()
+        }
     }
 }

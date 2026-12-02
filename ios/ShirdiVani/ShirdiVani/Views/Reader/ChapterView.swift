@@ -59,8 +59,11 @@ struct ChapterView: View {
     /// The unit playing in this chapter, lit or not: Follow keeps it in view (player review finding 7). The
     /// highlight still comes only from `lit`.
     private var followUnit: String? { nowReading.chapter == shown ? (nowReading.playing ?? nowReading.unit) : nil }
-    private var isLoaded: Bool { playback.now?.key == shown }
-    /// Another chapter is playing (the strip offers to pause it).
+    /// The play loaded is this screen's own: this chapter, this screen's place, not finished (parayan review
+    /// finding 1). A Continue play paused in a chapter isn't a parayan day's play of it, nor the reverse.
+    private var isLoaded: Bool { playback.isLoaded(shown, target: placeTarget) }
+    /// Another play is playing, of another chapter or of this one for another place (the strip says which and
+    /// offers to pause it).
     private var otherPlaying: Bool { playback.isPlaying && !isLoaded }
     private var keepAwake: Bool { isLoaded && playback.isPlaying }
     /// The text size, capped so the largest accessibility sizes still draw and words don't break (finding 1).
@@ -80,13 +83,17 @@ struct ChapterView: View {
         .background(theme.backgroundColor)
         .navigationTitle(dataService.summary(key: shown)?.chapterLine ?? "")
         .onChange(of: playback.now?.key) { old, new in
-            // The player went on to the next chapter while this one was on screen: follow it.
-            if follow, let old, old == shown, let new, new != shown { followed = new }
+            // This screen's play went on to the next chapter while this one was on screen: follow it. Another
+            // play (Continue's, under a parayan day's screen) doesn't take this screen along (finding 1).
+            if follow, let old, old == shown, let new, new != shown, playback.isLoaded(new, target: placeTarget) {
+                followed = new
+            }
         }
         .onChange(of: playback.jumps) { _, _ in
-            // The listener moved the player from this chapter (Next, Previous, the lock screen): follow it even
-            // with Follow off (AmritBani sets finding 5; player review finding 2).
-            if playback.jumpedFrom == shown, let new = playback.now?.key, new != shown { followed = new }
+            // The listener moved this screen's play from this chapter (Next, Previous, the lock screen): follow it
+            // even with Follow off (AmritBani sets finding 5; player review finding 2).
+            if playback.jumpedFrom == shown, let new = playback.now?.key, new != shown,
+               playback.isLoaded(new, target: placeTarget) { followed = new }
         }
         .onChange(of: keepAwake) { _, awake in ScreenAwake.set(awake, for: awakeHolder) }
         .onAppear { ScreenAwake.set(keepAwake, for: awakeHolder) }

@@ -102,6 +102,29 @@ nonisolated enum ParayanLogic {
         return p
     }
 
+    /// A play reached its end on chapter `key`. Today is done only when it was this parayan's own play, started
+    /// from the parayan screen (its place target), and `key` is today's last reading. A play from the chapter list,
+    /// Continue or a random passage never finishes a day (Nikhil, Dec 1: parayan review finding 3, option b).
+    static func dayEnded(_ parayan: Parayan, target: PlaybackLogic.PlaceTarget, lastChapter key: String,
+                         days: [ParayanDay]) -> Parayan {
+        guard target == .parayan(parayan.id) else { return parayan }
+        return dayEnded(parayan, lastChapter: key, days: days)
+    }
+
+    /// Undo: the most recent day done, by play or by Mark read, is not done any more, so today goes back one day.
+    /// Nothing comes before day 1. The parayan's place is left as it is (finding 3, option b).
+    static func undoLastDay(_ parayan: Parayan) -> Parayan {
+        guard parayan.daysDone > 0 else { return parayan }
+        var p = parayan
+        p.daysDone -= 1
+        return p
+    }
+
+    /// The most recent day done, which Undo marks unread; nil before any day is done.
+    static func lastDayDone(_ parayan: Parayan, days: [ParayanDay]) -> ParayanDay? {
+        days.indices.contains(parayan.daysDone - 1) ? days[parayan.daysDone - 1] : nil
+    }
+
     /// The readings a play runs through (spec 3.3, 3.5). Any play runs on to the end of the book. A parayan's play
     /// runs through today's readings only, so it stops at the end of the day. A parayan that isn't the one running
     /// (stopped since) plays nothing.
@@ -118,6 +141,33 @@ nonisolated enum ParayanLogic {
                      book: [String]) -> (target: PlaybackLogic.PlaceTarget, order: [String]) {
         let order = playOrder(for: target, parayan: parayan, book: book)
         return order.contains(key) ? (target, order) : (.nowhere, book)
+    }
+
+    /// The play a chapter screen controls (parayan review finding 1). The play loaded is this screen's only when it
+    /// is on this chapter, hasn't finished, and writes the place this screen's own play would write: the screen's
+    /// target as `play(from:)` resolves it, so a parayan reading that isn't today's any more counts as a play that
+    /// writes no place. Otherwise the screen's Play starts its own play, and the strip shows the other one. A
+    /// Continue play paused in chapter I is not the parayan's play of chapter I, and a parayan play is not the
+    /// chapter list's.
+    static func controlsLoadedPlay(key: String, target: PlaybackLogic.PlaceTarget, loadedKey: String?,
+                                   loadedTarget: PlaybackLogic.PlaceTarget, finished: Bool, parayan: Parayan?,
+                                   book: [String]) -> Bool {
+        guard let loadedKey, loadedKey == key, !finished else { return false }
+        return play(from: key, target: target, parayan: parayan, book: book).target == loadedTarget
+    }
+
+    /// A play's place target once its parayan's day is marked read or the parayan stops: a play of that parayan
+    /// carries on but writes no place and finishes no day; any other play is untouched.
+    static func detached(_ target: PlaybackLogic.PlaceTarget, from id: String) -> PlaybackLogic.PlaceTarget {
+        target == .parayan(id) ? .nowhere : target
+    }
+
+    /// Whether day `number` falls on `now`'s date, counted from the start day. Only then does the heading over
+    /// today's readings say "Today:"; a slipped day, a future start or Thursday to Thursday's day 8 seen early
+    /// shows its own date (parayan review finding 5).
+    static func isOnItsDate(day number: Int, start: String, now: Date, calendar: Calendar = calendar) -> Bool {
+        guard let date = date(ofDay: number, start: start, calendar: calendar) else { return false }
+        return calendar.isDate(date, inSameDayAs: now)
     }
 
     /// Where today's reading picks up: the parayan's place when it's in one of today's readings, else nil, and today
@@ -196,16 +246,34 @@ nonisolated enum ParayanLogic {
 
     // MARK: The random passage (spec 3.6)
 
-    /// Where a random passage can start in a chapter: the first sentence of each body paragraph, when it is lit in
-    /// `entries`, the timings of the voice that would play it. Never a heading, the summary, a note, the closing
-    /// line, a dark first sentence or the middle of a paragraph.
+    /// A paragraph needs at least this many words, across its sentences, to start a random passage, so a one-line
+    /// exchange such as chapter XXXIX's "Nana - Yes." doesn't (parayan review finding 6). In the built book this
+    /// leaves 622 of 659 starts, and every reading keeps some.
+    static let passageMinimumWords = 12
+
+    /// Where a random passage can start in a chapter: the first sentence of each body paragraph of at least
+    /// `passageMinimumWords` words, when it is lit in `entries`, the timings of the voice that would play it. Never
+    /// a heading, the summary, a note, the closing line, a dark first sentence, a paragraph too short to stand
+    /// alone or the middle of a paragraph.
     static func passageStarts(in chapter: Chapter, entries: [TimingEntry]) -> [String] {
         let lit = Set(entries.lazy.filter(\.passed).map(\.id))
+        var words: [Int: Int] = [:]
+        for unit in chapter.units where unit.kind == .sentence {
+            words[unit.paragraph, default: 0] += unit.text.split(whereSeparator: \.isWhitespace).count
+        }
         var seen = Set<Int>()
         var starts: [String] = []
         for unit in chapter.units where seen.insert(unit.paragraph).inserted {
-            if unit.kind == .sentence, lit.contains(unit.id) { starts.append(unit.id) }
+            if unit.kind == .sentence, lit.contains(unit.id), words[unit.paragraph, default: 0] >= passageMinimumWords {
+                starts.append(unit.id)
+            }
         }
         return starts
+    }
+
+    /// The readings a random passage may come from: every one, or without the internet only those whose recording,
+    /// in the voice that would play it, is on the phone (parayan review finding 2; spec 5).
+    static func passageReadings(_ book: [String], online: Bool, onPhone: (String) -> Bool) -> [String] {
+        online ? book : book.filter(onPhone)
     }
 }

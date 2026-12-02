@@ -75,6 +75,20 @@ final class ParayanLogicTests: XCTestCase {
     }
 
     /// Day 8 of Thursday to Thursday is a week after the start, however many days slipped.
+    /// "Today:" heads today's readings only on that day's own date (finding 5).
+    func testTodayIsSaidOnlyOnTheDaysOwnDate() throws {
+        let calendar = gregorian("America/Los_Angeles")
+        let tuesday = try XCTUnwrap(ParayanLogic.date(ofDay: 1, start: "2026-12-01", calendar: calendar))
+        XCTAssertTrue(ParayanLogic.isOnItsDate(day: 3, start: "2026-11-29", now: tuesday, calendar: calendar), "on time")
+        XCTAssertFalse(ParayanLogic.isOnItsDate(day: 8, start: "2026-11-26", now: tuesday, calendar: calendar),
+                       "Thursday to Thursday's day 8 is Thursday, Dec 3")
+        XCTAssertFalse(ParayanLogic.isOnItsDate(day: 1, start: "2026-12-03", now: tuesday, calendar: calendar), "a future start")
+        XCTAssertFalse(ParayanLogic.isOnItsDate(day: 3, start: "2026-11-25", now: tuesday, calendar: calendar), "a slipped day")
+        XCTAssertFalse(ParayanLogic.isOnItsDate(day: 1, start: "not a date", now: tuesday, calendar: calendar))
+        let lateEvening = try XCTUnwrap(calendar.date(bySettingHour: 23, minute: 59, second: 0, of: tuesday))
+        XCTAssertTrue(ParayanLogic.isOnItsDate(day: 1, start: "2026-12-01", now: lateEvening, calendar: calendar))
+    }
+
     func testThursdayDayEightIsTheNextThursday() throws {
         let calendar = gregorian("America/Los_Angeles")
         let day8 = try XCTUnwrap(ParayanLogic.date(ofDay: 8, start: "2026-12-03", calendar: calendar))
@@ -162,6 +176,128 @@ final class ParayanLogicTests: XCTestCase {
         XCTAssertEqual(ParayanLogic.play(from: "11", target: .continueReading, parayan: p, book: book).target, .continueReading)
     }
 
+    // MARK: Finishing a day only from the parayan, and Undo (finding 3, Nikhil's option b)
+
+    /// Chapter VI, day 1's last, played to its end: only the parayan's own play finishes the day. The chapter list
+    /// (Continue), a random passage (nowhere) and a stopped parayan's play don't.
+    func testADayIsDoneOnlyByTheParayansOwnPlay() {
+        let p = parayan(.saptah)
+        let days = ParayanLogic.days(.saptah, order: book)
+        XCTAssertEqual(ParayanLogic.dayEnded(p, target: .parayan("p1"), lastChapter: "6", days: days).daysDone, 1)
+        XCTAssertEqual(ParayanLogic.dayEnded(p, target: .continueReading, lastChapter: "6", days: days).daysDone, 0)
+        XCTAssertEqual(ParayanLogic.dayEnded(p, target: .nowhere, lastChapter: "6", days: days).daysDone, 0)
+        XCTAssertEqual(ParayanLogic.dayEnded(p, target: .parayan("old"), lastChapter: "6", days: days).daysDone, 0)
+        XCTAssertEqual(ParayanLogic.dayEnded(p, target: .parayan("p1"), lastChapter: "5", days: days).daysDone, 0,
+                       "not the day's last reading")
+    }
+
+    /// Undo after a day finished by playing: today is that day again, and Undo is offered on the day before.
+    func testUndoAfterADayFinishedByPlaying() throws {
+        let days = ParayanLogic.days(.saptah, order: book)
+        let played = ParayanLogic.dayEnded(parayan(.saptah, done: 2), target: .parayan("p1"), lastChapter: "22", days: days)
+        XCTAssertEqual(played.daysDone, 3)
+        XCTAssertEqual(ParayanLogic.lastDayDone(played, days: days)?.number, 3)
+        let undone = ParayanLogic.undoLastDay(played)
+        XCTAssertEqual(undone.daysDone, 2)
+        XCTAssertEqual(ParayanLogic.today(undone, days: days)?.number, 3)
+        XCTAssertEqual(ParayanLogic.lastDayDone(undone, days: days)?.number, 2)
+        XCTAssertEqual(undone.id, played.id, "the same parayan, so its place carries on")
+    }
+
+    /// Undo after Mark read, including on a finished parayan: the last day comes back as today.
+    func testUndoAfterMarkRead() {
+        let days = ParayanLogic.days(.thursday, order: book)
+        let marked = ParayanLogic.markRead(parayan(.thursday, done: 7), days: days)
+        XCTAssertEqual(marked.daysDone, 8)
+        XCTAssertNil(ParayanLogic.today(marked, days: days), "every day is read")
+        XCTAssertEqual(ParayanLogic.lastDayDone(marked, days: days)?.number, 8)
+        let undone = ParayanLogic.undoLastDay(marked)
+        XCTAssertEqual(ParayanLogic.today(undone, days: days)?.keys, ["E"], "day 8 is today again")
+    }
+
+    /// Undo never reaches past day 1: with no day done there's nothing to undo and nothing is offered.
+    func testUndoStopsAtDayOne() {
+        let days = ParayanLogic.days(.daily, order: book)
+        let one = ParayanLogic.undoLastDay(parayan(.daily, done: 1))
+        XCTAssertEqual(one.daysDone, 0)
+        XCTAssertNil(ParayanLogic.lastDayDone(one, days: days))
+        XCTAssertEqual(ParayanLogic.undoLastDay(one).daysDone, 0)
+        XCTAssertEqual(ParayanLogic.today(one, days: days)?.number, 1)
+    }
+
+    // MARK: Which play a chapter screen controls (parayan review finding 1)
+
+    private func controls(_ key: String, _ target: PlaybackLogic.PlaceTarget, loaded loadedKey: String?,
+                          _ loadedTarget: PlaybackLogic.PlaceTarget, finished: Bool = false, parayan p: Parayan?) -> Bool {
+        ParayanLogic.controlsLoadedPlay(key: key, target: target, loadedKey: loadedKey, loadedTarget: loadedTarget,
+                                        finished: finished, parayan: p, book: book)
+    }
+
+    /// The same play from its own screen: yes. Another chapter: no.
+    func testAScreenControlsItsOwnPlay() {
+        let p = parayan(.saptah, done: 2)                                      // today is day 3, 14 to 22
+        XCTAssertTrue(controls("11", .continueReading, loaded: "11", .continueReading, parayan: p))
+        XCTAssertTrue(controls("14", .parayan("p1"), loaded: "14", .parayan("p1"), parayan: p))
+        XCTAssertTrue(controls("20", .nowhere, loaded: "20", .nowhere, parayan: p), "a random passage's screen")
+        XCTAssertFalse(controls("12", .continueReading, loaded: "11", .continueReading, parayan: p))
+        XCTAssertFalse(controls("11", .continueReading, loaded: nil, .continueReading, parayan: p))
+    }
+
+    /// A Continue play paused in chapter I, then a saptah started and day 1's chapter I opened: Play there starts
+    /// the parayan's own play, through day 1 only, not the Continue play on past chapter VI.
+    func testAContinuePlayIsNotTheParayansPlayOfTheSameChapter() {
+        let p = parayan(.saptah)
+        XCTAssertFalse(controls("1", .parayan("p1"), loaded: "1", .continueReading, parayan: p))
+        let own = ParayanLogic.play(from: "1", target: .parayan("p1"), parayan: p, book: book)
+        XCTAssertEqual(own.target, .parayan("p1"))
+        XCTAssertEqual(own.order, keys(1...6))
+    }
+
+    /// A parayan play loaded in chapter XIV, then XIV opened from the chapter list or the Continue row: Play there
+    /// starts a Continue play, which runs on through the book and moves Continue (spec 3.4).
+    func testAParayanPlayIsNotTheChapterListsPlay() {
+        let p = parayan(.saptah, done: 2)
+        XCTAssertFalse(controls("14", .continueReading, loaded: "14", .parayan("p1"), parayan: p))
+        let own = ParayanLogic.play(from: "14", target: .continueReading, parayan: p, book: book)
+        XCTAssertEqual(own.target, .continueReading)
+        XCTAssertEqual(own.order, book)
+    }
+
+    /// Thursday to Thursday: the Epilogue paused on day 7, then Mark read. That play now writes no place, so on
+    /// day 8 the Epilogue's Play starts day 8's own play, whose end finishes day 8.
+    func testMarkReadOnDaySevenThenDayEightStartsItsOwnPlay() {
+        var p = parayan(.thursday, done: 6)                                    // today is day 7
+        XCTAssertTrue(controls("E", .parayan("p1"), loaded: "E", .parayan("p1"), parayan: p), "before Mark read")
+        let days = ParayanLogic.days(.thursday, order: book)
+        p = ParayanLogic.markRead(p, days: days)                               // today is day 8: the Epilogue
+        let loadedTarget = ParayanLogic.detached(.parayan("p1"), from: "p1")
+        XCTAssertEqual(loadedTarget, .nowhere)
+        XCTAssertFalse(controls("E", .parayan("p1"), loaded: "E", loadedTarget, parayan: p))
+        let own = ParayanLogic.play(from: "E", target: .parayan("p1"), parayan: p, book: book)
+        XCTAssertEqual(own.target, .parayan("p1"))
+        XCTAssertEqual(own.order, ["E"])
+        XCTAssertEqual(ParayanLogic.dayEnded(p, lastChapter: "E", days: days).daysDone, 8)
+    }
+
+    /// Day 1 ended by playing chapter VI to its end; its screen is still open. That finished play isn't the
+    /// screen's to resume: Play starts VI again as a play that moves no place and finishes no day.
+    func testPlayAfterADayEndedStartsAPlayThatMovesNoPlace() {
+        let p = parayan(.saptah, done: 1)                                      // day 1 just ended on VI
+        XCTAssertFalse(controls("6", .parayan("p1"), loaded: "6", .parayan("p1"), finished: true, parayan: p))
+        let again = ParayanLogic.play(from: "6", target: .parayan("p1"), parayan: p, book: book)
+        XCTAssertEqual(again.target, .nowhere)
+        XCTAssertEqual(again.order, book)
+        // A finished book's play isn't Continue's to resume either: Play starts the Epilogue afresh.
+        XCTAssertFalse(controls("E", .continueReading, loaded: "E", .continueReading, finished: true, parayan: p))
+    }
+
+    /// Detaching touches only that parayan's play.
+    func testDetachingLeavesOtherPlaysAlone() {
+        XCTAssertEqual(ParayanLogic.detached(.parayan("p1"), from: "p1"), .nowhere)
+        XCTAssertEqual(ParayanLogic.detached(.parayan("old"), from: "p1"), .parayan("old"))
+        XCTAssertEqual(ParayanLogic.detached(.continueReading, from: "p1"), .continueReading)
+    }
+
     func testTodayPicksUpAtTheParayansPlaceOnlyInsideToday() {
         let today = ParayanDay(number: 2, keys: keys(7...13))
         let inside = ContinuePlace(chapter: "9", unit: "9.14", seconds: 80, voice: "saianand")
@@ -237,7 +373,8 @@ final class ParayanLogicTests: XCTestCase {
 
     // MARK: The random passage
 
-    /// A chapter with every kind of unit. Paragraph 3 starts with a dark sentence; 4 is a note.
+    /// A chapter with every kind of unit. Paragraph 4 starts with a dark sentence; 5 is a note; 7 is a one-line
+    /// exchange, as chapter XXXIX has many of.
     private let chapter = Chapter(key: "11", order: 11, title: "Sadguru", chapterLine: "Chapter XI", units: [
         TextUnit(id: "11.1", kind: .title, paragraph: 0, text: "Chapter XI"),
         TextUnit(id: "11.2", kind: .summary, paragraph: 1, text: "Sai as Sagun Brahma"),
@@ -247,15 +384,40 @@ final class ParayanLogicTests: XCTestCase {
         TextUnit(id: "11.6", kind: .sentence, paragraph: 4, text: "A dark first sentence."),
         TextUnit(id: "11.7", kind: .sentence, paragraph: 4, text: "A lit second sentence."),
         TextUnit(id: "11.8", kind: .note, paragraph: 5, text: "A note."),
-        TextUnit(id: "11.9", kind: .sentence, paragraph: 6, text: "The last paragraph."),
-        TextUnit(id: "11.10", kind: .closing, paragraph: 7, text: "Bow to Shri Sai. Peace be to all."),
+        TextUnit(id: "11.9", kind: .sentence, paragraph: 6, text: "The last paragraph runs on long enough to stand alone as a passage here."),
+        TextUnit(id: "11.10", kind: .sentence, paragraph: 7, text: "Nana - Yes."),
+        TextUnit(id: "11.11", kind: .closing, paragraph: 8, text: "Bow to Shri Sai. Peace be to all."),
     ])
 
     func testARandomPassageStartsOnlyAtALitFirstSentenceOfABodyParagraph() {
-        let entries = (1...10).map { n in
+        let entries = (1...11).map { n in
             TimingEntry(id: "11.\(n)", start: Double(n), end: Double(n + 1), passed: n != 6)
         }
-        XCTAssertEqual(ParayanLogic.passageStarts(in: chapter, entries: entries), ["11.3", "11.9"])
+        XCTAssertEqual(ParayanLogic.passageStarts(in: chapter, entries: entries), ["11.3", "11.9"],
+                       "never the dark 11.6, the note, the closing, or the three-word exchange 11.10")
+    }
+
+    /// The word count is the whole paragraph's: a short first sentence in a long paragraph still starts one, and
+    /// a paragraph of a few short sentences under 12 words in all doesn't (finding 6).
+    func testAParagraphNeedsTwelveWordsToStartAPassage() {
+        let short = Chapter(key: "39", order: 39, title: "Q", chapterLine: "Chapter XXXIX", units: [
+            TextUnit(id: "39.1", kind: .sentence, paragraph: 1, text: "Baba - What word?"),
+            TextUnit(id: "39.2", kind: .sentence, paragraph: 1, text: "Nana - The one you said."),
+            TextUnit(id: "39.3", kind: .sentence, paragraph: 2, text: "Nana - Yes."),
+            TextUnit(id: "39.4", kind: .sentence, paragraph: 2, text: "Then Baba explained the verse to him slowly, word by word, line by line."),
+        ])
+        let entries = (1...4).map { TimingEntry(id: "39.\($0)", start: Double($0), end: Double($0 + 1), passed: true) }
+        XCTAssertEqual(ParayanLogic.passageMinimumWords, 12)
+        XCTAssertEqual(ParayanLogic.passageStarts(in: short, entries: entries), ["39.3"],
+                       "paragraph 1 has 9 words; paragraph 2 has 16, so its short first sentence starts it")
+    }
+
+    /// Without the internet, only readings whose recording is on the phone (finding 2).
+    func testOfflineARandomPassageComesOnlyFromChaptersOnThePhone() {
+        let onPhone: Set<String> = ["9", "16-17", "E"]
+        XCTAssertEqual(ParayanLogic.passageReadings(book, online: true) { onPhone.contains($0) }, book)
+        XCTAssertEqual(ParayanLogic.passageReadings(book, online: false) { onPhone.contains($0) }, ["9", "16-17", "E"])
+        XCTAssertEqual(ParayanLogic.passageReadings(book, online: false) { _ in false }, [])
     }
 
     func testNoTimingsNoPassage() {

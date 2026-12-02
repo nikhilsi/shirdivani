@@ -1,5 +1,6 @@
 import AVFoundation
 import MediaPlayer
+import Network
 import UIKit
 
 /// Plays the book in one voice with its sentence timings (spec 3.3, 3.4, 5). Adapted from AmritBani's
@@ -88,8 +89,14 @@ final class PlaybackService {
     /// The readings this play runs through: the book, or today's for a parayan (ParayanLogic.playOrder). Kept so a
     /// change of voice rebuilds the same playlist.
     @ObservationIgnored private var order: [String] = []
-    /// The book reached its end. Nothing is saved until something plays again.
-    @ObservationIgnored private var finished = false
+    /// The playlist reached its end (the book's, or a parayan's day). Nothing is saved until something plays again,
+    /// and no chapter screen counts this play as its own (isLoaded; parayan review finding 1). Observed, so the
+    /// screens see it.
+    private(set) var finished = false
+    /// Whether the phone can reach the internet, as the system reports it (NWPathMonitor, as DownloadsView uses).
+    /// Without it a random passage picks only chapters on the phone (parayan review finding 2).
+    @ObservationIgnored private let pathMonitor = NWPathMonitor()
+    @ObservationIgnored private var online = true
     @ObservationIgnored private var wasPlayingBeforeInterruption = false
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var statusObservation: NSKeyValueObservation?
@@ -109,6 +116,16 @@ final class PlaybackService {
         observePlayer()
         observeSession()
         configureRemoteCommands()
+        #if DEBUG
+        // Test aid: "-SVOffline YES" acts as if there were no internet, for the random passage (finding 2). The
+        // monitor isn't started then: its first report would arrive after and say online.
+        if UserDefaults.standard.bool(forKey: "SVOffline") { online = false; return }
+        #endif
+        pathMonitor.pathUpdateHandler = { [weak self] path in
+            let up = path.status == .satisfied
+            MainActor.assumeIsolated { self?.online = up }
+        }
+        pathMonitor.start(queue: .main)
     }
 
     // MARK: What the screens ask for
@@ -156,10 +173,18 @@ final class PlaybackService {
         return String(localized: "\(line) in \(playing.readingName)")
     }
 
-    /// Play on a chapter's bar: resume this chapter when it's loaded for the same place; else start it at that
-    /// place when the place is in this chapter, or at its top.
+    /// The play loaded is this chapter screen's own: on this chapter, not finished, and writing the place the
+    /// screen's play would write (ParayanLogic.controlsLoadedPlay; parayan review finding 1). Only then do the
+    /// screen's Play and its sentences control it; otherwise they start the screen's own play.
+    func isLoaded(_ key: String, target: PlaybackLogic.PlaceTarget) -> Bool {
+        ParayanLogic.controlsLoadedPlay(key: key, target: target, loadedKey: now?.key, loadedTarget: placeTarget,
+                                        finished: finished, parayan: settings.parayan, book: bookOrder)
+    }
+
+    /// Play on a chapter's bar: resume this chapter when it's loaded as this screen's play (isLoaded); else start
+    /// it at the screen's place when the place is in this chapter, or at its top.
     func playChapter(_ key: String, target: PlaybackLogic.PlaceTarget = .continueReading) {
-        if now?.key == key, placeTarget == target, !finished {
+        if isLoaded(key, target: target) {
             play()
             return
         }
@@ -177,7 +202,7 @@ final class PlaybackService {
     /// Tap a sentence (spec 3.3): play from it, or from the next lit unit. A chapter with no timings can't play
     /// from a sentence: say so, rather than restart it from the top (player review finding 10).
     func play(chapter key: String, fromUnit unit: String, target: PlaybackLogic.PlaceTarget = .continueReading) {
-        if now?.key == key, placeTarget == target, !finished {
+        if isLoaded(key, target: target) {
             guard let start = PlaybackLogic.startTime(fromUnit: unit, in: entries) else {
                 showNote(String(localized: "This sentence can't be played on its own."))
                 return
@@ -225,7 +250,7 @@ final class PlaybackService {
             savePlace(on: .load)        // where the old voice was, if it was playing
             items = rebuilt
             index = i
-            finished = false
+            if finished { finished = false }
             restartStallTimer()
             fillEntries(i)
             guard makeItems(at: unit.flatMap { PlaybackLogic.startTime(fromUnit: $0, in: items[i].entries) } ?? 0) else { return }
@@ -236,26 +261,49 @@ final class PlaybackService {
         updateNowPlaying()
     }
 
-    /// A random passage (spec 3.6): a body paragraph picked at random from the whole book, every one equally
-    /// likely, whose first sentence is lit in the voice that would play its chapter. It plays from there on into
-    /// the next chapters, as any play does, and writes no place: Continue and the parayan's place stay put. Returns
-    /// where it starts, for the screen to open there; nil when nothing can play.
-    func playRandomPassage() -> PassageStart? {
-        var starts: [PassageStart] = []
-        for key in bookOrder {
-            guard let voice = playlistVoice(for: key), let chapter = data.chapter(key: key) else { continue }
-            starts += ParayanLogic.passageStarts(in: chapter, entries: data.timings(voice: voice.id, key: key))
-                .map { PassageStart(key: key, unit: $0) }
-        }
-        guard let pick = starts.randomElement() else { return nil }
-        play(chapter: pick.key, fromUnit: pick.unit, target: .nowhere)
-        return pick
+    /// What Random passage found: where it started playing, or why nothing played.
+    enum PassageOutcome: Equatable {
+        case started(PassageStart)
+        /// No internet, and no chapter's recording is on the phone (finding 2).
+        case nothingOnPhone
+        /// Nothing can play (no recordings in this build).
+        case nothing
     }
+
+    /// A random passage (spec 3.6): a body paragraph picked at random, every one equally likely, whose first
+    /// sentence is lit in the voice that would play its chapter and which is long enough to stand alone
+    /// (ParayanLogic.passageStarts; finding 6). Without the internet it picks only among chapters on the phone
+    /// (finding 2). It plays from there on into the next chapters, as any play does, and writes no place: Continue
+    /// and the parayan's place stay put. The chapters and timings it reads are decoded off the main thread, the
+    /// first time only (DataService.preload; finding 7).
+    func playRandomPassage() async -> PassageOutcome {
+        let isOnline = online
+        let readings = ParayanLogic.passageReadings(bookOrder, online: isOnline) { key in
+            guard let file = playlistVoice(for: key)?.readings[key] else { return false }
+            return downloads.localURL(for: file) != nil
+        }
+        let pairs = readings.compactMap { key in playlistVoice(for: key).map { (key: key, voice: $0.id) } }
+        if pairs.isEmpty { return isOnline || !hasRecordings ? .nothing : .nothingOnPhone }
+        await data.preload(chapters: pairs.map(\.key), timings: pairs)
+        var starts: [PassageStart] = []
+        for pair in pairs {
+            guard let chapter = data.chapter(key: pair.key) else { continue }
+            starts += ParayanLogic.passageStarts(in: chapter, entries: data.timings(voice: pair.voice, key: pair.key))
+                .map { PassageStart(key: pair.key, unit: $0) }
+        }
+        guard let pick = starts.randomElement() else { return .nothing }
+        play(chapter: pick.key, fromUnit: pick.unit, target: .nowhere)
+        return .started(pick)
+    }
+
+    /// The build has recordings to play.
+    private var hasRecordings: Bool { !voiceOrder.isEmpty }
 
     /// The parayan's day was marked read, or the parayan stopped. A play of it carries on to the end of its
     /// readings, but writes no place and finishes no day, so it can't put a place back into a day that's done.
     func detach(fromParayan id: String) {
-        if placeTarget == .parayan(id) { placeTarget = .nowhere }
+        let detached = ParayanLogic.detached(placeTarget, from: id)
+        if detached != placeTarget { placeTarget = detached }
     }
 
     #if DEBUG
@@ -265,6 +313,11 @@ final class PlaybackService {
         return "continue \(settings.continuePlace.map { "\($0.unit)@\(Int($0.seconds ?? -1))" } ?? "-"), "
             + "parayan places \(settings.parayanPlaces.values.map { "\($0.unit)@\(Int($0.seconds ?? -1))" }), parayan \(p), "
             + "target \(placeTarget)"
+    }
+    /// Test aid: whether the service thinks the internet is there, and which readings are on the phone.
+    var offlineForTests: String {
+        let onPhone = bookOrder.filter { key in playlistVoice(for: key)?.readings[key].flatMap(downloads.localURL) != nil }
+        return "online \(online), on the phone \(onPhone)"
     }
     /// Test aid: play silently, so a simulator test doesn't play out of the Mac's speakers.
     func muteForTests() { player.isMuted = true }
@@ -316,7 +369,7 @@ final class PlaybackService {
         items = newItems
         self.index = 0
         placeTarget = target
-        finished = false
+        if finished { finished = false }
         restartStallTimer()
         fillEntries(0)
         guard makeItems(at: startAt(items[0])) else { return }
@@ -385,7 +438,7 @@ final class PlaybackService {
         let wasPlaying = isPlaying
         jumpedFrom = now?.key
         index = newIndex
-        finished = false
+        if finished { finished = false }
         jumps += 1
         restartStallTimer()
         guard makeItems(at: seconds) else { return }
@@ -402,7 +455,7 @@ final class PlaybackService {
         if problem != nil || player.currentItem?.status == .failed || player.currentItem == nil {
             guard !items.isEmpty, makeItems(at: time) else { return }
         }
-        finished = false
+        if finished { finished = false }
         try? AVAudioSession.sharedInstance().setActive(true)
         player.defaultRate = speed      // play() starts at defaultRate, so the speed survives a pause
         player.play()
@@ -597,8 +650,15 @@ final class PlaybackService {
         player.pause()      // the queue is empty, but AVQueuePlayer keeps its rate (AmritBani re-review, finding 1)
         isPlaying = false
         finished = true
-        if case .parayan(let id) = placeTarget, let p = settings.parayan, p.id == id, let key = now?.key {
-            settings.parayan = ParayanLogic.dayEnded(p, lastChapter: key, days: ParayanLogic.days(p.schedule, order: bookOrder))
+        // Only the parayan's own play, started from its screen, finishes a day (finding 3).
+        if let p = settings.parayan, let key = now?.key {
+            let ended = ParayanLogic.dayEnded(p, target: placeTarget, lastChapter: key,
+                                              days: ParayanLogic.days(p.schedule, order: bookOrder))
+            if ended.daysDone > p.daysDone {
+                settings.parayan = ended
+                // Say so: the screen otherwise just shows Play again (finding 4). VoiceOver reads the note out.
+                showNote(String(localized: "Day \(ended.daysDone) is read."))
+            }
         }
         currentItem = nil
         queuedItem = nil

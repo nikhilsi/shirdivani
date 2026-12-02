@@ -22,6 +22,7 @@ struct ParayanView: View {
     @State private var thursday = ParayanLogic.defaultThursday(from: Date()) ?? Date()
     @State private var confirmingMarkRead = false
     @State private var confirmingStop = false
+    @State private var confirmingUndo = false
 
     private var order: [String] { dataService.index?.chapters.map(\.key) ?? [] }
 
@@ -196,6 +197,9 @@ struct ParayanView: View {
             ForEach(days) { day in
                 dayRow(day, parayan: parayan, isToday: day.number == today?.number)
                     .listRowBackground(theme.cardBackgroundColor)
+                if day.number == ParayanLogic.lastDayDone(parayan, days: days)?.number {
+                    undoRow(day, parayan: parayan)
+                }
             }
         } header: {
             Text("Days")
@@ -292,11 +296,16 @@ struct ParayanView: View {
         }
     }
 
+    /// "Today: Day 3 · Tuesday, Dec 1" when the day's date is today; otherwise the day and its own date, such as
+    /// "Day 8 · Thursday, Dec 3", for a slipped day, a future start or a day reached early (parayan review finding 5).
     private func todayHeader(_ parayan: Parayan, today: ParayanDay) -> String {
         guard let date = ParayanLogic.date(ofDay: today.number, start: parayan.start) else {
-            return String(localized: "Today: Day \(today.number)")
+            return String(localized: "Day \(today.number)")
         }
-        return String(localized: "Today: Day \(today.number) · \(Self.longDate(date))")
+        if ParayanLogic.isOnItsDate(day: today.number, start: parayan.start, now: Date()) {
+            return String(localized: "Today: Day \(today.number) · \(Self.longDate(date))")
+        }
+        return String(localized: "Day \(today.number) · \(Self.longDate(date))")
     }
 
     private func dayRow(_ day: ParayanDay, parayan: Parayan, isToday: Bool) -> some View {
@@ -325,6 +334,28 @@ struct ParayanView: View {
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
         .accessibilityValue(done ? String(localized: "Read") : "")
+    }
+
+    /// Undo under the most recent day done, by play or by Mark read (Nikhil, Dec 1: parayan review finding 3). It
+    /// asks first; today goes back to that day, and the parayan's place stays as it is. A play of the parayan
+    /// loaded now stops writing its place, as after Mark read, since its day isn't today any more.
+    private func undoRow(_ day: ParayanDay, parayan: Parayan) -> some View {
+        Button { confirmingUndo = true } label: {
+            Label("Mark Day \(day.number) unread", systemImage: "arrow.uturn.backward")
+                .font(.subheadline)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        }
+        .foregroundStyle(theme.accentColor)
+        .listRowBackground(theme.cardBackgroundColor)
+        .confirmationDialog("Mark Day \(day.number) unread?", isPresented: $confirmingUndo, titleVisibility: .visible) {
+            Button("Mark unread") {
+                playback.detach(fromParayan: parayan.id)
+                settings.undoParayanDay()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Day \(day.number) becomes today again.")
+        }
     }
 
     /// The first words of the sentence where the parayan's reading stopped.
