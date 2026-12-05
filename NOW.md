@@ -72,5 +72,5 @@ Version 1 (English) has every planned feature and runs on Nikhil's iPhone as "Sh
   1. Run `scripts/build_app_data.py`.
   2. Run `xcodebuild -project ios/ShirdiVani/ShirdiVani.xcodeproj -scheme ShirdiVani -configuration Debug -destination 'id=<UDID>' -derivedDataPath data/raw/build build`.
   3. Run `xcrun devicectl device install app --device <UDID> data/raw/build/Build/Products/Debug-iphoneos/ShirdiVani.app`.
-- Website: ~/src/gh/shirdivani-site. Every word on it needs Nikhil's OK. The privacy page must match what the app does.
+- Website: files in nikhilsi/websites, folder shirdivani (~/src/gh/websites/shirdivani), on Cloudflare since Dec 4, 2026 and published by hand (see that repo's README). The old repo omsparkllc/shirdivani-site is archived. Every word on it needs Nikhil's OK. The privacy page must match what the app does.
 - Mail: support@shirdivani.app works through Microsoft 365. DKIM and DMARC aren't set yet; this is a small item on the domain-registry card.
