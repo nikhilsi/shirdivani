@@ -10,6 +10,15 @@ Prepared Dec 1, 2026: 14 cards, T1 to T14. Waiting for Nikhil.
 
 Dec 5, 2026: the same page is also a private claude.ai artifact, so it opens on the phone away from the Mac: https://claude.ai/artifact/GoMuQrJmawghBFHtYj6XtP. It is built from round-1.json. On Dec 6 cards T15 to T22 were added for the Dec 5 features (word by word, Follow, search, the accessibility look) before Nikhil started, and the page was republished at the same link.
 
+### Answers, Dec 6 (the Dec 6 test build, installed 10:20 AM PT)
+
+- T1 Icon: looks right.
+- T2 Voice mid-chapter, T3 Chapter VI, T4 Random passage: work.
+- T5 Start, T6 Day 1 by play, T8 Mark read, T9 Mark unread, T10 Locked phone: work. T7: still Day 2, as it should be.
+- T11 Favorite, T12 Share card: work.
+- T13 Download: works. Nikhil: "the text update under download seems to be at 59mb for a long time." Cause: the row counts only files that have finished, and the background session fetches all 48 files at once, so few finish until near the end. Fix: count the bytes already received for files still downloading (#719 follow-up, below once fixed).
+- T14 to T22: waiting.
+
 ## CarPlay (Dec 5, 2026)
 
 Nikhil, in his car, with the Dec 1 test build: "Car play works." This was the CarPlay check carried to #687 (spec open question 6). The build has no CarPlay entitlement; it uses AmritBani's Now Playing code.
