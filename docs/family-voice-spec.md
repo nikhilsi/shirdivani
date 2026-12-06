@@ -1,6 +1,6 @@
 # Family voices: ShirdiVani's spec section
 
-**Status:** Plan agreed by Nikhil on Dec 6, 2026 ("yes go ahead with the trial"). The trial passed the same day (below). The screen text is a draft for his OK. Task #694. It follows AmritBani's family voices (its docs/family-voice-spec.md, task #667), changed for a book read chapter by chapter.
+**Status:** Plan agreed by Nikhil on Dec 6, 2026 ("yes go ahead with the trial"). The trial passed the same day (below). The screen text was approved by Nikhil the same day ("yes ok to all"). Task #694. It follows AmritBani's family voices (its docs/family-voice-spec.md, task #667), changed for a book read chapter by chapter.
 
 **Why:** Nikhil began recording an English reading of the book years ago, to share it with everyone, and stopped halfway. This lets him, or anyone's family, record chapters in the app and have them play as a voice with the sentence highlighted. His own recordings can then become a seventh voice for everyone.
 
@@ -37,7 +37,7 @@ Scripts and results: scripts/trials/2026-12-06-family-voice/. A trial app transc
 
 Still to learn during the build: a recording made through the phone's microphone in a room, and a reader other than a podcast's.
 
-## The screen's words (draft for Nikhil's OK)
+## The screen's words (approved by Nikhil, Dec 6)
 
 - Voice list entry and sheet title: **Add a family voice**
 - Intro: "Record someone in your family reading {chapter}, or choose a recording you already have. ShirdiVani highlights each sentence as they read it. The recording stays on this iPhone and in its iCloud backup."
