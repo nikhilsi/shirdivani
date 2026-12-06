@@ -8,7 +8,7 @@ The rounds run on Nikhil's iPhone 15 Pro, in the debug build "ShirdiVani (test)"
 
 Prepared Dec 1, 2026: 14 cards, T1 to T14. Waiting for Nikhil.
 
-Dec 5, 2026: the same page is also a private claude.ai artifact, so it opens on the phone away from the Mac: https://claude.ai/artifact/GoMuQrJmawghBFHtYj6XtP. It is built from round-1.json, unchanged.
+Dec 5, 2026: the same page is also a private claude.ai artifact, so it opens on the phone away from the Mac: https://claude.ai/artifact/GoMuQrJmawghBFHtYj6XtP. It is built from round-1.json. On Dec 6 cards T15 to T22 were added for the Dec 5 features (word by word, Follow, search, the accessibility look) before Nikhil started, and the page was republished at the same link.
 
 ## CarPlay (Dec 5, 2026)
 

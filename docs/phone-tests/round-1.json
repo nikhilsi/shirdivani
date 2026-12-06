@@ -1,7 +1,7 @@
 {
   "id": "shirdivani-phone-test-round-1",
   "title": "ShirdiVani phone test, round 1",
-  "meta": "The voices, the parayan, the random passage, favorites and sharing, and downloads. Open ShirdiVani (test) on your iPhone. Headphones are optional. You need Wi-Fi for most cards. The downloads card takes about 750 MB. Do the cards in order, one at a time, then tap Copy my answers and paste them to me.",
+  "meta": "The voices, the parayan, the random passage, favorites and sharing, downloads, and since Dec 6 word-by-word, Follow and search. Open ShirdiVani (test) on your iPhone. Headphones are optional. You need Wi-Fi for most cards. The downloads card takes about 750 MB. Do the cards in order, one at a time, then tap Copy my answers and paste them to me.",
   "sections": [
     {
       "kind": "cards",
@@ -15,7 +15,11 @@
             "Find ShirdiVani (test) on your iPhone's home screen.",
             "The icon is Baba's photograph on saffron with a lit clay lamp in front of him. His face and the flame are clear at that size."
           ],
-          "options": ["Looks right", "Looks off", "Something else"],
+          "options": [
+            "Looks right",
+            "Looks off",
+            "Something else"
+          ],
           "notePrompt": "Anything about it that bothers you, on a light or dark wallpaper?"
         }
       ]
@@ -34,7 +38,11 @@
             "Nergish Nirmal Udhas carries on from the same sentence. The highlight keeps up.",
             "Open Voice again and choose Sai Anand Foundation to go back. Pause."
           ],
-          "options": ["Works", "Doesn't work", "Something else"],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
           "notePrompt": "Did it pick up at the same sentence? If not, how far off?"
         },
         {
@@ -46,7 +54,11 @@
             "Avani Pandya reads it, because Sai Anand's recording of Chapter VI is incomplete.",
             "Under the player it says Chapter VI in Avani Pandya's reading. Pause."
           ],
-          "options": ["Works", "Doesn't work", "Something else"],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
           "notePrompt": "What did the line under the player say?"
         }
       ]
@@ -65,7 +77,11 @@
             "Let it play a while, then pause and go back to the home screen.",
             "Continue still shows Chapter VI."
           ],
-          "options": ["Works", "Doesn't work", "Something else"],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
           "notePrompt": "Which chapter did it open? Did the passage start at a sensible place?"
         }
       ]
@@ -84,7 +100,11 @@
             "The screen shows Day 1 of 7, with Today: Day 1 and Chapters I to VI listed. The Days list shows all seven days with their dates.",
             "Back on the home screen, Today's parayan shows Chapters I to VI."
           ],
-          "options": ["Works", "Doesn't work", "Something else"],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
           "notePrompt": "Anything confusing on the parayan screen?"
         },
         {
@@ -97,7 +117,11 @@
             "Playback stops at the end of Chapter VI. Day 1 is read. shows above the player.",
             "Go back to the parayan screen. Today is now Day 2, Chapters VII to XIII, and Day 1 is marked read."
           ],
-          "options": ["Works", "Doesn't work", "Something else"],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
           "notePrompt": "Did it stop by itself? Did you see the Day 1 is read. note?"
         },
         {
@@ -109,7 +133,11 @@
             "Drag the slider near the end and let Chapter XIII finish. It runs on into Chapter XIV. Pause there.",
             "Open Today's parayan. Today is still Day 2."
           ],
-          "options": ["Still Day 2", "It moved to Day 3", "Something else"],
+          "options": [
+            "Still Day 2",
+            "It moved to Day 3",
+            "Something else"
+          ],
           "notePrompt": "What did the parayan screen say?"
         },
         {
@@ -121,7 +149,11 @@
             "It asks Mark Day 2 read? Tap Mark read.",
             "Today is now Day 3, Chapters XIV to XXII."
           ],
-          "options": ["Works", "Doesn't work", "Something else"],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
           "notePrompt": "Anything unclear in the question it asked?"
         },
         {
@@ -133,7 +165,11 @@
             "It asks first and says Day 2 becomes today again. Tap Mark unread.",
             "Today is Day 2 again."
           ],
-          "options": ["Works", "Doesn't work", "Something else"],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
           "notePrompt": "Was the button easy to find?"
         },
         {
@@ -145,7 +181,11 @@
             "The lock screen shows Chapter VII and Baba's photograph. Pause, play and the 15-second skips work from there.",
             "Unlock. The chapter screen is where it was, and the highlight is on the sentence being read. Pause."
           ],
-          "options": ["Works", "Doesn't work", "Something else"],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
           "notePrompt": "What did the lock screen show?"
         }
       ]
@@ -164,7 +204,11 @@
             "The heart at the top right fills. Tap it. Favorites lists your sentence.",
             "Tap the sentence. The chapter opens at it, underlined. Go back to Favorites and swipe it left to remove it."
           ],
-          "options": ["Works", "Doesn't work", "Something else"],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
           "notePrompt": "Did the menu come up easily, or did a tap play the sentence instead?"
         },
         {
@@ -177,7 +221,11 @@
             "Tap Save Image. iOS asks to add to your photos the first time. Allow it.",
             "The card is in Photos."
           ],
-          "options": ["Works", "Doesn't work", "Something else"],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
           "notePrompt": "How did the card look? Was Save Image there?"
         }
       ]
@@ -196,7 +244,11 @@
             "It shows Downloading with how much is done. It keeps going if you lock the phone.",
             "When it's done, the row says On this iPhone."
           ],
-          "options": ["Works", "Doesn't work", "Something else"],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
           "notePrompt": "How long did it take, roughly?"
         },
         {
@@ -209,8 +261,167 @@
             "Play a chapter you haven't played before, such as Chapter XXX. It plays and the highlight follows.",
             "Turn airplane mode off. Set the voice back to Sai Anand Foundation if you like."
           ],
-          "options": ["Works", "Doesn't work", "Something else"],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
           "notePrompt": "Which chapter did you play? Any message on screen?"
+        }
+      ]
+    },
+    {
+      "kind": "cards",
+      "title": "Word by word",
+      "items": [
+        {
+          "id": "T15",
+          "title": "The word being read",
+          "short": "Word by word",
+          "lines": [
+            "Open Chapter XI from the chapter list and tap Play.",
+            "Inside the highlighted sentence, the word being read is in a darker box.",
+            "Listen for a minute. The dark box keeps up with the reader's voice."
+          ],
+          "options": [
+            "In step",
+            "A little off",
+            "Way off"
+          ],
+          "notePrompt": "Where was it off, and by how much?"
+        },
+        {
+          "id": "T16",
+          "title": "Word by word in another voice",
+          "short": "Another voice",
+          "lines": [
+            "Tap Voice under the player and choose Avani Pandya.",
+            "Listen for a minute. The dark box keeps up with her voice too.",
+            "Set the voice back to Sai Anand Foundation. Pause."
+          ],
+          "options": [
+            "In step",
+            "A little off",
+            "Way off"
+          ],
+          "notePrompt": "Anything different from the last card?"
+        },
+        {
+          "id": "T17",
+          "title": "Turn it off",
+          "short": "Highlight each word",
+          "lines": [
+            "Tap the gear. Turn off Highlight each word.",
+            "Go back to Chapter XI and tap Play. The sentence is highlighted, with no word box.",
+            "Turn Highlight each word back on. Pause."
+          ],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
+          "notePrompt": "Was the switch easy to find?"
+        },
+        {
+          "id": "T18",
+          "title": "A long paragraph while it plays",
+          "short": "Long paragraph",
+          "lines": [
+            "Open Chapter XXVI. Scroll down to the heading Harishchandra Pitale. Tap the sentence under it, There was a gentleman by name Harishchandra Pital in Bombay.",
+            "It plays from there. The paragraph that follows is the longest in the book.",
+            "While it plays, scroll up and down through that paragraph for half a minute.",
+            "Scrolling feels smooth, with no stutter as the dark word moves."
+          ],
+          "options": [
+            "Smooth",
+            "Stutters a little",
+            "Stutters a lot"
+          ],
+          "notePrompt": "If it stuttered, when: while scrolling, or also when still?"
+        }
+      ]
+    },
+    {
+      "kind": "cards",
+      "title": "Follow",
+      "items": [
+        {
+          "id": "T19",
+          "title": "Follow off and on",
+          "short": "Follow",
+          "lines": [
+            "Open Chapter XI and tap Play.",
+            "Tap Follow under the player to turn it off. The highlight goes away and the page stays still.",
+            "Scroll somewhere else in the chapter.",
+            "Tap Follow again. The page jumps back to the sentence being read, highlighted. Pause."
+          ],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
+          "notePrompt": "Did it jump back to the right sentence?"
+        }
+      ]
+    },
+    {
+      "kind": "cards",
+      "title": "Search",
+      "items": [
+        {
+          "id": "T20",
+          "title": "Find a story",
+          "short": "Search",
+          "lines": [
+            "On the home screen, tap Search the book and type Shama snake.",
+            "Four results from Chapter XXIII show.",
+            "Tap Once Shama was bitten by a poisonous snake. The chapter opens at that sentence, underlined.",
+            "Go back. The results are still there. Tap the house. Home shows with the keyboard put away."
+          ],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
+          "notePrompt": "Anything odd about the results or the keyboard?"
+        },
+        {
+          "id": "T21",
+          "title": "More searches",
+          "short": "More search",
+          "lines": [
+            "Search for story. The chapters titled Stories of ... come first.",
+            "Search for 23. Chapter XXIII comes first.",
+            "Search for a word you remember from the book."
+          ],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
+          "notePrompt": "What did you search for, and did it find what you expected?"
+        }
+      ]
+    },
+    {
+      "kind": "cards",
+      "title": "Looks",
+      "items": [
+        {
+          "id": "T22",
+          "title": "Colors and buttons",
+          "short": "Looks",
+          "lines": [
+            "The saffron and teal colors are a little deeper than before, so small text is easier to read.",
+            "The buttons under the player (1x, Previous, Next, Follow) are easier to tap.",
+            "Look around Home, a chapter and Settings in your usual theme."
+          ],
+          "options": [
+            "Looks right",
+            "Looks off",
+            "Something else"
+          ],
+          "notePrompt": "Anything that looks worse than before?"
         }
       ]
     },
