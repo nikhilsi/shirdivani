@@ -37,7 +37,7 @@ Below A3, a link row: saibaba.org.
 | H1 | built | Going home | Tap the house at the top left of any screen. |
 | H2 | built | Themes and text size | There are four themes. They are Sattva (light), Parchment (warm), Dusk (dark) and Lotus (saffron). Set the text size in Settings. ShirdiVani also follows your phone's text size. |
 | H3 | built | Questions | Write to support@shirdivani.app. |
-| H4 | built | Following along | Open a chapter and tap Play. The sentence being read is highlighted. The page moves with it. Tap any sentence to play from there. Turn off Follow to read ahead. |
+| H4 | built | Following along | Open a chapter and tap Play. The sentence being read is highlighted. The page moves with it. Tap any sentence to play from there. Turn off Follow to read on your own. The highlight stops and the page stays still. |
 | H5 | built | Speed | Tap 1x in the player. Choose any speed from 0.25x to 2x. The voice keeps its pitch. |
 | H6 | built | Continue | ShirdiVani remembers where you stopped reading or listening. The home screen shows it under Continue. |
 | H7 | built | Voices | Tap Voice under the player to choose a reader. If a reader's recording of a chapter is incomplete, that chapter plays in the Sai Anand Foundation's reading, or in Avani Pandya's. The voice list shows which chapters. |
@@ -45,6 +45,8 @@ Below A3, a link row: saibaba.org.
 | H9 | built | Random passage | Tap Random passage on the home screen. It opens the book at a random paragraph and plays from there. Your Continue place doesn't move. |
 | H10 | built | Without the internet | A chapter is kept on your phone after it first plays. It then plays without the internet. Downloads in Settings keeps a voice's whole book. |
 | H11 | built | Favorites and sharing | Touch and hold a paragraph. Choose a sentence to keep in Favorites or to share as a picture. The heart at the top right opens your Favorites. To remove one, swipe it left there, or choose it again under Favorites. |
+
+H4's last two sentences changed on Dec 5 with #717 (Follow off stops the highlight too): AmritBani's approved Following along wording (#712) with a sentence in place of a line. Approved by Nikhil on Dec 5 ("Yes ok to these 3").
 
 H1 to H3 follow AmritBani's approved entries, with the names changed; H5 is AmritBani's Speed entry word for word. H11 is AmritBani's "Favorites and sharing" with a paragraph and a sentence in place of a line. H8 says in step 9 that a day counts only when its last chapter plays to the end from the parayan screen, and that Mark unread takes the latest day back (parayan review finding 3, Nikhil's option b; step 9 review finding 9). H11 says how to remove a favorite, and A5 names favorites among what stays on the phone (finding 9). O2 names Thursday to Thursday's 8 days, so it doesn't read as one 7-day saptah run Thursday to Thursday (finding 4).
 

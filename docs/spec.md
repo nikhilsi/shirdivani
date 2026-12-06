@@ -49,7 +49,7 @@ The whole English book in six voices with everything below. Hindi and Marathi fo
 ### 3.2 The reading screen
 
 - Gunaji's text in its paragraphs, under the story headings.
-- The unit being read is highlighted and the page scrolls with it. A Follow switch turns the scrolling off so you can read ahead.
+- The unit being read is highlighted and the page scrolls with it. A Follow switch turns both off, so you can read on your own: the highlight stops and the page stays still. Turning Follow back on goes straight to the sentence being read, in the chapter the play has moved on to if it left this one meanwhile (Nikhil, Dec 5, from AmritBani #712; #717).
 - Tap any sentence to play from there.
 - Font size, the four themes (Sattva, Parchment, Dusk, Lotus) and Dynamic Type.
 - As in AmritBani, the highlighted sentence also gets a bar in the margin. The highlight doesn't rely on color alone. Follow scrolling jumps instead of gliding under Reduce Motion.

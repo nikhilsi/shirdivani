@@ -6,7 +6,9 @@ import SwiftUI
 /// - The unit being read (NowReading) is highlighted. A sentence gets the theme's highlight behind it and an
 ///   underline in the bar color, and its block gets a bar in the margin, so the highlight doesn't rely on color
 ///   alone even inside a paragraph taller than the screen (reader review finding 2).
-/// - Follow keeps the highlighted unit in view. It jumps instead of gliding under Reduce Motion.
+/// - Follow keeps the highlighted unit in view. It jumps instead of gliding under Reduce Motion. Follow off stops
+///   the highlight too, not only the page moving; turning it back on goes straight to the sentence being read, into
+///   the chapter the play has moved on to if it left this one meanwhile (AmritBani #712; #717).
 /// - When the player sets a "play from here" hook, every sentence is a link to itself, so a tap gives its ID.
 /// - Reading without audio moves the Continue place, when leaving the chapter or the app: the first unit at or
 ///   below the top of the reading area. A chapter opened at the Continue place scrolls to it.
@@ -55,6 +57,9 @@ struct ChapterView: View {
     @State private var readingWidth: Double = 360
     /// The chapter the player moved on to while this screen followed it (spec 3.3: a chapter plays into the next).
     @State private var followed: String?
+    /// The play left this chapter for the next while Follow was off, so the screen stayed. Turning Follow on goes
+    /// to the chapter playing (#717; AmritBani's Follow review finding 1).
+    @State private var leftBehind = false
     /// This screen's hold on the screen staying awake (ScreenAwake).
     @State private var awakeHolder = UUID()
     /// A sentence being shared (the share sheet).
@@ -69,7 +74,12 @@ struct ChapterView: View {
 
     private static let viewport = "reader.viewport"
 
-    private var lit: String? { nowReading.chapter == shown ? nowReading.unit : nil }
+    /// The unit lit in this chapter by the player, Follow on or off. The place-saving rule and the Follow switch's
+    /// own bar go by this, so Follow off changes only what's drawn (#717).
+    private var playerLit: String? { nowReading.chapter == shown ? nowReading.unit : nil }
+    /// The unit drawn as being read: the player's lit unit, only while Follow is on. Follow off stops the highlight
+    /// too, not only the page moving (Nikhil, Dec 5; AmritBani #712; #717).
+    private var lit: String? { follow ? playerLit : nil }
     /// The unit playing in this chapter, lit or not: Follow keeps it in view (player review finding 7). The
     /// highlight still comes only from `lit`.
     private var followUnit: String? { nowReading.chapter == shown ? (nowReading.playing ?? nowReading.unit) : nil }
@@ -106,8 +116,18 @@ struct ChapterView: View {
         .onChange(of: playback.now?.key) { old, new in
             // This screen's play went on to the next chapter while this one was on screen: follow it. Another
             // play (Continue's, under a parayan day's screen) doesn't take this screen along (finding 1).
-            if follow, ownsPlays, let old, old == shown, let new, new != shown, playback.isLoaded(new, target: placeTarget) {
-                followed = new
+            if ownsPlays, let old, old == shown, let new, new != shown, playback.isLoaded(new, target: placeTarget) {
+                if follow { followed = new } else { leftBehind = true }
+            }
+            if new == shown { leftBehind = false }
+        }
+        .onChange(of: follow) { _, on in
+            // Follow back on after the play moved on with Follow off: go to the chapter playing (#717). Its fresh
+            // reader opens at the sentence being read.
+            guard on, leftBehind else { return }
+            leftBehind = false
+            if ownsPlays, let now = playback.now?.key, now != shown, playback.isLoaded(now, target: placeTarget) {
+                followed = now
             }
         }
         .onChange(of: playback.jumps) { _, _ in
@@ -176,7 +196,9 @@ struct ChapterView: View {
                                       playback.startOver(shown, target: placeTarget)
                                   },
                                   follow: $follow)
-                    } else if lit != nil {
+                    } else if playerLit != nil {
+                        // The player's lit unit, not the drawn one: with Follow off nothing is drawn lit, and the
+                        // switch must stay to turn Follow back on (#717).
                         followBar
                     }
                 }
@@ -397,11 +419,12 @@ struct ChapterView: View {
     }
 
     /// Reading without audio moves this screen's place (spec 3.4): Continue, or a parayan's own place; a random
-    /// passage moves none. Not while something is lit, or while the player has this chapter loaded: the player
+    /// passage moves none. Not while the player lights something here (Follow on or off: Follow changes only what's
+    /// drawn, #717), or while the player has this chapter loaded: the player
     /// owns the place then (reader review finding 6). Not when the page hasn't moved since the chapter opened, or
     /// the reader is left before the opening scroll lands (finding 3).
     private func savePlace(chapter: Chapter, blocks: [ReaderBlock]) {
-        guard placeTarget != .nowhere, lit == nil, nowReading.loadedChapter != shown, !opening else { return }
+        guard placeTarget != .nowhere, playerLit == nil, nowReading.loadedChapter != shown, !opening else { return }
         if let openedAt, openedAt == frames.signature() { return }
         guard let unit = ReaderLogic.firstUnit(atOrBelow: 0, bottom: frames.screenHeight, blocks: blocks,
                                                frames: frames.frames) ?? chapter.units.first?.id
