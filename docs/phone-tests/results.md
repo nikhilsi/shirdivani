@@ -30,3 +30,7 @@ Dec 5, 2026: the same page is also a private claude.ai artifact, so it opens on 
 ## CarPlay (Dec 5, 2026)
 
 Nikhil, in his car, with the Dec 1 test build: "Car play works." This was the CarPlay check carried to #687 (spec open question 6). The build has no CarPlay entitlement; it uses AmritBani's Now Playing code.
+
+## Round 2: the three fixes from round 1 (search tint, download line, random passage)
+
+Prepared Dec 6, 2026: 3 cards, T23 to T25, from [round-2.json](round-2.json). On the phone at https://claude.ai/artifact/4eGQMiYotm7vAtzjvXPPhz. Waiting for Nikhil, and for the build with a1a191b, 378fc8a, b8038cb, 75c0c3c, c92cf98, ce91002 and 5ef7e35 on his iPhone.

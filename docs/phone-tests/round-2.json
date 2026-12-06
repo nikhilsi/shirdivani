@@ -1,0 +1,80 @@
+{
+  "id": "shirdivani-phone-test-round-2",
+  "title": "ShirdiVani phone test, round 2",
+  "meta": "Three fixes from round 1. Open ShirdiVani (test) on your iPhone, on Wi-Fi. Do the cards in order, then tap Copy my answers and paste them to me.",
+  "sections": [
+    {
+      "kind": "cards",
+      "title": "Search",
+      "items": [
+        {
+          "id": "T23",
+          "title": "Finding the sentence a search opens",
+          "short": "Search tint",
+          "lines": [
+            "On the home screen, tap Search the book and type Shama snake.",
+            "Tap Once Shama was bitten by a poisonous snake.",
+            "The chapter opens with that sentence about a third of the way down, on a soft tint, underlined. Your eye finds it at once.",
+            "Tap Play. The sentence being read gets the usual highlight. It looks different from the soft tint you saw before. Pause."
+          ],
+          "options": [
+            "Easy to find",
+            "Still hard to find",
+            "Something else"
+          ],
+          "notePrompt": "Could you tell the soft tint apart from the reading highlight? Which theme were you in?"
+        }
+      ]
+    },
+    {
+      "kind": "cards",
+      "title": "Downloads",
+      "items": [
+        {
+          "id": "T24",
+          "title": "The download line moves",
+          "short": "Download line",
+          "lines": [
+            "Tap the gear, then Downloads. Under Voices, find Nergish Nirmal Udhas (about 1.2 GB). Tap Download.",
+            "The line under it says Downloading, and the number climbs every few seconds.",
+            "After half a minute, tap Stop, then Remove if it offers it."
+          ],
+          "options": [
+            "It climbs",
+            "It sits still",
+            "Something else"
+          ],
+          "notePrompt": "Roughly what did it reach before you stopped it?"
+        }
+      ]
+    },
+    {
+      "kind": "cards",
+      "title": "Random passage",
+      "items": [
+        {
+          "id": "T25",
+          "title": "One paragraph, then it stops",
+          "short": "Random passage",
+          "lines": [
+            "On the home screen, tap Random passage. It opens the book at a paragraph and reads it.",
+            "At the end of that paragraph it stops by itself. The paragraph stays on screen.",
+            "Tap Play. It carries on from the next paragraph. Pause.",
+            "Back on the home screen, Continue hasn't moved."
+          ],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
+          "notePrompt": "Did it stop at the right place? How did the stop sound?"
+        }
+      ]
+    },
+    {
+      "kind": "missed",
+      "title": "Anything else you noticed",
+      "prompt": "Looks, words, sounds, anything that felt off."
+    }
+  ]
+}
