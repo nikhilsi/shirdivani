@@ -8,9 +8,9 @@ Each layer catches a different kind of problem.
 
 | Code | Layer | What it catches | Runs |
 |---|---|---|---|
-| L | Logic tests (`cd ios/ShirdiVaniTests && swift test`, 162 today) | Wrong rules: search, places, parayan days, the voice fallback, the random passage's starts, favorites | Every change |
-| D | Data checks (`scripts/validate_app_data.py`, the pipeline tests `python3 -m unittest discover -s scripts/tests` (74 today), `scripts/check_theme_contrast.py`) | Missing or broken text, units, timings, word times, colors | Every data build |
-| U | UI tests (`ShirdiVaniUITests/WalkThroughTests`, ten tests) | A feature that doesn't work when a person uses it | Every change to a screen; all of them, on the Simulator and Nikhil's iPhone, before a build goes out |
+| L | Logic tests (`cd ios/ShirdiVaniTests && swift test`, 191 today) | Wrong rules: search, places, parayan days, the voice fallback, the random passage's starts and stop, favorites | Every change |
+| D | Data checks (`scripts/validate_app_data.py`, the pipeline tests `python3 -m unittest discover -s scripts/tests` (75 today), `scripts/check_theme_contrast.py`) | Missing or broken text, units, timings, word times, colors | Every data build |
+| U | UI tests (`ShirdiVaniUITests/WalkThroughTests`, twelve tests) | A feature that doesn't work when a person uses it | Every change to a screen; all of them, on the Simulator and Nikhil's iPhone, before a build goes out |
 | S | Sweeps (`ShirdiVaniUITests/SweepTests`) | Cut-off text, missing labels, small tap areas and poor contrast, in any theme or text size, on iPhone and iPad | Before a build goes out |
 | E | Claude exploring, and looking at the sweeps' screenshots | Things that don't fit together: an icon here but not there, wording, layout | Before each phone round |
 | P | Phone round with Nikhil | What needs a person: sound, word timing by ear, the lock screen, the car, feel | Before a build goes out, smaller than before |
@@ -24,7 +24,7 @@ Each layer catches a different kind of problem.
 | Feature | Today | Plan |
 |---|---|---|
 | Home: the photograph, the book's name, Continue, Today's parayan, Random passage, the 48 readings | P (step 2 on Nikhil's iPhone, Dec 1) | U: the parayan row opens its screen (testSearchClosesWhenLeavingHome); Continue and Random passage (testRandomPassageWithASeed); planned: each chapter row opens its chapter. S |
-| Continue: the place by unit; reading without audio moves it; a chapter opened at it scrolls there | L (places, first unit on screen), R (reader review 3, 4, 6; player review 1), P (step 5, chapter XI) | U: a random passage leaves Continue where it was (testRandomPassageWithASeed). P: close the app, reopen, Continue |
+| Continue: the place by unit; reading without audio moves it; a chapter opened at it scrolls there | L (places, first unit on screen), R (reader review 3, 4, 6; player review 1), P (step 5, chapter XI) | U: a random passage leaves Continue where it was, and so does Play after it stops (testRandomPassageWithASeed). P: close the app, reopen, Continue |
 | Search the book's words from Home; results open at the unit, marked; Back keeps the search, the house clears it | L (SearchLogic, 25 tests), R (search review), Simulator screenshots (docs/phone-tests/2026-12-05-search) | U: "Shama snake" finds 23.2, 23.26, 23.32 and 23.47 and opens 23.32 marked, by its value and by the marked tint in the screenshot (testSearchFindsShamaSnake; Simulator only, it types); where a marked unit lands (testMarkedUnitLandsInView); Play ends the mark (testPlayEndsTheMark); leaving Home with search open (testSearchClosesWhenLeavingHome). S: search results, chapter XXIII opened marked |
 | Favorites: touch and hold a paragraph to keep a sentence; the heart opens them; a gone sentence stays listed | L (FavoritesLogic, 15 tests), R (step 9 review), P (round 1, waiting) | U: a favorite added from a paragraph shows in Favorites (testFavoriteFromAParagraph); a favorite opens marked, as a search result does (testMarkedUnitLandsInView, testPlayEndsTheMark). S: Favorites, chapter XXIII opened marked |
 | Share a sentence as a picture card | R (step 9 review), P (round 1, waiting) | S: the card (`-SVOpen card:11.42`). P: the share sheet and Save Image |
@@ -36,7 +36,7 @@ Each layer catches a different kind of problem.
 | Schedules: saptah (7 days), Thursday to Thursday (8 days), a chapter a day (48 days); today is the first day not done; dates as a guide | L (ParayanLogic, 39 tests), R (parayan review), P (round 1, waiting) | U: a saptah started on a fixed Thursday shows Day 1 with Chapters I to VI, on its screen and on Home (testSaptahStartsOnDayOne, `-SVToday`). S: choosing and day 3 |
 | Mark read and Mark unread, each asking first | L, R (parayan review 3), P (round 1, waiting) | U: Mark read moves to Day 2, Mark unread brings Day 1 back (testMarkReadThenUnread) |
 | A day's play stops at the end of its chapters, and its last chapter playing to the end marks it read | L (playOrder, dayEnded), R, P (round 1, waiting) | Planned: U with `-SVParayanPlay` and `-SVSeek` near a day's end. P |
-| Random passage: a lit first sentence of a paragraph of 12 words or more; on the phone's chapters only, offline; moves no place | L (passage starts), R (parayan review 2, 6, 7), P (round 1, waiting) | U: one seed opens the same paragraph twice and leaves Continue alone (testRandomPassageWithASeed, `-SVSeed`) |
+| Random passage: a lit first sentence of a paragraph of 12 words or more; on the phone's chapters only, offline; reads that paragraph and stops, paused, at its end; Play carries on; moves no place | L (passage starts; where it stops, lit or dark last unit, before the closing line, a one-paragraph chapter, and every passage in the built book in every voice), R (parayan review 2, 6, 7; random passage review), P (round 1, T4; Nikhil on his iPhone, Dec 6: it ran on) | U: one seed opens the same paragraph twice; near its end (`-SVPassageNearEnd`) it stops by itself with its last sentence lit and nothing after it, stays there, and Play carries on past it; Continue doesn't move (testRandomPassageWithASeed, `-SVSeed`). P: the stop by ear, and the lock screen while stopped |
 
 ## Reading
 
@@ -86,6 +86,7 @@ Run them all: `cd ios/ShirdiVani && xcodebuild test -project ShirdiVani.xcodepro
 | `-SVBaseURL <url>` | Plays the recordings from another address. On the Simulator the tests give the repo's own copies, `file:///<repo>/data/raw/copies/` (the same 285 files as audio.shirdivani.app, by size and sha1). With a file address the random passage counts every chapter as reachable, as it would online, so no walk-through depends on the network. A device streams, and so does a clone without data/raw |
 | `-SVToday YYYY-MM-DD` | Fixes today for the parayan |
 | `-SVSeed <n>` | Picks the same random passage every time |
+| `-SVPassageNearEnd <s>` | Starts the random passage that many seconds before its paragraph's end, keeping its stop, so a test needn't wait through a long paragraph (71 seconds for seed 719) |
 | `-SVOnboardingPage <n>` | The page onboarding opens on, counted from 0: 1 is the second page (O2, Parayan) and 2 the third (O3, Settings). From step 2 (OnboardingView). The sweeps give it with `-SVOpen onboarding` |
 | `-selectedTheme <theme>` | sattva, parchment, dusk or lotus (UserDefaults) |
 | `-SVPlay <key>`, `-SVSeek <s>`, `-SVPlace <unit>`, `-SVParayan <schedule>:<start>:<days done>`, `-SVFavorites <units>` and the others | From the earlier steps; ContentView describes each |
@@ -99,7 +100,7 @@ Run them all: `cd ios/ShirdiVani && xcodebuild test -project ShirdiVani.xcodepro
 3. Search: "Shama snake" finds the four units of the snake-bite story and opens 23.32 marked, its own link in view. Marked by the block's value and by the pixels: a filled box of Parchment's marked tint at least 20 points wide and 8 tall in the sentence's part of the clear reading area (phone test T20). Simulator only (Apple's typing bug on devices, FB24932647).
 4. Saptah: started on Thursday Dec 3 (`-SVToday`), Day 1 reads Chapters I to VI, on its screen and Home.
 5. Mark read, then Mark unread, each confirmed.
-6. Random passage: the same seed opens the same paragraph twice, and Continue doesn't move.
+6. Random passage: seed 719 opens the same paragraph twice (chapter XXXV, 35.113 to 35.122). The first run is paused at its first sentence. The second starts 8 seconds before its end (`-SVPassageNearEnd`, checked to have worked: the first sentence lit is late in the paragraph). It stops by itself with the last sentence lit; 3 seconds later it's still stopped, one block lit, the same chapter, the last sentence on the screen, and Next still on (paused, not ended). Play then lights the heading after the paragraph. Continue doesn't move in either run.
 7. Favorites: touch and hold a paragraph in chapter XI, keep its first sentence, and it's the one in Favorites.
 8. Highlight each word: on, the screenshot shows a lit word inside the lit sentence; off in Settings, the sentence stays lit with no word. The word is invisible to VoiceOver, so the pixels decide: a filled box of the theme's bar color at least 6 points wide and 8 tall, in the part of the lit blocks between the top bar and the player (the Play button is close to the bar color). The margin bar (4 points wide) and the underline (about 1 point) don't count. The "on" half checks the method sees a word at all.
 9. The pixel contrast check, against numbers that stay put (`-SVOpen contrastCheck`): a known pass (10.78:1), a known failure (2.86:1), a row read as one whose faint line decides (2.86:1) and a wide button whose short word decides, not the page at its card's corners (4.59:1), each within 0.3. Then the app's own text in Parchment's Downloads: a voice's name and a Download button must pass.
@@ -217,6 +218,16 @@ T20 found the sentence a search result opens at hard to find: a thin underline a
 The change had an independent review (an Opus agent): 4 should-fix and 7 nits ([answers](../reviews/2026-12-06-marked-sentence-review.md)).
 
 **Final runs (Dec 6), the Debug build with the review's fixes, recordings from data/raw/copies:** all fourteen UI tests pass on the iPhone 17: the twelve walk-throughs (the audit's 52 screens with no issue left), testSweep (21 screens at three sizes, and 20 second looks at AX-XL) and testThemes (21 screens in four themes). The pixel check's known numbers measure 10.79, 2.86, 2.86 and 4.58:1. The three walk-throughs this change adds or changes also pass on the iPad; the full sweeps weren't run there. The 182 logic tests and 74 pipeline tests pass, and so do validate_app_data.py and check_theme_contrast.py. Screenshots are in docs/phone-tests/2026-12-06-marked-sentence.
+
+## The random passage reads one paragraph (Dec 6, 2026)
+
+Nikhil, Dec 6, after using it on his iPhone: the random passage felt as if it kept going. It now reads its one paragraph and stops at its end, paused (spec 3.6). Checked on a new iPhone 17 Simulator (iOS 27.2), deleted after.
+
+1. **Where it stops.** Seven new logic tests (ParayanLogicTests): a lit last unit, a dark one, a last unit followed by words the text doesn't have, the paragraph before the closing line, a one-paragraph chapter, and a last unit timed at no length. The built-book test now checks every passage in every voice: each stops inside its recording and rests on a unit of its own paragraph, so nothing after it lights.
+2. **On the Simulator.** Seed 719 picks chapter XXXV's Insomnia Case, 35.113 to 35.122 (627.4 to 698.3 seconds, 71 seconds). Played from 5 seconds before its end, it stopped at 698.29 with 35.122 lit and the heading 35.123 dark, and the player paused, not ended. testRandomPassageWithASeed checks the same from 8 seconds before the end, then that Play lights 35.123.
+3. **Home's line.** "Opens the book at a random paragraph and reads it." is flagged by the audit as partially supporting Dynamic Type, as the old line was. The sweep's Home screenshots show it grown and whole at XXXL (two lines) and AX-XL (three lines, on the second look), so it replaces the old line in SweepReviewed.swift.
+
+**Runs (Dec 6), the Debug build, recordings from data/raw/copies:** all twelve walk-throughs pass on the iPhone 17, after rebasing onto 378fc8a (the audit's 52 screens with no issue left). testSweep and testThemes pass there too, run before the rebase on the same app code. The 191 logic tests and 75 pipeline tests pass, and so do validate_app_data.py and check_theme_contrast.py.
 
 ## What still needs a person
 

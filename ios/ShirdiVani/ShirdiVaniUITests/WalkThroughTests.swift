@@ -380,28 +380,79 @@ final class WalkThroughTests: XCTestCase {
 
     // MARK: 5. Random passage (#684)
 
-    /// With a fixed seed the random passage opens the same paragraph each time, and it leaves Continue where it
-    /// was (spec 3.6). The play is paused once a sentence is lit, so the lit one is the paragraph's first.
+    /// With a fixed seed the random passage opens the same paragraph each time and reads only that paragraph (spec
+    /// 3.6; Nikhil, Dec 6). Run 1 starts at the paragraph's first sentence and is paused there. Run 2 starts near the
+    /// paragraph's end ("-SVPassageNearEnd", so the test doesn't wait through its 71 seconds for this seed): the play
+    /// stops by itself at the end of the paragraph's last sentence, which stays lit, with nothing after it lit and the
+    /// page still on it; the play is paused, not ended, so Previous and Next stay on. Play then carries on past the
+    /// paragraph. Continue doesn't move in either run.
     func testRandomPassageWithASeed() throws {
-        var opened: [String] = []
-        for run in 1...2 {
-            launch(["-SVSeed", "719", "-SVPlace", "11.20"] + TestAids.localAudio)
-            let continueRow = app.buttons["home.continue"]
-            XCTAssertTrue(continueRow.waitForExistence(timeout: 20), "Home shows Continue")
-            let before = continueRow.label
-            app.buttons["home.random"].tap()
-            let lit = app.litBlocks.firstMatch
-            XCTAssertTrue(lit.waitForExistence(timeout: 30), "the random passage plays with a sentence lit")
-            app.buttons["player.play"].tap()
-            let where_ = "\(app.navigationBars.firstMatch.identifier) \(lit.value as? String ?? "-")"
-            opened.append(where_)
-            keep("Run \(run): \(where_)")
-            homeButton.tap()
-            XCTAssertTrue(continueRow.waitForExistence(timeout: 10), "back home")
-            XCTAssertEqual(continueRow.label, before, "a random passage leaves Continue where it was")
-            app.terminate()
+        let seed = ["-SVSeed", "719", "-SVPlace", "11.20"]
+
+        // Run 1: where it starts, and the paragraph's sentences (each sentence of the page is a link to itself).
+        launch(seed + TestAids.localAudio)
+        var continueRow = app.buttons["home.continue"]
+        XCTAssertTrue(continueRow.waitForExistence(timeout: 20), "Home shows Continue")
+        let before = continueRow.label
+        app.buttons["home.random"].tap()
+        var lit = app.litBlocks.firstMatch
+        XCTAssertTrue(lit.waitForExistence(timeout: 30), "the random passage plays with a sentence lit")
+        app.buttons["player.play"].tap()            // pause
+        let chapter = app.navigationBars.firstMatch.identifier
+        let first = try XCTUnwrap(litUnit(lit), "a sentence is lit")
+        let paragraph = lit.links.allElementsBoundByIndex.compactMap { link in
+            link.identifier.components(separatedBy: "id=").last
         }
-        XCTAssertEqual(opened[0], opened[1], "the same seed opens the same paragraph")
+        XCTAssertEqual(paragraph.first, first, "it starts at its paragraph's first sentence")
+        XCTAssertGreaterThan(paragraph.count, 1, "a paragraph of several sentences: \(paragraph)")
+        let last = try XCTUnwrap(paragraph.last)
+        keep("Run 1: \(chapter) \(first), the paragraph \(first) to \(last)")
+        homeButton.tap()
+        XCTAssertTrue(continueRow.waitForExistence(timeout: 10), "back home")
+        XCTAssertEqual(continueRow.label, before, "a random passage leaves Continue where it was")
+        app.terminate()
+
+        // Run 2: the same passage, from 8 seconds before its stop.
+        launch(seed + ["-SVPassageNearEnd", "8"] + TestAids.localAudio)
+        continueRow = app.buttons["home.continue"]
+        XCTAssertTrue(continueRow.waitForExistence(timeout: 20), "Home shows Continue")
+        app.buttons["home.random"].tap()
+        lit = app.litBlocks.firstMatch
+        XCTAssertTrue(lit.waitForExistence(timeout: 30), "the random passage plays with a sentence lit")
+        let play = app.buttons["player.play"]
+        XCTAssertEqual(play.label, "Pause", "it's playing")
+        XCTAssertEqual(app.navigationBars.firstMatch.identifier, chapter, "the same seed opens the same chapter")
+        let near = try XCTUnwrap(litUnit(lit), "a sentence is lit")
+        // The aid is there and worked: the play started late in the same paragraph, not at its first sentence.
+        XCTAssertTrue(paragraph.contains(near) && near != first, "the play starts near the paragraph's end, not at \(near)")
+        keep("Run 2: near the end, \(near)")
+
+        XCTAssertTrue(waitFor(play, "label == 'Play'", timeout: 30), "the passage stops by itself")
+        XCTAssertEqual(litUnit(app.litBlocks.firstMatch), last, "it stops at the end of its paragraph's last sentence, still lit")
+        keep("Run 2: stopped at \(last)")
+        // It stays stopped there: nothing after the paragraph lights and the page stays on it.
+        sleep(3)
+        XCTAssertEqual(play.label, "Play", "still stopped")
+        XCTAssertEqual(app.litBlocks.count, 1, "one block lit")
+        XCTAssertEqual(litUnit(app.litBlocks.firstMatch), last, "nothing after the paragraph is lit")
+        XCTAssertEqual(app.navigationBars.firstMatch.identifier, chapter, "the page stays in the chapter")
+        XCTAssertTrue(unitLink(last).isHittable, "the paragraph's last sentence is still on the screen")
+        XCTAssertTrue(app.buttons["player.next"].isEnabled, "paused, not ended: the player still has the chapter")
+
+        // Play carries on from the next paragraph, as any play.
+        play.tap()
+        let deadline = Date().addingTimeInterval(15)
+        var now = last
+        while Date() < deadline && paragraph.contains(now) {
+            usleep(300_000)
+            now = litUnit(app.litBlocks.firstMatch) ?? now
+        }
+        XCTAssertFalse(paragraph.contains(now), "Play carries on past the paragraph, to \(now)")
+        if play.label == "Pause" { play.tap() }
+        keep("Run 2: carried on to \(now)")
+        homeButton.tap()
+        XCTAssertTrue(continueRow.waitForExistence(timeout: 10), "back home")
+        XCTAssertEqual(continueRow.label, before, "the passage and the play after it leave Continue where it was")
     }
 
     // MARK: 6. Favorites (#685)

@@ -8,7 +8,7 @@ struct HomeView: View {
     let dataService: DataService
     let themeManager: ThemeManager
     let settings: AppSettings
-    /// Random passage: plays from a random paragraph and opens the book there (spec 3.6).
+    /// Random passage: reads a random paragraph and opens the book there (spec 3.6).
     let onRandomPassage: () -> Void
     /// Said in the Random passage row for a moment when nothing could play, such as without the internet and no
     /// chapter on the phone (parayan review finding 2).
@@ -69,7 +69,7 @@ struct HomeView: View {
                     if dataService.voices != nil {
                         Button(action: onRandomPassage) {
                             nowRow(icon: "shuffle", caption: nil, headline: String(localized: "Random passage"),
-                                   footnote: randomNote ?? String(localized: "Opens the book at a random paragraph and plays from there."))
+                                   footnote: randomNote ?? String(localized: "Opens the book at a random paragraph and reads it."))
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)

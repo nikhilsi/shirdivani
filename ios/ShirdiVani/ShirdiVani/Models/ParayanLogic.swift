@@ -42,6 +42,19 @@ nonisolated struct PassageStart: Equatable, Hashable {
     let unit: String
 }
 
+/// The paragraph a random passage reads, and where its play stops (spec 3.6), in one voice's timings.
+nonisolated struct PassageParagraph: Equatable {
+    /// The chapter.
+    let key: String
+    /// The paragraph's units, in order.
+    let units: [String]
+    /// The end of the paragraph's last unit: the play stops here. A dark unit's end is the end of its own span.
+    let stop: Double
+    /// Where the clock rests once the play has stopped: a moment before `stop`, so the unit playing is still the
+    /// paragraph's own and nothing after it lights. The next unit usually starts exactly at `stop`.
+    let rest: Double
+}
+
 nonisolated enum ParayanLogic {
 
     // MARK: The days (spec 3.5)
@@ -275,5 +288,24 @@ nonisolated enum ParayanLogic {
     /// in the voice that would play it, is on the phone (parayan review finding 2; spec 5).
     static func passageReadings(_ book: [String], online: Bool, onPhone: (String) -> Bool) -> [String] {
         online ? book : book.filter(onPhone)
+    }
+
+    /// How far before its stop a random passage's clock rests once it has stopped. The shortest units in the
+    /// built book run 0 to 0.05 seconds, so the clock may rest in the unit before the last one; it's still the
+    /// paragraph's.
+    static let passageRestMargin = 0.05
+
+    /// The paragraph a random passage reads (the one `unit` is in) and where it stops (spec 3.6; Nikhil, Dec 6): at
+    /// the end of the paragraph's last unit, lit or dark, in `entries`, the timings of the voice playing. So it never
+    /// runs into the next paragraph, the closing line or the next chapter. Nil when `unit` isn't in the chapter or the
+    /// timings lack the paragraph.
+    static func passageParagraph(in chapter: Chapter, of unit: String, entries: [TimingEntry]) -> PassageParagraph? {
+        guard let first = chapter.units.first(where: { $0.id == unit }) else { return nil }
+        let units = chapter.units.filter { $0.paragraph == first.paragraph && $0.kind == first.kind }.map(\.id)
+        guard let firstEntry = entries.first(where: { $0.id == units.first }),
+              let lastEntry = entries.first(where: { $0.id == units.last }) else { return nil }
+        let stop = max(lastEntry.start, lastEntry.end)
+        return PassageParagraph(key: chapter.key, units: units, stop: stop,
+                                rest: max(firstEntry.start, stop - passageRestMargin))
     }
 }

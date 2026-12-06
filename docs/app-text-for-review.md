@@ -44,11 +44,13 @@ Below A3, a link row: saibaba.org. VoiceOver reads it as "saibaba.org, the site 
 | H6 | built | Continue | ShirdiVani remembers where you stopped reading or listening. The home screen shows it under Continue. |
 | H7 | built | Voices | Tap Voice under the player to choose a reader. If a reader's recording of a chapter is incomplete, that chapter plays in the Sai Anand Foundation's reading, or in Avani Pandya's. The voice list shows which chapters. |
 | H8 | built | Parayan | Pick a schedule and a start day. Today's chapters show on the home screen. A day counts as read when its last chapter plays to the end from the parayan screen, or when you tap Mark read. Mark unread under the latest day takes it back. |
-| H9 | built | Random passage | Tap Random passage on the home screen. It opens the book at a random paragraph and plays from there. Your Continue place doesn't move. |
+| H9 | built | Random passage | Tap Random passage on the home screen. It opens the book at a random paragraph and reads it. Your Continue place doesn't move. |
 | H10 | built | Without the internet | A chapter is kept on your phone after it first plays. It then plays without the internet. Downloads in Settings keeps a voice's whole book. |
 | H11 | built | Favorites and sharing | Touch and hold a paragraph. Choose a sentence to keep in Favorites or to share as a picture. The heart at the top right opens your Favorites. To remove one, swipe it left there, or choose it again under Favorites. |
 | H12 | built | Highlight each word | While a chapter plays, the word being read is highlighted inside its sentence. You can turn this off in Settings. |
 | H13 | built | Search | Tap the search bar on the home screen. Type words from the book, like Shama snake. A result opens the book at its sentence. Search works without the internet. |
+
+H9 changed on Dec 6, when a random passage began to stop at the end of its paragraph (spec 3.6): "and plays from there" became "and reads it". Approved by Nikhil on Dec 6, with the home row's line.
 
 H4's last two sentences changed on Dec 5 with #717 (Follow off stops the highlight too): AmritBani's approved Following along wording (#712) with a sentence in place of a line. Approved by Nikhil on Dec 5 ("Yes ok to these 3").
 
@@ -65,7 +67,7 @@ The Help screen shows them in AmritBani's order, the reading first: H4, H12, H7,
 | Today's parayan row, with no parayan | Today's parayan · Start a parayan · Saptah, Thursday to Thursday, or a chapter a day (built, step 8) |
 | Today's parayan row, while one runs | Today's parayan · *today's readings, such as Chapters XIV to XXII* · *the schedule* · Day *n* of *total*, for example "Saptah · Day 3 of 7" (built, step 8) |
 | Today's parayan row, once every day is read | Today's parayan · Parayan complete · *the schedule*. All *total* days are read. (built, step 8) |
-| Random passage row | Random passage · Opens the book at a random paragraph and plays from there. (built, step 8; shown only when the build has recordings. "plays from there" matches spec 3.6 and H9: parayan review finding 7) |
+| Random passage row | Random passage · Opens the book at a random paragraph and reads it. (built, step 8; shown only when the build has recordings. Approved by Nikhil on Dec 6, with H9, when the passage began to stop at its paragraph's end (spec 3.6); it said "and plays from there." before) |
 | Random passage row, without the internet and no chapter on the phone | No chapter is on this iPhone to play without the internet. (built, draft; shown in place of the footnote for 5 seconds and read out by VoiceOver; "iPad" on an iPad. Parayan review finding 2) |
 | Continue row, once the reader sets a place | Continue · *the chapter line, such as Chapter XI* · *the chapter's title* |
 | Chapter rows | *the number* · *the draft title from data/text/titles.json* |

@@ -33,9 +33,12 @@ let reviewedClipping: Set<String> = [
 let reviewedDynamicType: Set<String> = [
     // Dec 6, 2026, iPhone 17 Simulator, all four themes.
     "iPhone Home: Random passage",
-    "iPhone Home: Opens the book at a random paragraph and plays from there.",
     "iPhone Home, first launch: Random passage",
-    "iPhone Home, first launch: Opens the book at a random paragraph and plays from there.",
+    // Dec 6, 2026, iPhone 17 Simulator, all four themes: the same row's line in the words Nikhil approved that day
+    // (it said "and plays from there." before), flagged as the old words were, and grown in the sweep's Home
+    // screenshots at XXXL and AX-XL.
+    "iPhone Home: Opens the book at a random paragraph and reads it.",
+    "iPhone Home, first launch: Opens the book at a random paragraph and reads it.",
     "iPhone Voices: Every voice reads the same text. Your choice is remembered.",
     "iPhone Downloads: Downloads wait for Wi-Fi. They keep going when the iPhone is locked. A chapter that has played is already on this iPhone. Free space on this iPhone: *",
     "iPhone Parayan, choosing: Start day",

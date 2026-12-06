@@ -69,7 +69,7 @@ The whole English book in six voices with everything below. Hindi and Marathi fo
 
 - **Six voices.** Nikhil (Dec 1): offer every reader as a voice, as GitaVani and AmritBani do. All six read the same text (4.2). You pick the voice and the choice is remembered. The chapter screen shows which voice is playing. The default voice is Sai Anand Foundation's reading (Nikhil, Dec 1). Avani Pandya was the first default; Nikhil heard static in her recordings (44 of her 49 files are 64 kbps, and her own site has the same files) and chose the cleanest reading, on the condition that its timings matched hers. They do: 98.6% of units lit for each, on the 45 chapters both read in full. Sai Anand's chapters 6, 8 and 20 are incomplete (20 stops before its closing extract), so those three play in Avani's voice, the backup.
 - **When a voice lacks a chapter.** If a voice's chapter is cut short or fails the timing check, that chapter plays in the default voice, or in the backup voice (Avani Pandya) when the default lacks it too. The chapter screen says so, for example "Chapter VI in Avani Pandya's reading". This is AmritBani's rule for a voice that lacks a length.
-- **A chapter plays into the next,** to the end of the book. A car ride doesn't stop every quarter hour. This also covers reading the whole book in one sitting (akhand parayan). A parayan day stops at the end of that day's chapters (3.5).
+- **A chapter plays into the next,** to the end of the book. A car ride doesn't stop every quarter hour. This also covers reading the whole book in one sitting (akhand parayan). A parayan day stops at the end of that day's chapters (3.5), and a random passage at the end of its paragraph (3.6).
 - **It keeps playing with the phone locked.** The lock screen, Control Center and headphones show the chapter, with the photograph of Baba as its artwork (3.1). They can play, pause and skip back or forward 15 seconds. A phone call or Siri pauses it. All of this is AmritBani's player.
 - **CarPlay:** open question 6.
 - **Speed:** 0.25x, 0.5x, 0.75x, 1x, 1.25x, 1.5x and 2x. The voice keeps its natural pitch at every speed. The choice is remembered. This is AmritBani's player too.
@@ -102,12 +102,15 @@ The schedules:
 
 ### 3.6 Random passage
 
-Opening the book anywhere and reading what your eyes land on is a common practice (random parayan). One button opens the book at a random paragraph and plays from there.
+Opening the book anywhere, reading what's there and closing it is a common practice (random parayan). One button opens the book at a random paragraph and reads it.
 
 - It starts only at a body paragraph whose first sentence is lit in the chosen voice. Never a heading, the closing line or mid-sentence.
 - The paragraph has at least 12 words, so a one-line exchange such as chapter XXXIX's "Nana - Yes." doesn't start one. Without the internet it picks only among chapters on the phone (parayan review findings 2 and 6).
-- Like any play, it runs on into the next chapter until you stop (3.3).
-- It doesn't move Continue or a parayan's place.
+- **It reads that one paragraph and stops** (Nikhil, Dec 6, after using it on his iPhone: "Today it feels like it keep going"). Until then it ran on through the chapter and into the next, as any play does. It stops by itself at the end of the paragraph's last unit; when that unit is dark, at the end of its own span. The next paragraph, the closing line and the next chapter don't start. The rules are in `ParayanLogic.passageParagraph`, with tests.
+- It stops paused, not ended. The paragraph stays on screen with its last sentence lit, and the page doesn't move. The lock screen, Control Center and headphones show it paused and work as for any pause.
+- **Play after it stops carries on** from the next paragraph, as any play does, into the next chapter (3.3).
+- Pause and Play inside the paragraph still stop at its end. So does a tap on one of its sentences, before or after the stop: it reads from there to the paragraph's end again. A seek (the slider, the lock screen's 15-second skips), Next or Previous, another chapter, or a tap on a sentence outside the paragraph ends the stop, and the play goes on from there as any play does. A change of voice keeps the stop, at the paragraph's end in the new voice.
+- It doesn't move Continue or a parayan's place (3.4), and neither does anything played from its screen afterwards: Play after the stop, Start over or a tapped sentence. Neither does reading on there without audio.
 
 ### 3.7 Carried over from AmritBani
 

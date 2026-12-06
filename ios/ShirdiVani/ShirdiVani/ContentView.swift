@@ -129,8 +129,9 @@ struct ContentView: View {
             // a chapter, PlayerBar), card:<unit> (a share card) and contrastCheck (text at known contrasts for the UI
             // tests' pixel check, ContrastCheckView). "-hasSeenOnboarding YES" skips onboarding and
             // "-selectedTheme dusk" picks a theme, through UserDefaults' launch arguments. The UI tests' other aids
-            // (#719): "-SVFresh YES" (ShirdiVaniApp), "-SVBaseURL" (DataService), "-SVToday" (ParayanView) and
-            // "-SVSeed" (PlaybackService). "-SVOnboardingPage <n>" (OnboardingView, from step 2) is the page onboarding
+            // (#719): "-SVFresh YES" (ShirdiVaniApp), "-SVBaseURL" (DataService), "-SVToday" (ParayanView), and
+            // "-SVSeed" and "-SVPassageNearEnd <seconds>" (PlaybackService: the random passage starts that long before
+            // its paragraph's end). "-SVOnboardingPage <n>" (OnboardingView, from step 2) is the page onboarding
             // opens on, counted from 0.
             // "-SVPlace <unit>" sets the Continue place, as if reading had stopped there.
             // "-SVLight <unit>" highlights a unit as if it were being read (e.g. 11.12), and "-SVTapLights YES"
@@ -172,7 +173,8 @@ struct ContentView: View {
             if loaded, let i = args.firstIndex(of: "-SVReportAfter"), i + 1 < args.count, let seconds = Double(args[i + 1]) {
                 print("SVTest at launch: \(playback.placesForTests)")
                 DispatchQueue.main.asyncAfter(deadline: .now() + seconds) {
-                    print("SVTest after \(Int(seconds)) s: \(playback.placesForTests); playing \(playback.isPlaying), \(playback.playlistForTests)")
+                    print("SVTest after \(Int(seconds)) s: \(playback.placesForTests); playing \(playback.isPlaying), \(playback.playlistForTests) "
+                          + "at \(playback.time), lit \(nowReading.unit ?? "-"), \(playback.passageForTests)")
                 }
             }
             if loaded, UserDefaults.standard.bool(forKey: "SVMute") { playback.muteForTests() }
@@ -181,7 +183,8 @@ struct ContentView: View {
                 let started = Date()
                 openRandomPassage {
                     print("SVTest random passage after \(Int(Date().timeIntervalSince(started) * 1000)) ms: "
-                          + "\(playback.playlistForTests) at \(playback.time), \(playback.offlineForTests), note \(randomNote ?? "-")")
+                          + "\(playback.playlistForTests) at \(playback.time), \(playback.offlineForTests), note \(randomNote ?? "-"), "
+                          + playback.passageForTests)
                 }
                 return
             }

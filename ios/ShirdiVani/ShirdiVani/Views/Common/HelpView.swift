@@ -42,7 +42,7 @@ struct HelpView: View {
         HelpItem(
             icon: "shuffle",
             title: String(localized: "Random passage"),
-            description: String(localized: "Tap Random passage on the home screen. It opens the book at a random paragraph and plays from there. Your Continue place doesn't move.")
+            description: String(localized: "Tap Random passage on the home screen. It opens the book at a random paragraph and reads it. Your Continue place doesn't move.")
         ),
         // #718: Nikhil approved this entry on Dec 5, 2026. Just before Favorites, where AmritBani's Help has its Search.
         HelpItem(

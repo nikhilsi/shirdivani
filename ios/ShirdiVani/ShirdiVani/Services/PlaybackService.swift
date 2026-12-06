@@ -8,7 +8,8 @@ import UIKit
 ///
 /// - A Play starts a playlist: the chapter chosen and every chapter after it, so a chapter plays into the next to
 ///   the end of the book. A parayan's play runs to the end of today's readings and stops, and its last chapter
-///   playing to the end marks the day done (spec 3.5). The AVQueuePlayer holds only the chapter playing and the next one, so the next is
+///   playing to the end marks the day done (spec 3.5). A random passage stops, paused, at the end of its paragraph
+///   (spec 3.6). The AVQueuePlayer holds only the chapter playing and the next one, so the next is
 ///   buffered before this one ends. A chapter's timings load as it comes up.
 /// - The unit being read follows the audio clock and goes to NowReading, which the reader highlights.
 /// - The lock screen, Control Center and headphones show the chapter with the photograph of Baba, and can play,
@@ -93,6 +94,23 @@ final class PlaybackService {
     /// and no chapter screen counts this play as its own (isLoaded; parayan review finding 1). Observed, so the
     /// screens see it.
     private(set) var finished = false
+    /// A random passage reading its paragraph (spec 3.6; Nikhil, Dec 6): the play stops by itself at the paragraph's
+    /// end, paused there. Pause and Play keep the stop, and so does a tap on one of the paragraph's sentences, before
+    /// or after the stop: it reads from there to the paragraph's end again. Play after the stop, a seek, Next,
+    /// Previous, another chapter or a tap outside the paragraph end it, and the play goes on as any play does.
+    /// A parayan's day stops by ending its playlist (reachedEnd), which finishes the play; this stop leaves the play
+    /// loaded and paused mid-chapter, so Play carries on.
+    private struct Passage {
+        var paragraph: PassageParagraph
+        /// The play has reached the paragraph's end and rests there.
+        var stopped = false
+    }
+    @ObservationIgnored private var passage: Passage? {
+        didSet { setPassageBoundary() }
+    }
+    /// The player's own call at the paragraph's end, to the millisecond: the 0.1-second clock alone could let the
+    /// next sentence's first sound out.
+    @ObservationIgnored private var passageBoundary: Any?
     /// Whether the phone can reach the internet, as the system reports it (NWPathMonitor, as DownloadsView uses).
     /// Without it a random passage picks only chapters on the phone (parayan review finding 2).
     @ObservationIgnored private let pathMonitor = NWPathMonitor()
@@ -207,7 +225,13 @@ final class PlaybackService {
                 showNote(String(localized: "This sentence can't be played on its own."))
                 return
             }
-            seek(to: start)
+            // A tap inside a random passage's paragraph reads from there to its end again, before or after the stop;
+            // a tap outside ends the stop (spec 3.6). A dark sentence plays from the next lit one, and when that's
+            // past the paragraph the tap counts as outside.
+            passage = passage.map(\.paragraph).flatMap { p in
+                p.key == key && p.units.contains(unit) && start < p.stop ? Passage(paragraph: p) : nil
+            }
+            moveClock(to: start)
             if !isPlaying { play() }
             return
         }
@@ -253,7 +277,17 @@ final class PlaybackService {
             if finished { finished = false }
             restartStallTimer()
             fillEntries(i)
-            guard makeItems(at: unit.flatMap { PlaybackLogic.startTime(fromUnit: $0, in: items[i].entries) } ?? 0) else { return }
+            var resume = unit.flatMap { PlaybackLogic.startTime(fromUnit: $0, in: items[i].entries) } ?? 0
+            // A random passage keeps its paragraph, its stop now in the new voice's timings; stopped, it rests at the
+            // new voice's end of the paragraph, so Play still carries on from the next one (spec 3.6).
+            if let p = passage {
+                let again = data.chapter(key: p.paragraph.key).flatMap {
+                    ParayanLogic.passageParagraph(in: $0, of: p.paragraph.units[0], entries: items[i].entries)
+                }
+                passage = again.map { Passage(paragraph: $0, stopped: p.stopped) }
+                if p.stopped, let again { resume = again.rest }
+            }
+            guard makeItems(at: resume) else { return }
             if wasPlaying { play() }
         }
         if wasPlaying { downloadAhead() }
@@ -273,9 +307,10 @@ final class PlaybackService {
     /// A random passage (spec 3.6): a body paragraph picked at random, every one equally likely, whose first
     /// sentence is lit in the voice that would play its chapter and which is long enough to stand alone
     /// (ParayanLogic.passageStarts; finding 6). Without the internet it picks only among chapters on the phone
-    /// (finding 2). It plays from there on into the next chapters, as any play does, and writes no place: Continue
-    /// and the parayan's place stay put. The chapters and timings it reads are decoded off the main thread, the
-    /// first time only (DataService.preload; finding 7).
+    /// (finding 2). It reads that paragraph and stops at its end, paused (`passage`; Nikhil, Dec 6). Play then carries
+    /// on as any play does. It writes no place, then or after: Continue and the parayan's place stay put. The
+    /// chapters and timings it reads are decoded off the main thread, the first time only (DataService.preload;
+    /// finding 7).
     func playRandomPassage() async -> PassageOutcome {
         var isOnline = online
         #if DEBUG
@@ -307,6 +342,16 @@ final class PlaybackService {
         #endif
         guard let pick else { return .nothing }
         play(chapter: pick.key, fromUnit: pick.unit, target: .nowhere)
+        if isLoaded(pick.key, target: .nowhere), let chapter = data.chapter(key: pick.key) {
+            passage = ParayanLogic.passageParagraph(in: chapter, of: pick.unit, entries: entries).map { Passage(paragraph: $0) }
+        }
+        #if DEBUG
+        // Test aid: "-SVPassageNearEnd <seconds>" moves the passage that many seconds before its stop, keeping the
+        // stop, so a UI test needn't wait through a long paragraph.
+        if let p = passage?.paragraph, UserDefaults.standard.object(forKey: "SVPassageNearEnd") != nil {
+            moveClock(to: max(time, p.stop - UserDefaults.standard.double(forKey: "SVPassageNearEnd")))
+        }
+        #endif
         return .started(pick)
     }
 
@@ -338,6 +383,12 @@ final class PlaybackService {
     /// Test aid: the playlist as "key:voice", the chapter playing marked with *, for a test's log.
     var playlistForTests: String {
         items.enumerated().prefix(index + 3).map { "\($0.element.key):\($0.element.voice.id)\($0.offset == index ? "*" : "")" }.joined(separator: " ")
+    }
+    /// Test aid: a random passage's paragraph and its stop, for a test's log.
+    var passageForTests: String {
+        guard let p = passage else { return "no passage" }
+        return "passage \(p.paragraph.units.first ?? "-") to \(p.paragraph.units.last ?? "-"), stop \(p.paragraph.stop), "
+            + "rest \(p.paragraph.rest)\(p.stopped ? ", stopped" : "")"
     }
     #endif
 
@@ -383,6 +434,7 @@ final class PlaybackService {
         items = newItems
         self.index = 0
         placeTarget = target
+        passage = nil               // a new play; Random passage sets its own after this
         if finished { finished = false }
         restartStallTimer()
         fillEntries(0)
@@ -449,6 +501,7 @@ final class PlaybackService {
     private func jump(to newIndex: Int, at seconds: Double = 0) {
         guard items.indices.contains(newIndex), newIndex != index else { return }
         savePlace(on: .jump)
+        passage = nil               // the listener left the passage's chapter (spec 3.6)
         let wasPlaying = isPlaying
         jumpedFrom = now?.key
         index = newIndex
@@ -466,6 +519,8 @@ final class PlaybackService {
 
     func play() {
         guard now != nil else { return }
+        // Play after a random passage stopped carries on from the next paragraph, as any play (spec 3.6).
+        if passage?.stopped == true { passage = nil }
         if problem != nil || player.currentItem?.status == .failed || player.currentItem == nil {
             guard !items.isEmpty, makeItems(at: time) else { return }
         }
@@ -514,7 +569,15 @@ final class PlaybackService {
     func nextChapter() { if index + 1 < items.count { jump(to: index + 1) } }
     func previousChapter() { if index > 0 { jump(to: index - 1) } }
 
+    /// The listener moves the play: the scrubber, the lock screen's skips, Next and Previous by sentence. It ends a
+    /// random passage's stop, and the play goes on from there as any play does (spec 3.6).
     func seek(to seconds: Double) {
+        passage = nil
+        moveClock(to: seconds)
+    }
+
+    /// The player and the clock to `seconds` in the recording playing, touching nothing else.
+    private func moveClock(to seconds: Double) {
         let target = max(0, duration > 0 ? min(seconds, duration) : seconds)
         player.seek(to: CMTime(seconds: target, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero)
         setTime(target)
@@ -629,12 +692,25 @@ final class PlaybackService {
         // Only the clock of our own recording: between AVQueuePlayer moving on and the end notification, or
         // after a failure, the player's clock belongs to another item.
         guard seconds.isFinite, now != nil, !finished, let item = player.currentItem, item === currentItem else { return }
+        if let p = passage {
+            // Stopped at a random passage's end, the clock rests there: a report past it is the player's own clock
+            // from the moment it stopped, before the move back landed, and would light the next sentence.
+            if p.stopped, seconds > p.paragraph.rest { return }
+            // The boundary call is the stop; this catches one that didn't come.
+            if !p.stopped, isPlaying, seconds >= p.paragraph.stop { reachPassageEnd(); return }
+        }
         setTime(seconds)
         if Date().timeIntervalSince(lastSaved) >= 5 { savePlace(on: .tick) }
     }
 
-    /// A chapter ended. The queue player is already on the next one: catch up with it.
+    /// A chapter ended. The queue player is already on the next one: catch up with it. A random passage whose
+    /// paragraph ran to the recording's end stops here instead (spec 3.6).
     private func itemEnded() {
+        if passage?.stopped == false {
+            reachPassageEnd()
+            return
+        }
+        passage = nil
         guard index + 1 < items.count, let next = queuedItem else {
             reachedEnd()
             return
@@ -683,6 +759,38 @@ final class PlaybackService {
         settings.setPlace(nil, for: placeTarget)
         setTime(0)
         updateNowPlaying()
+    }
+
+    /// The player calls at a random passage's stop while it's ahead, and at no other time.
+    private func setPassageBoundary() {
+        if let passageBoundary { player.removeTimeObserver(passageBoundary) }
+        passageBoundary = nil
+        guard let p = passage, !p.stopped else { return }
+        let stop = NSValue(time: CMTime(seconds: p.paragraph.stop, preferredTimescale: 600))
+        passageBoundary = player.addBoundaryTimeObserver(forTimes: [stop], queue: .main) { [weak self] in
+            MainActor.assumeIsolated { self?.reachPassageEnd() }
+        }
+    }
+
+    /// A random passage reached its paragraph's end (spec 3.6): paused there, as a pause leaves it, nothing torn
+    /// down. The clock rests just before the stop, so the paragraph's last sentence stays lit and the page stays on
+    /// it. If the recording ended first, the queue player has moved on to the next chapter: this one is loaded again,
+    /// at its end.
+    private func reachPassageEnd() {
+        guard var p = passage, !p.stopped else { return }
+        guard now?.key == p.paragraph.key else {
+            passage = nil
+            return
+        }
+        pause()
+        p.stopped = true
+        passage = p
+        if player.currentItem !== currentItem {
+            makeItems(at: p.paragraph.rest)
+            updateNowPlaying()
+        } else {
+            moveClock(to: p.paragraph.rest)
+        }
     }
 
     // MARK: Calls, Siri and headphones (spec 3.3)

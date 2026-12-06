@@ -422,11 +422,101 @@ final class ParayanLogicTests: XCTestCase {
 
     func testNoTimingsNoPassage() {
         XCTAssertEqual(ParayanLogic.passageStarts(in: chapter, entries: []), [])
+        XCTAssertNil(ParayanLogic.passageParagraph(in: chapter, of: "11.3", entries: []))
+    }
+
+    // MARK: Where a random passage stops (spec 3.6; Nikhil, Dec 6)
+
+    /// Back-to-back timings for `chapter`: unit n runs from n to n + 1 seconds, every one lit unless listed.
+    private func timings(dark: Set<Int> = []) -> [TimingEntry] {
+        (1...11).map { n in TimingEntry(id: "11.\(n)", start: Double(n), end: Double(n + 1), passed: !dark.contains(n)) }
+    }
+
+    /// The paragraph's last unit is lit: the play stops at its end, which is where the next block starts, and rests
+    /// a moment before it, with that unit still lit and nothing after it.
+    func testAPassageStopsAtTheEndOfItsParagraphsLastUnit() throws {
+        let entries = timings()
+        let p = try XCTUnwrap(ParayanLogic.passageParagraph(in: chapter, of: "11.3", entries: entries))
+        XCTAssertEqual(p.key, "11")
+        XCTAssertEqual(p.units, ["11.3", "11.4"])
+        XCTAssertEqual(p.stop, 5, "11.4's end, where the heading 11.5 starts")
+        XCTAssertEqual(p.rest, 5 - ParayanLogic.passageRestMargin, accuracy: 1e-9)
+        XCTAssertEqual(PlaybackLogic.litUnit(at: p.rest, in: entries), "11.4", "resting, the last sentence stays lit")
+        XCTAssertEqual(PlaybackLogic.litUnit(at: p.stop, in: entries), "11.5", "at the stop itself the heading would light")
+    }
+
+    /// The last unit is dark: the play still reads it and stops at the end of its own span, not at the end of the
+    /// last lit unit before it. Resting there, nothing is lit, and the unit playing is still the paragraph's.
+    func testAPassageWhoseLastUnitIsDarkStopsAtThatUnitsEnd() throws {
+        let entries = timings(dark: [4])
+        let p = try XCTUnwrap(ParayanLogic.passageParagraph(in: chapter, of: "11.3", entries: entries))
+        XCTAssertEqual(p.stop, 5, "11.4's own end, not 11.3's (4)")
+        XCTAssertNil(PlaybackLogic.litUnit(at: p.rest, in: entries))
+        XCTAssertEqual(PlaybackLogic.playingUnit(at: p.rest, in: entries), "11.4")
+    }
+
+    /// A lit last unit followed by words the text doesn't have (a reader's own prayer) ends at its last word: the
+    /// play stops there, not where the next unit starts.
+    func testAPassageStopsBeforeWordsTheTextDoesntHave() throws {
+        var entries = timings()
+        entries[3] = TimingEntry(id: "11.4", start: 4, end: 4.6, passed: true)
+        let p = try XCTUnwrap(ParayanLogic.passageParagraph(in: chapter, of: "11.3", entries: entries))
+        XCTAssertEqual(p.stop, 4.6, accuracy: 1e-9)
+        XCTAssertEqual(PlaybackLogic.litUnit(at: p.rest, in: entries), "11.4")
+    }
+
+    /// The last body paragraph stops where the closing line starts: the closing line, and the next chapter after
+    /// it, are never read.
+    func testThePassageAtAChaptersEndStopsBeforeTheClosingLine() throws {
+        let entries = timings()
+        let p = try XCTUnwrap(ParayanLogic.passageParagraph(in: chapter, of: "11.10", entries: entries))
+        XCTAssertEqual(p.units, ["11.10"])
+        XCTAssertEqual(p.stop, 11, "the closing line 11.11 starts at 11 and ends at 12")
+        XCTAssertEqual(PlaybackLogic.playingUnit(at: p.rest, in: entries), "11.10")
+    }
+
+    /// A chapter of one paragraph and nothing after it: the stop is the end of its last unit, the end of what's
+    /// timed in the recording. If the recording ends first, the player stops there too, and doesn't go on.
+    func testAOneParagraphChapterStopsAtItsEnd() throws {
+        let one = Chapter(key: "E", order: 49, title: "Epilogue", chapterLine: "Epilogue", units: [
+            TextUnit(id: "E.1", kind: .sentence, paragraph: 1, text: "The first sentence of the only paragraph."),
+            TextUnit(id: "E.2", kind: .sentence, paragraph: 1, text: "The second."),
+            TextUnit(id: "E.3", kind: .sentence, paragraph: 1, text: "The third and last."),
+        ])
+        let entries = [
+            TimingEntry(id: "E.1", start: 0.5, end: 6, passed: true),
+            TimingEntry(id: "E.2", start: 6, end: 9.25, passed: true),
+            TimingEntry(id: "E.3", start: 9.25, end: 14.5, passed: true),
+        ]
+        let p = try XCTUnwrap(ParayanLogic.passageParagraph(in: one, of: "E.1", entries: entries))
+        XCTAssertEqual(p.units, ["E.1", "E.2", "E.3"])
+        XCTAssertEqual(p.stop, 14.5)
+        XCTAssertEqual(PlaybackLogic.litUnit(at: p.rest, in: entries), "E.3")
+    }
+
+    /// A last unit too short to hold the clock (the built book has units timed at no length at all): the clock
+    /// rests in the unit before it, still inside the paragraph.
+    func testAPassageRestsInsideItsParagraphWhenTheLastUnitHasNoLength() throws {
+        var entries = timings()
+        entries[2] = TimingEntry(id: "11.3", start: 3, end: 5, passed: true)
+        entries[3] = TimingEntry(id: "11.4", start: 5, end: 5, passed: false)
+        let p = try XCTUnwrap(ParayanLogic.passageParagraph(in: chapter, of: "11.3", entries: entries))
+        XCTAssertEqual(p.stop, 5)
+        XCTAssertEqual(PlaybackLogic.playingUnit(at: p.rest, in: entries), "11.3")
+    }
+
+    /// Any unit of the paragraph names the same paragraph (a tap inside it); a unit not in the chapter, none.
+    func testAnyUnitOfTheParagraphGivesTheSameStop() {
+        let entries = timings()
+        XCTAssertEqual(ParayanLogic.passageParagraph(in: chapter, of: "11.4", entries: entries),
+                       ParayanLogic.passageParagraph(in: chapter, of: "11.3", entries: entries))
+        XCTAssertNil(ParayanLogic.passageParagraph(in: chapter, of: "12.3", entries: entries))
     }
 
     /// The built book (data/app): in every voice's own readings, each start is the first unit of a body paragraph
-    /// and lit; and in the default voice with its fill-ins, as Random passage picks, every reading has places to
-    /// start. Skips when data/app isn't built.
+    /// and lit, and its passage stops inside the recording and rests on a unit of its own paragraph, so nothing
+    /// after it lights; and in the default voice with its fill-ins, as Random passage picks, every reading has places
+    /// to start. Skips when data/app isn't built.
     func testRandomPassageStartsInTheBuiltBook() throws {
         var url = URL(fileURLWithPath: #filePath)
         for _ in 0..<5 { url.deleteLastPathComponent() }
@@ -439,6 +529,7 @@ final class ParayanLogicTests: XCTestCase {
         XCTAssertEqual(index.chapters.map(\.key), book)
         let fallback = catalog.fallbackOrder(chosen: catalog.defaultVoiceEntry)
         var total = 0
+        var stops = 0
         for summary in index.chapters {
             let chapter = try DataFile.decode(Chapter.self, at: dir.appendingPathComponent("chapters/\(summary.key).json"))
             let firstOfParagraph = Dictionary(chapter.units.map { ($0.paragraph, $0.id) }, uniquingKeysWith: { first, _ in first })
@@ -446,10 +537,21 @@ final class ParayanLogicTests: XCTestCase {
             for voice in catalog.voices where voice.readings[summary.key] != nil {
                 let entries = try DataFile.decode(ChapterTimings.self, at: dir.appendingPathComponent("timings/\(voice.id)/\(summary.key).json")).entries
                 let lit = Set(entries.filter(\.passed).map(\.id))
+                let seconds = try XCTUnwrap(voice.readings[summary.key]?.seconds)
                 for id in ParayanLogic.passageStarts(in: chapter, entries: entries) {
                     XCTAssertEqual(kinds[id], .sentence, "\(voice.id) \(id)")
                     XCTAssertTrue(firstOfParagraph.values.contains(id), "\(voice.id) \(id) is mid-paragraph")
                     XCTAssertTrue(lit.contains(id), "\(voice.id) \(id) is dark")
+                    // Where it stops (spec 3.6).
+                    let p = try XCTUnwrap(ParayanLogic.passageParagraph(in: chapter, of: id, entries: entries), "\(voice.id) \(id)")
+                    XCTAssertLessThan(p.stop, seconds, "\(voice.id) \(id) stops inside the recording")
+                    XCTAssertGreaterThan(p.rest, try XCTUnwrap(PlaybackLogic.startTime(fromUnit: id, in: entries)), "\(voice.id) \(id)")
+                    let resting = PlaybackLogic.playingUnit(at: p.rest, in: entries)
+                    XCTAssertTrue(resting.map(p.units.contains) == true, "\(voice.id) \(id) rests on \(resting ?? "-")")
+                    if let litThen = PlaybackLogic.litUnit(at: p.rest, in: entries) {
+                        XCTAssertTrue(p.units.contains(litThen), "\(voice.id) \(id) rests with \(litThen) lit")
+                    }
+                    stops += 1
                 }
             }
             let playing = try XCTUnwrap(PlaybackLogic.voice(for: summary.key, in: fallback), summary.key)
@@ -459,6 +561,7 @@ final class ParayanLogicTests: XCTestCase {
             total += starts.count
         }
         XCTAssertGreaterThan(total, 500)
+        XCTAssertGreaterThan(stops, 3000, "every voice's passages")
     }
 
     // MARK: Helpers
