@@ -6,6 +6,8 @@ import SwiftUI
 struct AboutView: View {
     let theme: AppTheme
     let voices: [Voice]
+    /// The app's name grows with the text size, from 24 points at the default (the audit found it fixed, #719).
+    @ScaledMetric(relativeTo: .title2) private var nameSize: CGFloat = 24
 
     private var appVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1"
@@ -23,7 +25,7 @@ struct AboutView: View {
                         .font(.system(size: 40))
                         .foregroundStyle(theme.accentColor)
                     Text("ShirdiVani")
-                        .font(.system(size: 24, weight: .bold, design: .serif))
+                        .font(.system(size: nameSize, weight: .bold, design: .serif))
                         .foregroundStyle(theme.primaryTextColor)
                     Text("Version \(appVersion) (\(buildNumber))")
                         .font(.caption)
@@ -40,7 +42,10 @@ struct AboutView: View {
 
                 divider
                 section(String(localized: "The text"), String(localized: "The English text comes from saibaba.org, the site of the Shirdi Sai Baba Sanstha, USA. ShirdiVani fixes typing slips and follows the wording the readers use. Every change is listed in ShirdiVani's public code."))
-                linkRow(String(localized: "saibaba.org"), url: "https://www.saibaba.org")
+                // VoiceOver hears what the site is, in the words above: the audit found "saibaba.org" alone not
+                // human-readable (#719). The visible words stay, and the label starts with them.
+                linkRow(String(localized: "saibaba.org"), url: "https://www.saibaba.org",
+                        label: String(localized: "saibaba.org, the site of the Shirdi Sai Baba Sanstha, USA"))
 
                 if !voices.isEmpty {
                     divider
@@ -103,7 +108,7 @@ struct AboutView: View {
         }
     }
 
-    private func linkRow(_ title: String, url: String) -> some View {
+    private func linkRow(_ title: String, url: String, label: String? = nil) -> some View {
         Link(destination: URL(string: url)!) {
             HStack {
                 Text(verbatim: title)
@@ -118,6 +123,6 @@ struct AboutView: View {
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
-        .accessibilityLabel(title)
+        .accessibilityLabel(label ?? title)
     }
 }
