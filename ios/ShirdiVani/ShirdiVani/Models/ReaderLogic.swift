@@ -89,10 +89,16 @@ nonisolated enum ReaderLogic {
     /// for a and kept between 0 and 1. Without the heights it falls back to `start`, which keeps the point on
     /// screen. Follow puts the sentence being read a third of the way down; opening at a place puts it near
     /// the top. A sentence taller than the screen at the largest text sizes still starts in view.
-    static func anchor(start: Double, blockHeight: Double?, screenHeight: Double?, target: Double) -> Double {
+    ///
+    /// `inRange: false` lets a go outside 0 to 1. A unit opened marked uses it (phone test T20). Near the top of a
+    /// paragraph taller than the screen, a unit needs a below 0 to sit at the target. Kept at 0, the paragraph's top
+    /// went to the screen's top. So 23.32, five lines into its paragraph, landed 117 points down, not a third of the
+    /// way (203). Whatever a is, the scroll puts the block's top at target*screen - start*block. The scroll view stops it
+    /// at the chapter's ends. Follow keeps the range, as before.
+    static func anchor(start: Double, blockHeight: Double?, screenHeight: Double?, target: Double, inRange: Bool = true) -> Double {
         guard let h = blockHeight, let v = screenHeight, h > 0, v > 0, abs(v - h) > 1 else { return min(1, max(0, start)) }
         let a = (target * v - start * h) / (v - h)
-        return min(1, max(0, a))
+        return inRange ? min(1, max(0, a)) : a
     }
 
     /// The Continue place when reading without audio (spec 3.4): the first unit whose top edge is at or below

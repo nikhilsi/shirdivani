@@ -184,12 +184,14 @@ final class WalkThroughTests: XCTestCase {
     // MARK: 3. Search (#718)
 
     /// "Shama snake" finds the four units of chapter XXIII's snake-bite story (spec 3.1), and 23.32 opens the
-    /// chapter there, marked. Simulator only: typing drops letters on iOS 27 devices (Apple FB24932647).
+    /// chapter there, marked. The block's debug value says so. The pixels show the marked tint behind the sentence
+    /// (phone test T20: the underline alone was hard to find). Simulator only: typing drops letters on iOS 27 devices
+    /// (Apple FB24932647).
     func testSearchFindsShamaSnake() throws {
         #if !targetEnvironment(simulator)
         throw XCTSkip("Typing on an iOS 27 device drops letters (FB24932647).")
         #endif
-        launch()
+        launch(["-selectedTheme", "parchment"])
         let field = app.searchFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 20), "Home has the search field")
         field.tap()
@@ -207,7 +209,85 @@ final class WalkThroughTests: XCTestCase {
         XCTAssertTrue(marked.waitForExistence(timeout: 10), "23.32 is marked")
         // The sentence's own link, not its paragraph, which can be in view by a corner (test code review S6).
         XCTAssertTrue(unitLink("23.32").waitForExistence(timeout: 5) && unitLink("23.32").isHittable, "the marked sentence is in view")
+        sleep(1)                                    // the opening scroll lands
+        let sentence = app.clearPart(of: unitLink("23.32").frame)
+        XCTAssertTrue(hasBox(of: parchmentMarked, in: sentence, of: app.screenshot(), wide: 20, tall: 8),
+                      "the marked sentence has the marked tint behind it, in \(sentence.integral)")
         keep("2 Chapter XXIII at 23.32")
+    }
+
+    /// Parchment's marked tint, markedColor (0.899, 0.847, 0.775), in 0 to 255.
+    private let parchmentMarked = (r: 229, g: 216, b: 198)
+
+    /// A unit opened marked (from search or Favorites) lands well inside the reading area (phone test T20). Its first
+    /// line is 15% to 50% of the way down the area between the top bar and the player, and two lines or more above the
+    /// player. Before the fix most landed a line or two under the top bar, 5% to 22% down. 23.32 is mid-paragraph. 26.60
+    /// is deep in chapter XXVI's 922-word paragraph. 23.26 is a heading and 23.2 a summary, near the chapter's top. Each
+    /// is checked at the default text size and at AX-XL. Where each landed is kept as a list.
+    func testMarkedUnitLandsInView() throws {
+        var landed: [String] = []
+        for size in [("default", UIContentSizeCategory.large), ("AX-XL", .accessibilityExtraLarge)] {
+            let line = readerLine(size.1)
+            for unit in ["23.32", "26.60", "23.26", "23.2"] {
+                launch(["-selectedTheme", "parchment", "-UIPreferredContentSizeCategoryName", size.1.rawValue, "-SVOpen", "favorite:\(unit)"])
+                let block = app.descendants(matching: .any)
+                    .matching(NSPredicate(format: "identifier == 'reader.block' AND value == %@", "marked \(unit)")).firstMatch
+                XCTAssertTrue(block.waitForExistence(timeout: 20), "\(unit) is marked")
+                sleep(2)                            // the opening scroll lands
+                // A sentence by its own link, whose frame starts at its first line; a heading or summary by its block,
+                // less the block's 6-point padding.
+                let link = unitLink(unit)
+                let first = link.exists ? link.frame.minY : block.frame.minY + 6
+                let top = app.navigationBars.firstMatch.frame.maxY
+                let bottom = app.descendants(matching: .any)["player.bar"].frame.minY
+                let share = (first - top) / max(1, bottom - top)
+                landed.append("\(size.0) \(unit): first line at y \(Int(first)), \(Int(first - top)) points below the top bar "
+                              + "(\(Int(share * 100))% of the reading area, \(Int(top)) to \(Int(bottom))), line \(Int(line))")
+                keep("\(size.0) \(unit)")
+                XCTAssertTrue((0.15...0.5).contains(share), "\(size.0) \(unit): its first line is 15% to 50% down the reading area")
+                XCTAssertLessThanOrEqual(first + 3 * line, bottom, "\(size.0) \(unit): its first line is two lines or more above the player")
+                app.terminate()
+            }
+        }
+        keepList(landed, "Where the marked unit landed")
+    }
+
+    /// Play on a marked sentence's screen plays from that sentence (step 9 review finding 3). The mark ends. The
+    /// sentence shows the highlight that means "being read" and not the marked tint (phone test T20). The play is
+    /// paused once the sentence is lit, so it stays the lit one. Paused, the mark doesn't come back.
+    func testPlayEndsTheMark() throws {
+        launch(["-selectedTheme", "parchment", "-SVOpen", "favorite:23.32"] + TestAids.localAudio)
+        let marked = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == 'reader.block' AND value BEGINSWITH 'marked '"))
+        XCTAssertTrue(marked.firstMatch.waitForExistence(timeout: 20), "23.32 opens marked")
+        sleep(1)                                    // the opening scroll lands
+        XCTAssertTrue(hasBox(of: parchmentMarked, in: app.clearPart(of: unitLink("23.32").frame), of: app.screenshot(), wide: 20, tall: 8),
+                      "before Play, the sentence has the marked tint")
+        keep("1 Marked")
+        app.buttons["player.play"].tap()
+        let lit = app.litBlocks.firstMatch
+        XCTAssertTrue(lit.waitForExistence(timeout: 30), "Play lights a sentence")
+        app.buttons["player.play"].tap()            // pause
+        XCTAssertEqual(litUnit(lit), "23.32", "Play started from the marked sentence")
+        XCTAssertTrue(waitUntilGone(marked, timeout: 5), "the mark ended when the play started")
+        sleep(1)
+        let shot = app.screenshot()
+        let sentence = app.clearPart(of: unitLink("23.32").frame)
+        XCTAssertTrue(hasBox(of: parchmentHighlight, in: sentence, of: shot, wide: 20, tall: 8), "the sentence shows the highlight")
+        XCTAssertFalse(hasBox(of: parchmentMarked, in: sentence, of: shot, wide: 20, tall: 8), "and not the marked tint")
+        keep("2 Playing from it, paused")
+    }
+
+    /// A line of the reader's sentences at a text size. The text is 20 points on an iPhone at the default size. It grows
+    /// as the body style grows (ContentView's dynamicTypeScale), up to 48 (ReaderLogic.maxFontSize). It's the serif
+    /// design with 0.2 em between lines (ChapterView.flowing).
+    private func readerLine(_ category: UIContentSizeCategory) -> CGFloat {
+        let scale = UIFontMetrics(forTextStyle: .body)
+            .scaledValue(for: 16, compatibleWith: UITraitCollection(preferredContentSizeCategory: category)) / 16
+        let base: CGFloat = UIDevice.current.userInterfaceIdiom == .pad ? 24 : 20
+        let size = min(48, base * scale)
+        let serif = UIFont.systemFont(ofSize: size).fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: size) }
+        return (serif ?? UIFont.systemFont(ofSize: size)).lineHeight + 0.2 * size
     }
 
     // MARK: 4. Parayan (#684)

@@ -24,11 +24,14 @@ import SwiftUI
 /// - While this chapter's recording plays, the screen stays awake (finding 3).
 /// - Touch and hold a paragraph to keep one of its sentences in Favorites or share it as a card (spec 3.7). A
 ///   paragraph runs to 120 words on average and some to 900, too long for a card, so the menu lists its sentences.
-/// - Opened at a favorite or a search result, the unit is marked: underlined, with a thin mark in the margin. Follow
-///   holds still until this screen starts or taps a play (`startedHere`, like AmritBani's holdFollow), so a chapter
-///   playing elsewhere, or another favorite's or a random passage's play of this same chapter, doesn't pull the page
-///   away (AmritBani review finding 15; step 9 review finding 2). Its Play plays from the favorite's sentence
-///   (finding 3).
+/// - Opened at a favorite or a search result, the unit is marked: a soft tint behind it (the theme's markedColor,
+///   lighter than the highlight), an underline and a thin mark in the margin. It opens a third of the way down the
+///   page, where Follow keeps the sentence being read. Phone test T20: a thin underline a line under the top bar was
+///   hard to find in a long paragraph. Lit by the player, it shows the highlight instead. This screen's own play ends
+///   the mark. Follow holds still until this screen starts or taps a play (`startedHere`, like AmritBani's
+///   holdFollow), so a chapter playing elsewhere, or another favorite's or a random passage's play of this same
+///   chapter, doesn't pull the page away (AmritBani review finding 15; step 9 review finding 2). Its Play plays from
+///   the favorite's sentence (finding 3).
 struct ChapterView: View {
     /// The chapter the screen was opened on. The screen moves on with the player (`followed`).
     let key: String
@@ -320,11 +323,13 @@ struct ChapterView: View {
     }
 
     /// A heading's, summary's or closing line's words. When they're the favorite or search result opened here, they
-    /// are underlined as a marked sentence is (FlowingPiece), not only marked in the margin (search review, item 10).
-    /// Being read, the block's highlight shows instead.
+    /// look as a marked sentence does (FlowingPiece): the marked tint behind them, the primary text color and the
+    /// accent's underline (search review, item 10; phone test T20). Being read, the block's highlight shows instead.
     private func markable(_ words: String, unit: TextUnit) -> AttributedString {
         var text = AttributedString(words)
         if unit.id == marked, unit.id != lit {
+            text.backgroundColor = theme.markedColor
+            text.foregroundColor = theme.primaryTextColor
             text.underlineStyle = Text.LineStyle(pattern: .solid, color: theme.accentColor)
         }
         return text
@@ -394,20 +399,25 @@ struct ChapterView: View {
     /// with Follow off (`open`).
     private func keepInView(_ proxy: ScrollViewProxy, blocks: [ReaderBlock], unit: String?, animated: Bool) {
         guard let unit, let block = ReaderLogic.block(of: unit, in: blocks) else { return }
-        let anchor = scrollAnchor(unit, in: block, target: 1.0 / 3)
+        let anchor = scrollAnchor(unit, in: block, target: Self.followTarget)
         withAnimation(animated && !reduceMotion ? .easeInOut(duration: 0.35) : nil) {
             proxy.scrollTo(block.index, anchor: anchor)
         }
     }
 
-    /// Where to scroll so the unit's start sits at `target` of the screen (ReaderLogic.anchor).
-    private func scrollAnchor(_ unit: String, in block: ReaderBlock, target: Double) -> UnitPoint {
+    /// Where to scroll so the unit's start sits at `target` of the screen (ReaderLogic.anchor). `inRange: false` is for
+    /// a unit opened marked. It then reaches the target near the top of a tall paragraph too.
+    private func scrollAnchor(_ unit: String, in block: ReaderBlock, target: Double, inRange: Bool = true) -> UnitPoint {
         let f = frames.frames[block.index]
         let y = ReaderLogic.anchor(start: ReaderLogic.position(of: unit, in: block, at: .start),
                                    blockHeight: f.map { $0.bottom - $0.top }, screenHeight: frames.screenHeight,
-                                   target: target)
+                                   target: target, inRange: inRange)
         return UnitPoint(x: 0.5, y: y)
     }
+
+    /// Where Follow keeps the sentence being read and where a unit opened marked lands: its start a third of the way
+    /// down the page.
+    private static let followTarget = 1.0 / 3
 
     /// Scrolling waits a moment after the chapter appears: a scroll sent while the screen is still being pushed
     /// lands before the page has its size and does nothing (checked on the simulator, Dec 1).
@@ -430,8 +440,12 @@ struct ChapterView: View {
         let start = passage ?? ReaderLogic.startUnit(for: settings.place(for: placeTarget), in: chapter)
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.settle) {
             if let start, let block = ReaderLogic.block(of: start, in: blocks) {
-                let target = ReaderLogic.openTarget(fontSize: Double(size), screenHeight: frames.screenHeight)
-                proxy.scrollTo(block.index, anchor: scrollAnchor(start, in: block, target: target))
+                // A unit opened marked sits where Follow keeps the sentence being read. That's well inside the page,
+                // with lines before it in view. Phone test T20: a line under the top bar, it was hard to find. A place
+                // or a random passage's paragraph opens near the top. More of what follows shows that way.
+                let marking = start == markUnit
+                let target = marking ? Self.followTarget : ReaderLogic.openTarget(fontSize: Double(size), screenHeight: frames.screenHeight)
+                proxy.scrollTo(block.index, anchor: scrollAnchor(start, in: block, target: target, inRange: !marking))
             }
             // Record where the chapter opened, fresh or at the place, once the scroll has landed (finding 3).
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
@@ -527,7 +541,11 @@ private struct FlowingPiece: View {
                     seg.foregroundColor = isWord ? theme.backgroundColor : theme.primaryTextColor
                     seg.underlineStyle = Text.LineStyle(pattern: .solid, color: theme.highlightBarColor)
                 } else if unit.id == marked {
-                    // The favorite opened here: underlined, without the highlight that means "being read".
+                    // The favorite or search result opened here: the softer marked tint behind it (phone test T20).
+                    // The highlight means "being read". The text takes the primary color, since a note's secondary
+                    // color is too faint on the tint. The underline is the accent.
+                    seg.backgroundColor = theme.markedColor
+                    seg.foregroundColor = theme.primaryTextColor
                     seg.underlineStyle = Text.LineStyle(pattern: .solid, color: theme.accentColor)
                 }
                 if links { seg.link = ReaderLogic.unitURL(unit.id) }

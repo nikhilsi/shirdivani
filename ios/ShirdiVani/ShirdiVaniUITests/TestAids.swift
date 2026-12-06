@@ -60,6 +60,9 @@ enum TestAids {
             Screen(name: "Home, first launch", arguments: [], ready: button("home.parayan")),
             Screen(name: "Chapter XI", arguments: ["-SVPlace", "11.20", "-SVOpen", "chapter:11"], ready: bar("Chapter XI")),
             Screen(name: "Chapters XLIII & XLIV", arguments: ["-SVOpen", "chapter:43-44"], ready: bar("Chapters XLIII & XLIV")),
+            // Opened at a search result or a favorite: the sentence marked, with its tint (phone test T20).
+            Screen(name: "Chapter XXIII, marked", arguments: ["-SVOpen", "favorite:23.32"],
+                   ready: { $0.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'reader.block' AND value == 'marked 23.32'")).firstMatch }),
             Screen(name: "Chapter XI playing", arguments: ["-SVPlay", "11", "-SVSeek", "60"] + localAudio,
                    ready: { $0.litBlocks.firstMatch }, plays: true),
             Screen(name: "Voice sheet", arguments: ["-SVOpen", "voiceSheet:11"], ready: bar("Voice")),

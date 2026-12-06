@@ -14,7 +14,14 @@ and prints, for each theme:
   - the bar color, which draws the margin bar and the underline, against the highlight and the page
     (at least 3:1, WCAG's bar for marks that aren't text);
   - the word being read (#716): the page color on the bar color (at least 4.5:1), and that word's box
-    against the highlight around it (the bar on the highlight, above).
+    against the highlight around it (the bar on the highlight, above);
+  - the marked tint, behind the unit a search result or a favorite opens at (markedColor; phone test T20).
+    Primary text on it is at least 4.5:1 (a marked unit is drawn in the primary color). The accent's underline on
+    it is at least 3:1. The tint is at least 1.2:1 against the page, so it's seen. It's at least 1.15:1 against the
+    highlight, so it isn't taken for the sentence being read. Contrast alone misses hue and depth of color. The
+    tint must also be 10 or more from each in CIE Lab distance (CIE76, D65), where about 2 is the smallest
+    difference an eye sees side by side. These bars are this app's, not WCAG's. The tint must be the accent at 16%
+    over the page, rounded to three places, as AppTheme says.
 Exits 1 when any pair falls below its bar.
 
 Usage: python3 -I scripts/check_theme_contrast.py
@@ -36,6 +43,29 @@ def lum(rgb):
 def ratio(a, b):
     la, lb = sorted((lum(a), lum(b)), reverse=True)
     return (la + 0.05) / (lb + 0.05)
+
+
+def lab(rgb):
+    """CIE L*a*b* of an sRGB color, with the D65 white."""
+    def ch(c):
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (ch(c) for c in rgb)
+    x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047
+    y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883
+
+    def f(t):
+        return t ** (1 / 3) if t > (6 / 29) ** 3 else t / (3 * (6 / 29) ** 2) + 4 / 29
+    return 116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))
+
+
+def distance(a, b):
+    """CIE76 color difference: the straight line between two colors in L*a*b*."""
+    return sum((p - q) ** 2 for p, q in zip(lab(a), lab(b))) ** 0.5
+
+
+# The marked tint is the accent at this share over the page (AppTheme.markedColor).
+MARKED_SHARE = 0.16
 
 
 def main():
@@ -64,10 +94,25 @@ def main():
             ("bar on highlight", ratio(col["highlightBarColor"], col["highlightColor"]), 3.0),
             ("bar on page", ratio(col["highlightBarColor"], col["backgroundColor"]), 3.0),
             ("lit word (page on bar)", ratio(col["backgroundColor"], col["highlightBarColor"]), 4.5),
+            ("primary on marked tint", ratio(col["primaryTextColor"], col["markedColor"]), 4.5),
+            ("accent underline on marked tint", ratio(col["accentColor"], col["markedColor"]), 3.0),
+            ("marked tint against page", ratio(col["markedColor"], col["backgroundColor"]), 1.2),
+            ("marked tint against highlight", ratio(col["markedColor"], col["highlightColor"]), 1.15),
         ]
-        line = ", ".join("%s %.2f:1%s" % (label, r, "" if r >= need else " (BELOW %.1f)" % need) for label, r, need in checks)
+        distances = [
+            ("marked tint from page", distance(col["markedColor"], col["backgroundColor"]), 10),
+            ("marked tint from highlight", distance(col["markedColor"], col["highlightColor"]), 10),
+        ]
+        line = ", ".join("%s %.2f:1%s" % (label, r, "" if r >= need else " (BELOW %.2f)" % need) for label, r, need in checks)
+        line += ", " + ", ".join("%s %.1f in Lab%s" % (label, d, "" if d >= need else " (BELOW %d)" % need)
+                                 for label, d, need in distances)
+        expected = tuple(round(p * (1 - MARKED_SHARE) + a * MARKED_SHARE, 3)
+                         for p, a in zip(col["backgroundColor"], col["accentColor"]))
+        derived = all(abs(m - e) < 0.0015 for m, e in zip(col["markedColor"], expected))
+        if not derived:
+            line += ", marked tint NOT the accent at %d%% over the page (that is %s)" % (MARKED_SHARE * 100, expected)
         print("%-9s %s" % (name, line))
-        failed |= any(r < need for _, r, need in checks)
+        failed |= any(r < need for _, r, need in checks + distances) or not derived
     if failed:
         print("CONTRAST CHECK FAILED")
         sys.exit(1)

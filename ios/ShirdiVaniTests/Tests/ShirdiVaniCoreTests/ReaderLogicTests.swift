@@ -78,6 +78,22 @@ final class ReaderLogicTests: XCTestCase {
         XCTAssertEqual(ReaderLogic.anchor(start: 0.4, blockHeight: 900, screenHeight: 900, target: 0.3), 0.4)
     }
 
+    /// A unit opened marked leaves the anchor out of range, so the start reaches the target near the top of a tall
+    /// paragraph and near its end too (phone test T20). Kept in range, the same two missed it.
+    func testAnchorOutOfRangeReachesTheTarget() {
+        func landing(_ a: Double, s: Double, h: Double, v: Double) -> Double { a * (v - h) + s * h }
+        // 23.32 at the default size: 9.3% into a paragraph of about 1,460 points, on a page about 610 points tall.
+        for (s, h, v) in [(0.093, 1460.0, 610.0), (0.05, 4000, 1500), (0.8, 2500, 1600), (0.9, 300, 610)] {
+            let a = ReaderLogic.anchor(start: s, blockHeight: h, screenHeight: v, target: 1.0 / 3, inRange: false)
+            XCTAssertEqual(landing(a, s: s, h: h, v: v), v / 3, accuracy: 0.5, "s \(s) h \(h) v \(v)")
+            let kept = ReaderLogic.anchor(start: s, blockHeight: h, screenHeight: v, target: 1.0 / 3)
+            XCTAssertGreaterThan(abs(landing(kept, s: s, h: h, v: v) - v / 3), 50, "kept in range, s \(s) misses")
+        }
+        // The fallbacks are the same either way.
+        XCTAssertEqual(ReaderLogic.anchor(start: 0.4, blockHeight: nil, screenHeight: 900, target: 0.3, inRange: false), 0.4)
+        XCTAssertEqual(ReaderLogic.anchor(start: 0.4, blockHeight: 900, screenHeight: 900, target: 0.3, inRange: false), 0.4)
+    }
+
     // MARK: The first visible unit (spec 3.4)
 
     func testFirstUnitPassesBlocksWhollyAbove() {
