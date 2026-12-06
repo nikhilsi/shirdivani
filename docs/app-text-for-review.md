@@ -4,6 +4,8 @@ Drafted Dec 1, 2026 with the app shell (step 2, #678). Rule: app text gets Nikhi
 
 To cut before Nikhil's read-through (Nikhil, Dec 1, on the website draft: lines like "It is in the public domain." "feel like CYA"): A3's "Every change is listed in ShirdiVani's public code." and A7's "It is in the public domain." Credits name the source and stop.
 
+For the same read-through (found by the onboarding sweep, Dec 6, #719): on an iPad, O3 and H2 say "ShirdiVani also follows your phone's text size." Proposed: "your iPad's text size" on an iPad, as the offline Random passage message already says "iPad" there. Not changed until Nikhil OKs it.
+
 Labels and buttons that AmritBani already uses, as Nikhil approved them there, are listed once at the end and not repeated here.
 
 ## Onboarding
