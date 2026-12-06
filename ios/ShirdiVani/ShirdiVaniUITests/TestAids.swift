@@ -52,6 +52,8 @@ enum TestAids {
     static var screens: [Screen] {
         func bar(_ title: String) -> (XCUIApplication) -> XCUIElement { { $0.navigationBars[title] } }
         func button(_ id: String) -> (XCUIApplication) -> XCUIElement { { $0.buttons[id] } }
+        // An onboarding page's title, in the page's own scroll view, since Home stays in the tree under the cover.
+        func pageTitle(_ label: String) -> (XCUIApplication) -> XCUIElement { { $0.scrollViews.staticTexts[label] } }
         return [
             Screen(name: "Home", arguments: ["-SVPlace", "11.20"] + parayanDay3, ready: button("home.continue")),
             // With no place and no parayan the chapter rows start higher, in the clear above the search field.
@@ -74,6 +76,13 @@ enum TestAids {
             Screen(name: "Parayan, day 3", arguments: parayanDay3 + ["-SVOpen", "parayan"],
                    ready: { $0.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Day 3 of 7'")).firstMatch }),
             Screen(name: "Onboarding", arguments: ["-SVOpen", "onboarding"], ready: button("Skip")),
+            // Pages 2 and 3 (O2 and O3) through OnboardingView's own aid, "-SVOnboardingPage", which counts from 0.
+            // Each is ready on its title, and its step checks the title is on the screen, so a page kept beside the one
+            // showing can't stand in for it (on Dec 6, on the iPhone, only the page showing had its title in the tree).
+            Screen(name: "Onboarding, page 2", arguments: ["-SVOnboardingPage", "1", "-SVOpen", "onboarding"],
+                   ready: pageTitle("Parayan"), then: { pageTitle("Parayan")($0).isHittable }),
+            Screen(name: "Onboarding, page 3", arguments: ["-SVOnboardingPage", "2", "-SVOpen", "onboarding"],
+                   ready: pageTitle("Settings"), then: { pageTitle("Settings")($0).isHittable }),
             Screen(name: "Search results", arguments: ["-SVOpen", "search:Shama snake"], ready: button("search.result.23.32"),
                    then: { app in app.keyboards.firstMatch.waitForExistence(timeout: 5) }),
             // Apple's audit flagged nothing in the results' rows with the keyboard up (first run, Dec 5), so they're

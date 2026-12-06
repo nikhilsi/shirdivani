@@ -130,7 +130,8 @@ struct ContentView: View {
             // tests' pixel check, ContrastCheckView). "-hasSeenOnboarding YES" skips onboarding and
             // "-selectedTheme dusk" picks a theme, through UserDefaults' launch arguments. The UI tests' other aids
             // (#719): "-SVFresh YES" (ShirdiVaniApp), "-SVBaseURL" (DataService), "-SVToday" (ParayanView) and
-            // "-SVSeed" (PlaybackService).
+            // "-SVSeed" (PlaybackService). "-SVOnboardingPage <n>" (OnboardingView, from step 2) is the page onboarding
+            // opens on, counted from 0.
             // "-SVPlace <unit>" sets the Continue place, as if reading had stopped there.
             // "-SVLight <unit>" highlights a unit as if it were being read (e.g. 11.12), and "-SVTapLights YES"
             // makes a tap on a sentence highlight it, standing in for the player's "play from here" (step 5).
