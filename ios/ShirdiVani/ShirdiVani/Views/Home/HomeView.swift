@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The home screen (spec 3.1), in AmritBani's layout: the book's name, then what's now (Continue, today's
-/// parayan, a random passage), then the 48 readings. Settings is the gear at the top right and Help the
-/// question mark at the top left, as on AmritBani's home.
+/// parayan, a random passage), then the 48 readings, and the search bar. Settings is the gear at the top right and
+/// Help the question mark at the top left, as on AmritBani's home.
 struct HomeView: View {
     let index: ChapterIndex
     let dataService: DataService
@@ -13,6 +13,20 @@ struct HomeView: View {
     /// Said in the Random passage row for a moment when nothing could play, such as without the internet and no
     /// chapter on the phone (parayan review finding 2).
     var randomNote: String? = nil
+    /// Opens a screen, for a search result.
+    let navigate: (Route) -> Void
+    /// Bumped each time the house is tapped: going home also clears a search, as in AmritBani. Back keeps it.
+    var homeResets = 0
+
+    @State private var query = ""
+    @State private var searchPresented = false
+    @State private var searchLogic: SearchLogic?
+    @State private var results = SearchLogic.Results()
+    /// The words whose results are in `results`.
+    @State private var shownKey = ""
+    #if DEBUG
+    @State private var debugQueryDone = false
+    #endif
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .largeTitle) private var headingSize: CGFloat = 30
@@ -23,48 +37,71 @@ struct HomeView: View {
 
     var body: some View {
         List {
-            Section {
-                header
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-            }
+            if searching {
+                searchResults
+            } else {
+                Section {
+                    header
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                }
 
-            // What's now: Continue, today's parayan and a random passage (spec 3.1).
-            Section {
-                if let place = settings.continuePlace, let summary = dataService.summary(key: place.chapter) {
-                    NavigationLink(value: Route.chapter(summary.key)) {
-                        nowRow(icon: "play.circle", caption: String(localized: "Continue"), headline: summary.chapterLine,
-                               footnote: continueWords(place) ?? summary.title, footnoteLines: 1)
+                // What's now: Continue, today's parayan and a random passage (spec 3.1).
+                Section {
+                    if let place = settings.continuePlace, let summary = dataService.summary(key: place.chapter) {
+                        NavigationLink(value: Route.chapter(summary.key)) {
+                            nowRow(icon: "play.circle", caption: String(localized: "Continue"), headline: summary.chapterLine,
+                                   footnote: continueWords(place) ?? summary.title, footnoteLines: 1)
+                        }
+                    }
+                    NavigationLink(value: Route.parayan) {
+                        nowRow(icon: "calendar", caption: String(localized: "Today's parayan"),
+                               headline: parayanLines.headline, footnote: parayanLines.footnote)
+                    }
+                    // Only with recordings: a random passage plays (spec 3.6).
+                    if dataService.voices != nil {
+                        Button(action: onRandomPassage) {
+                            nowRow(icon: "shuffle", caption: nil, headline: String(localized: "Random passage"),
+                                   footnote: randomNote ?? String(localized: "Opens the book at a random paragraph and plays from there."))
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
-                NavigationLink(value: Route.parayan) {
-                    nowRow(icon: "calendar", caption: String(localized: "Today's parayan"),
-                           headline: parayanLines.headline, footnote: parayanLines.footnote)
-                }
-                // Only with recordings: a random passage plays (spec 3.6).
-                if dataService.voices != nil {
-                    Button(action: onRandomPassage) {
-                        nowRow(icon: "shuffle", caption: nil, headline: String(localized: "Random passage"),
-                               footnote: randomNote ?? String(localized: "Opens the book at a random paragraph and plays from there."))
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .listRowBackground(theme.cardBackgroundColor)
+                .listRowBackground(theme.cardBackgroundColor)
 
-            Section {
-                ForEach(index.chapters) { chapter in
-                    NavigationLink(value: Route.chapter(chapter.key)) {
-                        chapterRow(chapter)
+                Section {
+                    ForEach(index.chapters) { chapter in
+                        NavigationLink(value: Route.chapter(chapter.key)) {
+                            chapterRow(chapter)
+                        }
                     }
                 }
+                .listRowBackground(theme.cardBackgroundColor)
             }
-            .listRowBackground(theme.cardBackgroundColor)
         }
         .listSectionSpacing(.compact)
         .scrollContentBackground(.hidden)
         .background(theme.backgroundColor)
+        // Search on Home, as in AmritBani: the bar is at the bottom on iPhone with iOS 26 and later, at the top
+        // elsewhere. One way to search, so no choices next to the field (#718).
+        .searchable(text: $query, isPresented: $searchPresented, prompt: Text("Words from the book, like Shama snake"))
+        .autocorrectionDisabled()
+        .textInputAutocapitalization(.never)
+        .task(id: searchKey) { await runSearch() }
+        // The book's words are gathered when the search bar is tapped, not on the first letter.
+        .task(id: searchPresented) { if searchPresented { await loadSearch() } }
+        .onChange(of: homeResets) {
+            query = ""
+            searchPresented = false
+        }
+        // Old results stay only while the words are being changed, not for a new search after the field was cleared.
+        .onChange(of: searching) {
+            if !searching {
+                results = SearchLogic.Results()
+                shownKey = ""
+            }
+        }
         // The title says you're home (AmritBani, phone test round 4).
         .navigationTitle("ShirdiVani")
         .navigationBarTitleDisplayMode(.inline)
@@ -79,6 +116,121 @@ struct HomeView: View {
             }
         }
         .appToolbar(home: false)
+        #if DEBUG
+        .task {
+            // Test aid: launch with "-SVQuery <words>" to search for them, and "-SVQueryOpen <n>" to then open the
+            // nth sentence found, as its row's tap does (the simulator can't type or tap). Once only, not each time
+            // Home comes back.
+            let args = ProcessInfo.processInfo.arguments
+            guard !debugQueryDone, let i = args.firstIndex(of: "-SVQuery"), i + 1 < args.count else { return }
+            debugQueryDone = true
+            searchPresented = true
+            query = args[i + 1]
+            guard let j = args.firstIndex(of: "-SVQueryOpen"), j + 1 < args.count, let n = Int(args[j + 1]) else { return }
+            for _ in 0..<100 where shownKey != searchKey && !Task.isCancelled { try? await Task.sleep(for: .milliseconds(100)) }
+            print("SVTest search \(searchKey.debugDescription): chapters \(results.chapters.map(\.key)), units \(results.units.map(\.unit.id))")
+            if results.units.indices.contains(n - 1) { open(unitRoute(results.units[n - 1])) }
+        }
+        #endif
+    }
+
+    // MARK: Search (spec 3.1; #718)
+
+    private var searching: Bool { !searchKey.isEmpty }
+
+    /// The words searched: a search runs only when they change.
+    private var searchKey: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    @ViewBuilder
+    private var searchResults: some View {
+        if results.isEmpty && shownKey == searchKey {
+            Text("No sentences found")
+                .foregroundStyle(theme.secondaryTextColor)
+                .listRowBackground(Color.clear)
+        } else if results.isEmpty {
+            // Only before the first results: later searches keep the last results on screen while they run.
+            ProgressView()
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
+        } else {
+            // Chapters whose titles match, as the chapter list shows them. They open as the list opens them.
+            if !results.chapters.isEmpty {
+                Section {
+                    ForEach(results.chapters) { chapter in
+                        resultButton(.chapter(chapter.key)) { chapterRow(chapter) }
+                    }
+                }
+                .listRowBackground(theme.cardBackgroundColor)
+            }
+            // Sentences in book order, as a favorite's row shows one. They open as a favorite does: at the sentence,
+            // marked, moving no place (spec 3.7).
+            if !results.units.isEmpty {
+                Section {
+                    ForEach(results.units, id: \.unit.id) { hit in
+                        resultButton(unitRoute(hit)) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(verbatim: hit.chapterLine)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(theme.accentColor)
+                                Text(verbatim: SearchLogic.rowWords(hit.unit))
+                                    .font(.system(.body, design: .serif))
+                                    .foregroundStyle(theme.primaryTextColor)
+                                    .lineLimit(4)
+                            }
+                            .padding(.vertical, 2)
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                }
+                .listRowBackground(theme.cardBackgroundColor)
+            }
+        }
+    }
+
+    /// A result opens the book at its sentence the way a favorite does.
+    private func unitRoute(_ hit: SearchLogic.UnitHit) -> Route { .favorite(hit.chapter, unit: hit.unit.id) }
+
+    /// A result's row: a button that puts the keyboard away before it opens the screen. With the keyboard still up,
+    /// iOS switched the search back on after the house (AmritBani's navigation re-review, finding 1).
+    private func resultButton<Label: View>(_ route: Route, @ViewBuilder label: () -> Label) -> some View {
+        Button {
+            open(route)
+        } label: {
+            HStack {
+                label()
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(theme.secondaryTextColor.opacity(0.6))
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+    }
+
+    private func open(_ route: Route) {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        navigate(route)
+    }
+
+    /// The book's words load once, off the main thread (DataService).
+    private func loadSearch() async {
+        guard searchLogic == nil else { return }
+        searchLogic = await dataService.searchLogic()
+    }
+
+    /// Each search waits 200 ms after the last keystroke and runs off the main thread. Coming back to Home with the
+    /// same words doesn't search again, so the list keeps its place.
+    private func runSearch() async {
+        guard searching, searchKey != shownKey else { return }
+        await loadSearch()
+        try? await Task.sleep(for: .milliseconds(200))
+        guard !Task.isCancelled, let logic = searchLogic else { return }
+        let key = searchKey
+        let found = await Task.detached(priority: .userInitiated) { logic.search(key) }.value
+        guard !Task.isCancelled else { return }
+        results = found
+        shownKey = key
     }
 
     private var header: some View {

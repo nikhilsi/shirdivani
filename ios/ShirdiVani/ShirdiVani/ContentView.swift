@@ -10,6 +10,7 @@ enum Route: Hashable {
     /// A random passage: the chapter opened at the paragraph playing. It moves no place (spec 3.6).
     case passage(String, unit: String)
     /// A favorite: the chapter opened at the sentence, marked. Like a random passage, it moves no place (spec 3.7).
+    /// A search result opens the same way (spec 3.1; #718).
     case favorite(String, unit: String)
 }
 
@@ -21,6 +22,8 @@ struct ContentView: View {
     let playback: PlaybackService
 
     @State private var navigationPath = NavigationPath()
+    /// Bumped each time the house is tapped: going home also clears a search (#718, as in AmritBani). Back keeps it.
+    @State private var homeResets = 0
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
     @State private var showOnboarding = false
@@ -42,7 +45,8 @@ struct ContentView: View {
             Group {
                 if let index = dataService.index {
                     HomeView(index: index, dataService: dataService, themeManager: themeManager, settings: settings,
-                             onRandomPassage: { openRandomPassage() }, randomNote: randomNote)
+                             onRandomPassage: { openRandomPassage() }, randomNote: randomNote,
+                             navigate: { navigationPath.append($0) }, homeResets: homeResets)
                 } else if let error = dataService.loadError {
                     VStack(spacing: 16) {
                         Image(systemName: "exclamationmark.triangle")
@@ -68,7 +72,10 @@ struct ContentView: View {
         }
         // Every screen's toolbar can go home (AmritBani, phone test round 4), and its heart shows whether there are
         // favorites.
-        .environment(\.goHome, { navigationPath = NavigationPath() })
+        .environment(\.goHome, {
+            navigationPath = NavigationPath()
+            homeResets += 1
+        })
         .environment(settings)
         .tint(theme.accentColor)
         .preferredColorScheme(themeManager.isDarkTheme ? .dark : .light)
@@ -133,6 +140,13 @@ struct ContentView: View {
             }
             if loaded, UserDefaults.standard.bool(forKey: "SVTapLights") {
                 nowReading.playFrom = { [nowReading] _, unit, _ in nowReading.light(unit) }
+            }
+            // "-SVBackAfter <seconds>" goes back one screen that long after launch, as Back does: after a search
+            // result ("-SVQuery", HomeView), the search is still there (#718).
+            if loaded, let i = args.firstIndex(of: "-SVBackAfter"), i + 1 < args.count, let seconds = Double(args[i + 1]) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + seconds) {
+                    if !navigationPath.isEmpty { navigationPath.removeLast() }
+                }
             }
             // "-SVParayan <schedule>:<start day>:<days done>" sets a running parayan, for example
             // "saptah:2026-11-29:2" (step 8). Its ID is fixed, so its place carries over from one test launch to

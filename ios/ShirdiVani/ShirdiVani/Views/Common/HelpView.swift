@@ -8,6 +8,7 @@ struct HelpItem {
 
 /// How each part of the app works, in AmritBani's layout and order: the reading first, then the rest. The text is
 /// a draft for Nikhil's OK (docs/app-text-for-review.md, H1 to H11). H4's Follow wording (#717) was approved by Nikhil on Dec 5.
+/// H13, Search (#718), was approved by Nikhil on Dec 5.
 struct HelpView: View {
     let theme: AppTheme
 
@@ -42,6 +43,12 @@ struct HelpView: View {
             icon: "shuffle",
             title: String(localized: "Random passage"),
             description: String(localized: "Tap Random passage on the home screen. It opens the book at a random paragraph and plays from there. Your Continue place doesn't move.")
+        ),
+        // #718: Nikhil approved this entry on Dec 5, 2026. Just before Favorites, where AmritBani's Help has its Search.
+        HelpItem(
+            icon: "magnifyingglass",
+            title: String(localized: "Search"),
+            description: String(localized: "Tap the search bar on the home screen. Type words from the book, like Shama snake. A result opens the book at its sentence. Search works without the internet.")
         ),
         HelpItem(
             icon: "heart",

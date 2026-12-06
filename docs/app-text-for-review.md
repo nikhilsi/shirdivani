@@ -46,12 +46,13 @@ Below A3, a link row: saibaba.org.
 | H10 | built | Without the internet | A chapter is kept on your phone after it first plays. It then plays without the internet. Downloads in Settings keeps a voice's whole book. |
 | H11 | built | Favorites and sharing | Touch and hold a paragraph. Choose a sentence to keep in Favorites or to share as a picture. The heart at the top right opens your Favorites. To remove one, swipe it left there, or choose it again under Favorites. |
 | H12 | built | Highlight each word | While a chapter plays, the word being read is highlighted inside its sentence. You can turn this off in Settings. |
+| H13 | built | Search | Tap the search bar on the home screen. Type words from the book, like Shama snake. A result opens the book at its sentence. Search works without the internet. |
 
 H4's last two sentences changed on Dec 5 with #717 (Follow off stops the highlight too): AmritBani's approved Following along wording (#712) with a sentence in place of a line. Approved by Nikhil on Dec 5 ("Yes ok to these 3").
 
 H1 to H3 follow AmritBani's approved entries, with the names changed; H5 is AmritBani's Speed entry word for word. H11 is AmritBani's "Favorites and sharing" with a paragraph and a sentence in place of a line. H8 says in step 9 that a day counts only when its last chapter plays to the end from the parayan screen, and that Mark unread takes the latest day back (parayan review finding 3, Nikhil's option b; step 9 review finding 9). H11 says how to remove a favorite, and A5 names favorites among what stays on the phone (finding 9). O2 names Thursday to Thursday's 8 days, so it doesn't read as one 7-day saptah run Thursday to Thursday (finding 4).
 
-The Help screen shows them in AmritBani's order, the reading first: H4, H12, H7, H5, H8, H9, H11, H10, H6, H1, H2, H3. H12 (#716) is AmritBani's approved Highlight each word entry with a chapter and a sentence in place of the paath and a line. Approved by Nikhil on Dec 5 ("Yes ok to these 3"). Its heading is "How ShirdiVani works" (AmritBani's, with the name changed).
+The Help screen shows them in AmritBani's order, the reading first: H4, H12, H7, H5, H8, H9, H13, H11, H10, H6, H1, H2, H3. H13 (#718) sits just before Favorites and sharing, where AmritBani's Help has its Search entry. Approved by Nikhil on Dec 5 (#718). H12 (#716) is AmritBani's approved Highlight each word entry with a chapter and a sentence in place of the paath and a line. Approved by Nikhil on Dec 5 ("Yes ok to these 3"). Its heading is "How ShirdiVani works" (AmritBani's, with the name changed).
 
 ## On the home screen
 
@@ -66,6 +67,9 @@ The Help screen shows them in AmritBani's order, the reading first: H4, H12, H7,
 | Random passage row, without the internet and no chapter on the phone | No chapter is on this iPhone to play without the internet. (built, draft; shown in place of the footnote for 5 seconds and read out by VoiceOver; "iPad" on an iPad. Parayan review finding 2) |
 | Continue row, once the reader sets a place | Continue · *the chapter line, such as Chapter XI* · *the chapter's title* |
 | Chapter rows | *the number* · *the draft title from data/text/titles.json* |
+| Search bar placeholder | Words from the book, like Shama snake (built, #718; approved by Nikhil on Dec 5. At the default text size on an iPhone 17 with iOS 27, the bar at the bottom shows "Words from the book, like Shama sna…" until it's tapped) |
+| Search, when nothing matches | No sentences found (built, #718; approved by Nikhil on Dec 5) |
+| Search results | Matching chapters first, as the chapter rows above; then *the chapter line* · *the sentence*, up to four lines, as each favorite shows (built, #718) |
 
 ## Settings
 

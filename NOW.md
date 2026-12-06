@@ -26,7 +26,7 @@ Version 1 (English) has every planned feature and runs on Nikhil's iPhone as "Sh
 
 - #717 Follow off stops the highlight too; Follow on jumps back: built Dec 5 (973726b).
 - #716 the word being read lights inside the lit sentence, with Settings' Highlight each word: built Dec 5. Word times on 99.5% of lit sentences across the six voices (spec 4.3).
-- #718 search the book by its words: next, with a spec section first.
+- #718 search the book by its words, from a search bar on Home: built Dec 5 (spec 3.1). "Shama snake" finds the four units of chapter XXIII's snake-bite story.
 - #694 family voices (record someone reading, timed on the phone): after search, with its own spec.
 - Each gets an independent review, then a phone check on Nikhil's iPhone.
 

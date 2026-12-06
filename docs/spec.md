@@ -45,6 +45,14 @@ The whole English book in six voices with everything below. Hindi and Marathi fo
 - **Today's parayan,** when one is running (3.5).
 - **Random passage** (3.6).
 - **The chapters,** each with its number and a short title. The titles are written by hand from each chapter's summary, in Gunaji's words, for Nikhil's OK.
+- **Search** (Nikhil, Dec 5, from AmritBani; #718): a search bar on the home screen, at the bottom on iPhone with iOS 26 and later, at the top elsewhere. It finds words from the book in the bundled text, so it works without the internet. There is one way to search, not AmritBani's three. The rules are in `SearchLogic.swift`, with tests:
+  - Every typed word must be in one unit, in any order. Whole words only, no prefixes: "sai" finds Sai and not "said".
+  - Capitals and punctuation don't matter. Anything but a letter, a digit or an apostrophe splits words, so "snake-bite" is two words. An apostrophe inside a word keeps it whole ("don't"). At a word's edges it is a quotation mark and goes. A possessive "'s" goes too, so "baba" finds "Baba's".
+  - A plural counts both ways: "snake" finds "snakes" and "snakes" finds "snake". A trailing "s" or "es" is added or taken off, with three limits that keep short words apart. The shorter word has at least three letters, so "is", "was", "his" and "yes" find only themselves. A word ending in "s" takes no second "s", so "his" doesn't find "hiss". "es" goes only after s, x, z, ch, sh or o, so "mango" finds "mangoes" and "notes" doesn't find "not". A few pairs that aren't plurals still match, such as "new" and "news".
+  - Chapter titles, as the chapter list shows them, are searched too. Matching chapters come first, as chapter rows, and open as the list opens them. Then come the units in book order, at most 200. Each shows its chapter line and the sentence, up to four lines, as a favorite does. The title unit is only the chapter line ("Chapter XXIII"), so it isn't searched; the chapter row stands for the chapter.
+  - A unit found opens the book at it, marked as a favorite is (3.7): a sentence underlined, a heading or a summary with the mark in the margin. It moves no place, and Play starts from it.
+  - The search runs 200 ms after the last keystroke, off the main thread. The book's words are gathered once, when the bar is first tapped. Back keeps the search; the house clears it.
+  - "Shama snake" finds 23.2, 23.26, 23.32 and 23.47.
 
 ### 3.2 The reading screen
 

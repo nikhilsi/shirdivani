@@ -14,6 +14,7 @@ class DataService {
     private let dataURL: URL?
     @ObservationIgnored private var chapterCache: [String: Chapter] = [:]
     @ObservationIgnored private var timingsCache: [String: [TimingEntry]] = [:]
+    @ObservationIgnored private var searchTask: Task<SearchLogic, Never>?
 
     init() {
         dataURL = Bundle.main.resourceURL?.appendingPathComponent("Data", isDirectory: true)
@@ -68,6 +69,22 @@ class DataService {
         }.value
         chapterCache.merge(chapters) { cached, _ in cached }
         timingsCache.merge(timings) { cached, _ in cached }
+    }
+
+    /// Search over the whole book (spec 3.1; #718), built once, the first time the search bar is tapped. The
+    /// chapters decode off the main thread into the cache (preload), so opening a result needs no decoding, and the
+    /// words are gathered off the main thread too.
+    func searchLogic() async -> SearchLogic {
+        if let searchTask { return await searchTask.value }
+        guard let index else { return SearchLogic(index: ChapterIndex(chapters: []), chapters: []) }
+        let task = Task { () -> SearchLogic in
+            let keys = index.chapters.map(\.key)
+            await preload(chapters: keys, timings: [])
+            let chapters = keys.compactMap { chapterCache[$0] }
+            return await Task.detached(priority: .userInitiated) { SearchLogic(index: index, chapters: chapters) }.value
+        }
+        searchTask = task
+        return await task.value
     }
 
     func summary(key: String) -> ChapterSummary? {
