@@ -28,7 +28,7 @@ O1 follows AmritBani's approved first page. The pages show in order O1, O2, O3 (
 | A6 | built | (link) | Write to us: support@shirdivani.app |
 | A7 | built | The photograph | The photograph of Shri Sai Baba was taken in Shirdi around 1915. It is in the public domain. Link: The photograph on Wikimedia Commons |
 
-Below A3, a link row: saibaba.org.
+Below A3, a link row: saibaba.org. VoiceOver reads it as "saibaba.org, the site of the Shirdi Sai Baba Sanstha, USA", A3's own words, since the audit found "saibaba.org" alone not readable (#719). The words on screen are unchanged.
 
 ## Help
 
@@ -68,8 +68,8 @@ The Help screen shows them in AmritBani's order, the reading first: H4, H12, H7,
 | Continue row, once the reader sets a place | Continue · *the chapter line, such as Chapter XI* · *the chapter's title* |
 | Chapter rows | *the number* · *the draft title from data/text/titles.json* |
 | Search bar placeholder | Search the book (built, #718; approved by Nikhil on Dec 5, replacing "Words from the book, like Shama snake", which was cut off on iPhone and iPad) |
-| Search, when nothing matches | No sentences found (built, #718; approved by Nikhil on Dec 5) |
-| Search results | Chapters first, as the chapter rows above: one named by its number ("23", "xxiii"), then those whose titles match. Then every unit found, in book order: *the chapter line* · *the sentence*, up to four lines, as each favorite shows (built, #718; no cap since the search review) |
+| Search, when nothing matches | No sentences found (built, #718; approved by Nikhil on Dec 5). VoiceOver says it too when it appears (#719, search review finding 9) |
+| Search results | Chapters first, as the chapter rows above: one named by its number ("23", "xxiii"), then those whose titles match. Then every unit found, in book order: *the chapter line* · *the sentence*, up to four lines, as each favorite shows (built, #718; no cap since the search review). When the first result changes, VoiceOver moves to it and reads that row; no new words (#719, search review finding 9) |
 
 ## Settings
 

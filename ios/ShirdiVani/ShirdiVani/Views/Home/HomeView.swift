@@ -25,6 +25,10 @@ struct HomeView: View {
     @State private var results = SearchLogic.Results()
     /// The words whose results are in `results`.
     @State private var shownKey = ""
+    /// The result VoiceOver is moved to when results arrive (search review finding 9), by its test name.
+    @AccessibilityFocusState private var focusedResult: String?
+    /// What VoiceOver was last told about the results, so typing on stays quiet until that changes.
+    @State private var toldVoiceOver: Told?
     #if DEBUG
     @State private var debugQueryDone = false
     #endif
@@ -100,6 +104,7 @@ struct HomeView: View {
             if !searching {
                 results = SearchLogic.Results()
                 shownKey = ""
+                toldVoiceOver = nil
             }
         }
         // The title says you're home (AmritBani, phone test round 4).
@@ -162,6 +167,7 @@ struct HomeView: View {
                 Section {
                     ForEach(results.chapters) { chapter in
                         rowButton(.chapter(chapter.key), id: "search.chapter.\(chapter.key)") { chapterRow(chapter) }
+                            .accessibilityFocused($focusedResult, equals: "search.chapter.\(chapter.key)")
                     }
                 }
                 .listRowBackground(theme.cardBackgroundColor)
@@ -185,6 +191,7 @@ struct HomeView: View {
                             .padding(.vertical, 2)
                             .accessibilityElement(children: .combine)
                         }
+                        .accessibilityFocused($focusedResult, equals: "search.result.\(hit.unit.id)")
                     }
                 }
                 .listRowBackground(theme.cardBackgroundColor)
@@ -232,6 +239,32 @@ struct HomeView: View {
         guard !Task.isCancelled else { return }
         results = found
         shownKey = key
+        // A moment for the list to build the new rows before VoiceOver is moved to one.
+        try? await Task.sleep(for: .milliseconds(100))
+        guard !Task.isCancelled else { return }
+        tellVoiceOver(found)
+    }
+
+    /// What VoiceOver was last told: the first result it moved to, or that nothing was found.
+    private enum Told: Equatable {
+        case first(String)
+        case nothingFound
+    }
+
+    /// VoiceOver hears the results arrive (search review finding 9), in the screen's own words, no new ones. When the
+    /// first result changes, VoiceOver moves to it, as a layout change, and reads that row. When nothing matches, it
+    /// says the screen's "No sentences found". While typing on leaves the first result, or nothing found, as it was,
+    /// VoiceOver stays where the person is.
+    private func tellVoiceOver(_ found: SearchLogic.Results) {
+        let first = found.chapters.first.map { "search.chapter.\($0.key)" } ?? found.units.first.map { "search.result.\($0.unit.id)" }
+        let told: Told = first.map(Told.first) ?? .nothingFound
+        guard told != toldVoiceOver else { return }
+        toldVoiceOver = told
+        if let first {
+            focusedResult = first
+        } else {
+            AccessibilityNotification.Announcement(String(localized: "No sentences found")).post()
+        }
     }
 
     private var header: some View {
