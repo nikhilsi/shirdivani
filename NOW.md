@@ -30,13 +30,15 @@ Version 1 (English) has every planned feature and runs on Nikhil's iPhone as "Sh
 - #694 family voices (record someone reading, timed on the phone): after search, with its own spec.
 - Each gets an independent review, then a phone check on Nikhil's iPhone.
 
-## Where to pick up (Dec 2)
+## Where to pick up (Dec 5, evening)
 
-1. Phone round 1. Open `~/Downloads/shirdivani-phone-test-round-1.html` in Nikhil's browser (`open ~/Downloads/shirdivani-phone-test-round-1.html`). The page has 14 cards, T1 to T14, built from [docs/phone-tests/round-1.json](docs/phone-tests/round-1.json). He works through them on his phone, then pastes his answers. Record them in [docs/phone-tests/results.md](docs/phone-tests/results.md), fix what fails, and re-test only what changed in round 2.
-2. The app text read-through. First cut the hedging lines in [docs/app-text-for-review.md](docs/app-text-for-review.md): A3's "Every change is listed in ShirdiVani's public code." and A7's "It is in the public domain." (Nikhil, Dec 1: such lines "feel like CYA"). Then send him the whole text as one page.
-3. CarPlay: try the Simulator's CarPlay screen (I/O, External Displays, CarPlay) with a chapter playing. The app uses AmritBani's Now Playing code, so one check covers both apps. No car trip needed (Nikhil, Dec 1).
-4. Word highlight on Nikhil's iPhone 15 Pro, before choosing a faster drawing ([review](docs/reviews/2026-12-05-word-highlight-review.md), finding 1): Instruments' Animation Hitches at 1x and 2x in chapter 26's long paragraph (26.35 to 26.79) while scrolling. If it hitches, the planned fix is an iOS 18+ TextRenderer path; iOS 17 keeps today's. In the same session, check that VoiceOver's links rotor lists a lit sentence once, as the Simulator's accessibility tree does (finding 10).
-5. Step 11: the breaker pass (an independent review of the whole app), the phone walk, then TestFlight.
+1. A new test build on Nikhil's iPhone, when he's home (the install runs over Wi-Fi). It carries word-by-word (#716), the Follow change (#717) and search (#718). He listens to word-by-word, since only an ear can judge word timing.
+2. The device check from the word highlight review ([review](docs/reviews/2026-12-05-word-highlight-review.md), finding 1): Instruments' Animation Hitches at 1x and 2x in chapter 26's long paragraph (26.35 to 26.79) while scrolling. If it hitches, the planned fix is an iOS 18+ TextRenderer path; iOS 17 keeps today's. In the same sitting, check that VoiceOver's links rotor lists a lit sentence once (finding 10).
+3. Phone round 1: 14 cards, T1 to T14, built from [docs/phone-tests/round-1.json](docs/phone-tests/round-1.json). It opens on the phone at https://claude.ai/artifact/GoMuQrJmawghBFHtYj6XtP (a built page publishes from data/raw/, since the artifact tool can't attach files from ~/Downloads). Add cards for word-by-word, Follow and search before he starts, then republish. Record answers in [docs/phone-tests/results.md](docs/phone-tests/results.md), fix what fails, re-test only what changed.
+4. The app text read-through. First cut the hedging lines in [docs/app-text-for-review.md](docs/app-text-for-review.md): A3's "Every change is listed in ShirdiVani's public code." and A7's "It is in the public domain." (Nikhil, Dec 1: such lines "feel like CYA"). Then send him the whole text as one page.
+5. #694 family voices: the plan went to Nikhil on Dec 5, with a trial first (Avani's chapter XI timed on the phone by Apple's recognizer, compared with the pipeline's timing). It needs iOS 26 or later.
+6. #719 the testing setup from AmritBani (the ios-testing card) and its accessibility fixes, once AmritBani pushes its Dec 5 round.
+7. Step 11: the breaker pass (an independent review of the whole app), the phone walk, then TestFlight.
    - Use a public link, as for AmritBani, so Nikhil can share it without adding emails.
    - Apple reviews the first public build.
    - Draft the tester texts for his OK in `appstore/metadata/`, as AmritBani has them: the beta description, what to test, and the message with the link.
@@ -59,6 +61,7 @@ Version 1 (English) has every planned feature and runs on Nikhil's iPhone as "Sh
 - App icon: option E1d, Baba lifted out of the same photograph, on saffron with a clay diya before him (Nikhil, Dec 1). `design/icon/make_icon.py` remakes it.
 - Public text and app text: plain facts, no hedging or cover-yourself lines (Nikhil, Dec 1).
 - TestFlight through a public link (Nikhil, Dec 1).
+- CarPlay works through the Now Playing controls, with no CarPlay entitlement (Nikhil, in his car, Dec 5).
 
 ## Approvals (Nikhil, Dec 1)
 
