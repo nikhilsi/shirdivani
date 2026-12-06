@@ -32,8 +32,10 @@ final class DownloadStore {
     /// The background tasks running, by task identifier: (file, bytes). Keyed by task, not file, so a late report
     /// from a stopped task can't clear a newer one (AmritBani downloads review, findings 1 and 5).
     @ObservationIgnored private var bulkTasks: [Int: (file: String, bytes: Int)] = [:]
-    /// Files whose tasks are being made, shown as queued until they are.
-    @ObservationIgnored private var starting: [String: Int] = [:]
+    /// Files whose tasks are being made, shown as queued until they are: their bytes, and which call of
+    /// downloadAll is making them.
+    @ObservationIgnored private var starting: [String: (bytes: Int, batch: Int)] = [:]
+    @ObservationIgnored private var batches = 0
     /// Tasks that ended or were stopped this run: a stale listing or a late file can't bring them back.
     @ObservationIgnored private var bulkDone: Set<Int> = []
     /// Bytes received so far by the background tasks running, by task identifier, a few times a second from the
@@ -112,7 +114,7 @@ final class DownloadStore {
     private func publishQueued() {
         let files = Set(bulkTasks.values.map(\.file)).union(starting.keys)
         if files != queued { queued = files }
-        queuedBytes = bulkTasks.values.reduce(0) { $0 + $1.bytes } + starting.values.reduce(0, +)
+        queuedBytes = bulkTasks.values.reduce(0) { $0 + $1.bytes } + starting.values.reduce(0) { $0 + $1.bytes }
         // A request ends when none of its files is downloading: its book landed, or what was left failed.
         if listedOnce {
             let live = requests.filter { !$0.value.isDisjoint(with: files) }
@@ -256,21 +258,31 @@ final class DownloadStore {
         if let active, handedOver.contains(active) { task?.cancel() }     // its completion starts the next one
         downloading = Set(waiting.map(\.file.file) + (active.map { [$0] } ?? []))
         guard !todo.isEmpty else { return }
-        todo.forEach { starting[$0.file] = $0.bytes }
+        batches += 1
+        let batch = batches
+        todo.forEach { starting[$0.file] = ($0.bytes, batch) }
         publishQueued()
         let session = background!
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let made = todo.map { item -> (id: Int, file: String, bytes: Int) in
+            let made = todo.map { item -> (task: URLSessionDownloadTask, file: String, bytes: Int) in
                 let task = session.downloadTask(with: item.url)
                 task.taskDescription = item.description
                 task.resume()
-                return (task.taskIdentifier, item.file, item.bytes)
+                return (task, item.file, item.bytes)
             }
             DispatchQueue.main.async {
                 guard let self else { return }
                 for m in made {
+                    let id = m.task.taskIdentifier
+                    // Stopped while its task was being made: Stop's listing may have come before the task did, so
+                    // it's cancelled here (download progress review, finding 4).
+                    guard self.starting[m.file]?.batch == batch else {
+                        m.task.cancel()
+                        self.bulkDone.insert(id)
+                        continue
+                    }
                     self.starting[m.file] = nil
-                    if !self.bulkDone.contains(m.id) { self.bulkTasks[m.id] = (m.file, m.bytes) }
+                    if !self.bulkDone.contains(id) { self.bulkTasks[id] = (m.file, m.bytes) }
                 }
                 self.publishQueued()
             }
@@ -285,7 +297,8 @@ final class DownloadStore {
         stopAll(files)
     }
 
-    /// Stop queued downloads of these files. A file that lands afterward is dropped.
+    /// Stop queued downloads of these files. A file that lands afterward is dropped, and a task still being made
+    /// is cancelled once it is (downloadAll).
     private func stopAll(_ ids: Set<String>) {
         let stopping = bulkTasks.filter { ids.contains($0.value.file) }.keys
         for task in stopping {

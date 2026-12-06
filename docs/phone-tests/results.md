@@ -16,7 +16,7 @@ Dec 5, 2026: the same page is also a private claude.ai artifact, so it opens on 
 - T2 Voice mid-chapter, T3 Chapter VI, T4 Random passage: work.
 - T5 Start, T6 Day 1 by play, T8 Mark read, T9 Mark unread, T10 Locked phone: work. T7: still Day 2, as it should be.
 - T11 Favorite, T12 Share card: work.
-- T13 Download: works. Nikhil: "the text update under download seems to be at 59mb for a long time." Cause: the row counts only files that have finished, and the background session fetches all 48 files at once, so few finish until near the end. Fix: count the bytes already received for files still downloading (#719 follow-up, below once fixed).
+- T13 Download: works. Nikhil: "the text update under download seems to be at 59mb for a long time." Cause: the row counts only files that have finished, and the background session fetches all 48 files at once, so few finish until near the end. Fixed: the line counts the bytes already received for files still downloading, never goes back and never passes the total (b8038cb, 75c0c3c, plus a Stop race fix; docs/reviews/2026-12-06-download-progress-review.md). On the Simulator it read 33 MB at 10 seconds with no file landed yet.
 - T14 Airplane mode: works.
 - T15 Word by word (Sai Anand): in step.
 - T16 Word by word in another voice (Avani Pandya): good (Nikhil, Dec 6: "t16 was good too. just forgot to check the answer.").

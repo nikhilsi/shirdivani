@@ -60,7 +60,7 @@ Each layer catches a different kind of problem.
 | A chapter plays into the next, to the end of the book | L (playlists), R (voices review 3) | P |
 | Lock screen, Control Center, headphones; calls and Siri pause | P (step 5) | P (no automatic way to lock a device in a test) |
 | CarPlay through the Now Playing controls | P (Nikhil in his car, Dec 5) | P |
-| Downloads: a voice's whole book, Wi-Fi only, the free-space check, Stop and Remove that spare shared files | L (SharedDownloads), R (voices review 1, 5, 6, 7), P (round 1, waiting) | S: Downloads. P for real downloads (the tests never reach R2) |
+| Downloads: a voice's whole book, Wi-Fi only, the free-space check, Stop and Remove that spare shared files, a line that counts bytes still arriving | L (SharedDownloads; DownloadProgress, 6 tests), R (voices review 1, 5, 6, 7; download progress review), P (round 1: T13 found the line still for a long time), Simulator screenshots (docs/phone-tests/2026-12-06-download-progress) | S: Downloads. P for real downloads (the tests never reach R2) |
 
 ## The rest
 
