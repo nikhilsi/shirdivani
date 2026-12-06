@@ -52,9 +52,11 @@ struct DownloadsView: View {
             Section {
                 ForEach(groups) { row($0) }
             } header: {
-                Text("Voices")
+                // The theme's secondary color: the system's gray is under 4.5:1 on the light themes (#719).
+                Text("Voices").foregroundStyle(theme.secondaryTextColor)
             } footer: {
                 Text(String(localized: "Downloads wait for Wi-Fi. They keep going when the \(device) is locked. A chapter that has played is already on this \(device). Free space on this \(device): \(size(free))."))
+                    .foregroundStyle(theme.secondaryTextColor)
             }
         }
         .scrollContentBackground(.hidden)

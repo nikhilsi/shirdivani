@@ -29,6 +29,7 @@ struct VoicesView: View {
                 }
             } footer: {
                 Text("Every voice reads the same text. Your choice is remembered.")
+                    .foregroundStyle(theme.secondaryTextColor)   // the system's gray is under 4.5:1 on the light themes (#719)
             }
         }
         .scrollContentBackground(.hidden)

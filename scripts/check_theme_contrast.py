@@ -2,7 +2,10 @@
 
 Adapted from AmritBani's scripts/check_theme_contrast.py. Reads ios/ShirdiVani/ShirdiVani/Theme/AppTheme.swift
 and prints, for each theme:
-  - primary and secondary text on the page (at least 4.5:1),
+  - primary and secondary text on the page and on cards (at least 4.5:1),
+  - the accent on the page and on cards (at least 4.5:1): it colors text and icons too, such as Home's captions
+    and chapter numbers, the player's controls and the parayan's buttons,
+  - black or white on the accent, whichever has more contrast (onAccentColor; at least 4.5:1),
   - primary text on the highlight, the sentence being read (at least 7:1),
   - the highlight against the page (at least 1.4:1). AmritBani never checks this. In a paragraph taller than
     the screen the margin bar marks the whole paragraph, so the tint and the underline are what single out the
@@ -45,6 +48,17 @@ def main():
         checks = [
             ("primary on page", ratio(col["primaryTextColor"], col["backgroundColor"]), 4.5),
             ("secondary on page", ratio(col["secondaryTextColor"], col["backgroundColor"]), 4.5),
+            # Text sits on cards too (Home's rows, the lists, the player), and the accent colors text and icons
+            # (Continue, Follow, the speed, the voice, Start, Mark read): Apple's accessibility audit found the
+            # accent below 4.5:1 in Sattva, Parchment and Lotus, and Parchment's secondary text at 4.48:1 on cards
+            # (#719, Dec 5). The same pairs as AmritBani's script (#714).
+            ("primary on card", ratio(col["primaryTextColor"], col["cardBackgroundColor"]), 4.5),
+            ("secondary on card", ratio(col["secondaryTextColor"], col["cardBackgroundColor"]), 4.5),
+            ("accent on page", ratio(col["accentColor"], col["backgroundColor"]), 4.5),
+            ("accent on card", ratio(col["accentColor"], col["cardBackgroundColor"]), 4.5),
+            # Drawn on the accent (the player's loading spinner on the Play button): black or white, whichever
+            # has more contrast (onAccentColor).
+            ("on-accent on accent", max(ratio((0, 0, 0), col["accentColor"]), ratio((1, 1, 1), col["accentColor"])), 4.5),
             ("primary on highlight", ratio(col["primaryTextColor"], col["highlightColor"]), 7.0),
             ("highlight against page", ratio(col["highlightColor"], col["backgroundColor"]), 1.4),
             ("bar on highlight", ratio(col["highlightBarColor"], col["highlightColor"]), 3.0),

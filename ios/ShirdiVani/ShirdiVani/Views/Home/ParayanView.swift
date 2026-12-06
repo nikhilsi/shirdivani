@@ -128,7 +128,8 @@ struct ParayanView: View {
                 .listRowBackground(theme.cardBackgroundColor)
             }
         } header: {
-            Text("Schedule")
+            // The theme's secondary color: the system's gray is 3.3 to 3.4:1 on the light themes' page (#719).
+            Text("Schedule").foregroundStyle(theme.secondaryTextColor)
         }
 
         Section {
@@ -147,6 +148,7 @@ struct ParayanView: View {
             }
         } footer: {
             Text("The dates are a guide. If you miss a day, the next day waits for you.")
+                .foregroundStyle(theme.secondaryTextColor)
         }
 
         Section {
@@ -215,7 +217,7 @@ struct ParayanView: View {
                 }
             }
         } header: {
-            Text("Days")
+            Text("Days").foregroundStyle(theme.secondaryTextColor)
         }
 
         if today != nil {
@@ -227,7 +229,7 @@ struct ParayanView: View {
                 .accessibilityIdentifier("parayan.stop")
                 .listRowBackground(theme.cardBackgroundColor)
             } footer: {
-                Text("One parayan runs at a time.")
+                Text("One parayan runs at a time.").foregroundStyle(theme.secondaryTextColor)
             }
             .confirmationDialog("Stop this parayan?", isPresented: $confirmingStop, titleVisibility: .visible) {
                 Button("Stop parayan", role: .destructive) {
@@ -307,9 +309,10 @@ struct ParayanView: View {
                 Button("Cancel", role: .cancel) {}
             }
         } header: {
-            Text(todayHeader(parayan, today: today))
+            Text(todayHeader(parayan, today: today)).foregroundStyle(theme.secondaryTextColor)
         } footer: {
             Text("Play reads today's chapters and stops at the end of the day. If you read without listening, tap Mark read.")
+                .foregroundStyle(theme.secondaryTextColor)
         }
     }
 
