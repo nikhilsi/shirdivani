@@ -1,0 +1,37 @@
+{
+ "voice": "family",
+ "chapter": "5",
+ "audio": "family/5.m4a",
+ "text": "a0878ab2982ea4ae",
+ "units": 4,
+ "passed": 4,
+ "pass_rate": 1.0,
+ "timings": [
+  {
+   "id": "5.1",
+   "start": 0.5,
+   "end": 2.0,
+   "passed": true
+  },
+  {
+   "id": "5.2",
+   "start": 2.0,
+   "end": 3.2,
+   "passed": true,
+   "words": [2.25, 2.55, 2.75, 2.93]
+  },
+  {
+   "id": "5.3",
+   "start": 3.2,
+   "end": 7.0,
+   "passed": true,
+   "words": [3.7, 4.2, 4.65, 4.9, 5.25, 5.45, 5.7]
+  },
+  {
+   "id": "5.4",
+   "start": 7.0,
+   "end": 9.4,
+   "passed": true
+  }
+ ]
+}

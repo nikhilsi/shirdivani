@@ -9,8 +9,6 @@ Writes, next to this file:
 - cases/<name>/: small made-up chapters for the edge rules: chapter.json, transcript.txt (transcribe.swift's format)
   and expected.json, the timing file that time_readings.time_chapter, then word_timings.time_chapter, make from them
   (pointed at a temporary folder, as compare.py does).
-- raises/<name>/: a made-up chapter and transcript on which time_readings.py raises (chapter.json says what); the
-  port throws there instead.
 - difflib.json: SequenceMatcher's matching blocks and ratio on seeded random sequences of letters and of word ids,
   autojunk on and off, some long enough (200 or more) for its popular-element rule.
 - words.json: words(), fold(), cost(), read_heard() and round(x, 2) on picked and seeded random inputs.
@@ -256,11 +254,7 @@ def cases():
             "Sai,@6.75-7.00 peace@7.10-7.40 be@7.45-7.55 to@7.60-7.70 all.@7.75-8.10\n")
     out.append(("long-heard-word", "a lit sentence of two words heard as one word lasting 12 s, overlapping the next "
                 "sentence: no heard word's middle falls inside its time, so it lights whole", c, text))
-    return out
 
-
-def raising_cases():
-    """(name, what it checks, chapter, transcript) where time_readings.py raises: the port throws there."""
     c = chapter("5", "Chapter V", "Overlapping Words", [
         ("title", 1, "Chapter V"),
         ("sentence", 2, "He gave the poor twenty"),
@@ -272,9 +266,11 @@ def raising_cases():
             "25,000@3.20-4.10 coins@4.20-4.60 were@4.65-4.85 left@4.90-5.20 in@5.25-5.40 his@5.45-5.65 bag.@5.70-6.10 "
             "Bow@7.00-7.20 to@7.25-7.35 Shri@7.40-7.70 Sai,@7.75-8.00 peace@8.10-8.40 be@8.45-8.55 to@8.60-8.70 "
             "all.@8.75-9.10\n")
-    return [("overlapping-words", "one heard 25,000 is three words at the same time; the unit after the lit one "
-             "ending on its first word starts unmatched on its last, every pause before it negative, and the "
-             "Python's min() over no candidates raises ValueError (5.3)", c, text)]
+    out.append(("overlapping-words", "one heard 25,000 is three words at the same time; the unit after the lit one "
+                "ending on its first word starts unmatched on its last, every pause before it negative, so no pause "
+                "is a candidate and it starts at its first good word (5.3; time_readings.py raised here before)",
+                c, text))
+    return out
 
 
 def time_case(ch, transcript):
@@ -407,18 +403,6 @@ def write_all(out, quiet=False):
         timed = sum("words" in e for e in doc["timings"])
         if not quiet:
             print(f"{name:22} {lit}/{len(doc['timings'])} lit, {timed} with word times: {what}")
-    for name, what, ch, transcript in raising_cases():
-        d = out / "raises" / name
-        d.mkdir(parents=True, exist_ok=True)
-        try:
-            time_case(ch, transcript)
-        except ValueError as e:
-            write_json(d / "chapter.json", {**ch, "about": what, "raises": f"ValueError: {e}"})
-            (d / "transcript.txt").write_text(transcript, encoding="utf-8")
-            if not quiet:
-                print(f"{name:22} raises ValueError: {what}")
-        else:
-            raise SystemExit(f"{name}: expected time_readings.py to raise")
     rng = random.Random(694)
     write_lines(out / "difflib.json", difflib_cases(rng))
     write_lines(out / "words.json", words_cases(rng))

@@ -51,19 +51,20 @@ nonisolated enum FamilyTiming {
         let end: Double
     }
 
-    /// Where time_readings.py stops with an error, the port throws instead, so the phone never makes up a timing the
-    /// pipeline wouldn't make, and never crashes.
+    /// Where time_readings.py would stop with an error, the port throws instead, so the phone never makes up a timing
+    /// the pipeline wouldn't make, and never crashes. No input reaches it today.
     enum TimingError: Error, Equatable {
-        /// Every pause before the unit's first good word was negative (heard words overlapping, as when one
-        /// recognized "25,000" becomes three words at the same time), so no pause reaches 40% of the longest and the
-        /// Python's min() over the candidates raises ValueError. The unit's id.
+        /// No pause to start the unit at. Unreachable since both the pipeline and the port start a unit at its first
+        /// good word when every pause before it is negative (heard words overlapping, as when one recognized "25,000"
+        /// becomes three words at the same time); before that fix the Python's min() raised ValueError there.
+        /// The unit's id.
         case noPauseToStartAt(String)
     }
 
     // MARK: Timing a chapter
 
-    /// The chapter's timing entries from the recognizer's runs, in the chapter's order. Throws TimingError where the
-    /// Python raises, and CancellationError when its task is cancelled (checked as the gaps fill).
+    /// The chapter's timing entries from the recognizer's runs, in the chapter's order. Throws CancellationError when
+    /// its task is cancelled (checked as the gaps fill), and TimingError where the Python would raise (no input does).
     static func time(units: [TextUnit], runs: [Run]) throws -> [TimingEntry] {
         try time(units: units, heard: heard(runs: runs))
     }
@@ -619,6 +620,9 @@ nonisolated enum FamilyTiming {
                 let longest = pauses.map(\.1).max()!
                 let target = j - (firstK[ui] ?? 0)
                 var cands = pauses.filter { $0.1 >= 0.4 * longest }.map(\.0)
+                // When every pause there is negative (heard words overlapping, as when one heard "25,000" is three
+                // words at one time), none reaches 40% of the longest: start at the first good word.
+                if cands.isEmpty { cands = [j] }
                 // A heard word that sounds more like the dark unit just before than like this unit's head is that
                 // unit's.
                 if ui > 0 && good[ui - 1].isEmpty && !toks[ui - 1].isEmpty {
@@ -632,6 +636,8 @@ nonisolated enum FamilyTiming {
                     cands = cands.filter { $0 == j || !isTheirs($0) }
                     if cands.isEmpty { cands = [j] }
                 }
+                // Never empty: each filter above falls back to [j]. The throw is unreachable; it stays so a change
+                // that could empty it throws instead of crashing.
                 guard let best = cands.min(by: { (abs($0 - target), -$0) < (abs($1 - target), -$1) }) else {
                     throw TimingError.noPauseToStartAt(units[ui].id)
                 }

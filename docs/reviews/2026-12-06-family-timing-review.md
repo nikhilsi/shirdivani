@@ -2,7 +2,7 @@
 
 **Reviewer:** an independent agent (Claude Opus), given commit 42b5095 cold (#694 part 1: FamilyTiming.swift and Difflib.swift, the Swift port of `scripts/time_readings.py`, the word step of `scripts/word_timings.py` and the parts of Python's difflib they use, with FamilyTimingTests and its fixtures). It read the port against the Python and CPython 3.12's difflib, and built its own cross-check: the commit's five Models files compiled with `swiftc -O` into a command-line harness, compared exactly (every number, sign included) with the pipeline's own functions pointed at a temporary folder. It ran the Swift and Python tests, measured speed and memory, and edited nothing in the repo.
 
-**Result:** no blockers, 2 should-fix, 5 nits. No input the phone can produce gave a different answer from the Python's. Fixed: findings 1, 3, 5 and 6, and most of 7. Finding 2 is answered for part 2 and holds a question for the owner. Finding 4 is comments: the behavior stays as it is.
+**Result:** no blockers, 2 should-fix, 5 nits. No input the phone can produce gave a different answer from the Python's. Fixed: findings 1, 3, 5 and 6, and most of 7, then finding 2 on Nikhil's call, in both the pipeline and the port. Finding 4 is comments: the behavior stays as it is.
 
 **The reviewer's cross-check:** about 32,000 timings and 150,000 checks of the parts, none different from the Python:
 - 4,020 real chapters with their transcripts mutated: words dropped, garbled, repeated, swapped, run together or split, odd tokens, words at the same time, jitter, pauses, prayers up to 108 times, cut short, scaled, numbers, Unicode, another chapter's reading, times to 2 or 3 decimals or in full. 169 raised in the Python, and the Swift threw at the same unit each time.
@@ -49,9 +49,15 @@ A debug build is about 9 times slower on a good reading (XI 74 ms, XVIII-XIX 230
 
 **2. Where the Python raises, the port throws, and the chapter loses its whole timing.** `TimingError.noPauseToStartAt` matches the Python: every ValueError matched a throw at the same unit (unit compared in 7,500 runs). It never happens on the committed transcripts, but it can when heard words overlap: 0.18% of the 616,867 real tokens become several words at one time ("25", "a.m.", "self-realization"). Spec F3 says a recording's timing "is tried again at the next launch", and this throw would come back every launch. A better fix is in both the pipeline and the port, `... or [j]`, as the dark-unit branch already does, which also keeps Nikhil's own recordings (F7) from stopping the pipeline.
 
-*Answer:* Accepted for part 2, not changed here. The throw is the port's honest answer: the Python has none to copy, and this part doesn't change the pipeline. Part 2 should treat a TimingError as final for that recording (it plays whole, without the highlight, like a recording that couldn't be timed) and try again only after an interrupted timing. Changing the rule in both, so such a recording still lights everything else, changes the six voices' pipeline, so it's the owner's call; none of the 288 committed timings would change, since none raises.
+*Answer:* Accepted, and fixed in both on Nikhil's call (Dec 6). At first it was left for part 2: the throw was the port's honest answer, since the Python had none to copy, and changing the rule changes the six voices' pipeline. Nikhil chose the reviewer's fix. Where no pause reaches 40% of the longest (every pause before the unit's first good word is negative), the unit starts at that first good word, as the dark-unit look-back already does: `... or [j]` in time_readings.py, and the same right after the filter in the port. Such a chapter now lights everything it can, on the Mac and on the phone, so part 2 has no TimingError to treat as final. `TimingError.noPauseToStartAt` stays, unreachable, so a later change that could leave no candidate throws instead of crashing.
 
-*Fixed in:* not changed; the question goes to Nikhil with this review.
+This was also the one place the first commit's message said the port couldn't give the Python's answer, because the Python had none. The Python has one now, and the port gives the same.
+- The committed timings don't change. Every voice timed again with the changed script into a scratch folder gives all 288 chapter files and the six summaries as committed, the words field aside; with word_timings.py's word step run on them, all 288 equal data/timings byte for byte. `word_timings.py --check` passes.
+- The fixture that raised (raises/overlapping-words) is now an ordinary made-up chapter, cases/overlapping-words, with the Python's timings: 5.3 starts at 3.2 s, its first good word ("zero", the last of the three words heard for "25,000"). The raises/ fixtures and their code are gone.
+- The test that expected the throw now expects the timing and that start. With the port's fallback taken out, it and the made-up chapters' test fail on `noPauseToStartAt("5.3")`.
+- 184 Swift tests pass (one rewritten), still 288 of 288, and 75 Python tests and the validator pass.
+
+*Fixed in:* time_readings.py (`time_units`, and step 4 of its notes), FamilyTiming.swift (the starts, and `TimingError`'s comments), make_fixtures.py, Fixtures/FamilyTiming/cases/overlapping-words (new; raises/ removed), FamilyTimingTests (`testOverlappingHeardWordsStartTheUnitAtItsFirstGoodWord`).
 
 ## Nits
 

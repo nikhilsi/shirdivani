@@ -133,11 +133,11 @@ final class FamilyTimingTests: XCTestCase {
     /// The made-up chapters, one per edge rule (each chapter.json says which): an aarti after the closing line, unheard
     /// and garbled headings, a reader's own prayer first, a sentence read twice, nothing heard, one heard word, numbers
     /// and glosses, sentences out of order, starts that don't rise, half-heard sentences, a gap too big to fill, the
-    /// book name in pieces, and one long heard word.
+    /// book name in pieces, one long heard word, and heard words overlapping.
     func testMadeUpChaptersGiveThePythonsTimings() throws {
         let cases = Self.fixtures.appendingPathComponent("cases")
         let names = try FileManager.default.contentsOfDirectory(atPath: cases.path).filter { !$0.hasPrefix(".") }.sorted()
-        XCTAssertEqual(names.count, 13)
+        XCTAssertEqual(names.count, 14)
         for name in names {
             let (got, want) = try timeFixture(cases.appendingPathComponent(name))
             XCTAssertNil(Self.firstDifference(got, want), name)
@@ -152,15 +152,22 @@ final class FamilyTimingTests: XCTestCase {
         XCTAssertTrue(got.allSatisfy { !$0.passed && $0.start == 0 && $0.end == 0 && $0.words == nil })
     }
 
-    /// Where time_readings.py raises (heard words overlapping before a unit whose head went unmatched: no pause to
-    /// start at), the port throws, naming the unit, instead of making up a timing or crashing.
-    func testWhereThePythonRaisesThePortThrows() throws {
-        let dir = Self.fixtures.appendingPathComponent("raises/overlapping-words")
-        let units = try decode(Chapter.self, dir.appendingPathComponent("chapter.json")).units
-        let transcript = try String(contentsOf: dir.appendingPathComponent("transcript.txt"), encoding: .utf8)
-        XCTAssertThrowsError(try FamilyTiming.time(units: units, heard: FamilyTiming.readHeard(transcript))) { error in
-            XCTAssertEqual(error as? FamilyTiming.TimingError, .noPauseToStartAt("5.3"))
-        }
+    /// Heard words overlapping before a unit whose head went unmatched (one heard "25,000" is three words at 3.2 s):
+    /// every pause before it is negative, so no pause is a candidate, and the unit starts at its first good word.
+    /// time_readings.py raised here and the port threw TimingError, so the chapter lost its whole timing; both now
+    /// time it, the same way.
+    func testOverlappingHeardWordsStartTheUnitAtItsFirstGoodWord() throws {
+        let dir = Self.fixtures.appendingPathComponent("cases/overlapping-words")
+        let (got, want) = try timeFixture(dir)
+        XCTAssertNil(Self.firstDifference(got, want))
+        let heard = FamilyTiming.readHeard(try String(contentsOf: dir.appendingPathComponent("transcript.txt"), encoding: .utf8))
+        // 5.3, "Nine zero coins were left in his bag.": "nine" went unmatched, so its first good word is "zero",
+        // the last of the three words heard for "25,000".
+        let zero = try XCTUnwrap(heard.first { $0.word == "zero" })
+        let unit = try XCTUnwrap(got.first { $0.id == "5.3" })
+        XCTAssertTrue(unit.passed)
+        XCTAssertEqual(unit.start, zero.start)
+        XCTAssertEqual(unit.start, 3.2)
     }
 
     /// Heard words in another order give the same timings: they're sorted by start first, as read_heard sorts them.

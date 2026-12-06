@@ -29,6 +29,5 @@
    "text": "Bow to Shri Sai -- Peace be to all"
   }
  ],
- "about": "one heard 25,000 is three words at the same time; the unit after the lit one ending on its first word starts unmatched on its last, every pause before it negative, and the Python's min() over no candidates raises ValueError (5.3)",
- "raises": "ValueError: min() iterable argument is empty"
+ "about": "one heard 25,000 is three words at the same time; the unit after the lit one ending on its first word starts unmatched on its last, every pause before it negative, so no pause is a candidate and it starts at its first good word (5.3; time_readings.py raised here before)"
 }

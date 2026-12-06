@@ -18,9 +18,10 @@ How a chapter is timed:
 4. Starts. A unit starts at its first good word. When words at its head went unmatched, it starts
    after a long pause between the previous unit's last good word and its own first good word: of
    the pauses at least 40% as long as the longest, the one nearest where its head should begin by
-   word count (on a tie, the later one). A heard word that sounds more like a dark unit just
-   before (a garbled heading) than like this unit's head isn't taken as its start. The chapter line also takes
-   the spoken book name before it ("Shri Sai Satcharitra"), if heard.
+   word count (on a tie, the later one); with no such pause (heard words overlapping), at its first
+   good word. A heard word that sounds more like a dark unit just before (a garbled heading) than
+   like this unit's head isn't taken as its start. The chapter line also takes the spoken book name
+   before it ("Shri Sai Satcharitra"), if heard.
 5. Ends. A lit unit runs to the next unit's start when that unit is lit and follows within a few
    seconds. Otherwise it ends 0.3 s after its own last good word: a sentence the reader skips, or a
    passage the reader adds (an aarti), doesn't keep the sentence before it lit.
@@ -308,7 +309,9 @@ def time_units(units, got, info=None):
             pauses = [(k, got[k][1] - (got[k - 1][2] if k > 0 else 0.0)) for k in range(lo, j + 1)]
             longest = max(p for _, p in pauses)
             target = j - (first_k[ui] or 0)
-            cands = [k for k, p in pauses if p >= 0.4 * longest]
+            # When every pause there is negative (heard words overlapping, as when one heard "25,000"
+            # is three words at one time), none reaches 40% of the longest: start at the first good word.
+            cands = [k for k, p in pauses if p >= 0.4 * longest] or [j]
             # A heard word that sounds more like the dark unit just before (a heading the recognizer
             # garbled) than like this unit's head belongs to that unit, not to this one.
             if ui > 0 and not good[ui - 1] and toks[ui - 1]:
