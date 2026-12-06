@@ -1,6 +1,6 @@
 # Now
 
-**Last Updated:** December 5, 2026
+**Last Updated:** December 6, 2026
 
 ## Phase: build, nearly done
 
@@ -37,7 +37,7 @@ Version 1 (English) has every planned feature and runs on Nikhil's iPhone as "Sh
 3. Phone round 1: 14 cards, T1 to T14, built from [docs/phone-tests/round-1.json](docs/phone-tests/round-1.json). It opens on the phone at https://claude.ai/artifact/GoMuQrJmawghBFHtYj6XtP (a built page publishes from data/raw/, since the artifact tool can't attach files from ~/Downloads). Add cards for word-by-word, Follow and search before he starts, then republish. Record answers in [docs/phone-tests/results.md](docs/phone-tests/results.md), fix what fails, re-test only what changed.
 4. The app text read-through. First cut the hedging lines in [docs/app-text-for-review.md](docs/app-text-for-review.md): A3's "Every change is listed in ShirdiVani's public code." and A7's "It is in the public domain." (Nikhil, Dec 1: such lines "feel like CYA"). Then send him the whole text as one page.
 5. #694 family voices: the plan went to Nikhil on Dec 5, with a trial first (Avani's chapter XI timed on the phone by Apple's recognizer, compared with the pipeline's timing). It needs iOS 26 or later.
-6. #719 the testing setup from AmritBani (the ios-testing card) and its accessibility fixes, once AmritBani pushes its Dec 5 round.
+6. #719 deep testing: built and green on the Simulators (Dec 5 and 6). Test plan in [docs/testing/test-plan.md](docs/testing/test-plan.md); UI tests in ios/ShirdiVani/ShirdiVaniUITests (walk-throughs, Apple's audit in four themes, sweeps at three text sizes); accessibility fixes from AmritBani's round and the sweeps (theme accents, headers, 44-point controls, titles that fit). Left: the same UI tests on Nikhil's iPhone (ask him first; the phone stays unlocked and untouched), and VoiceOver by hand on a Release or TestFlight build (Debug builds read the lit unit's test value aloud).
 7. Step 11: the breaker pass (an independent review of the whole app), the phone walk, then TestFlight.
    - Use a public link, as for AmritBani, so Nikhil can share it without adding emails.
    - Apple reviews the first public build.
