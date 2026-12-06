@@ -25,51 +25,64 @@ nonisolated enum Difflib {
     /// get_matching_blocks for two sequences of ids. The last block is always (a.count, b.count, 0).
     static func matchingBlocks(_ a: [Int], _ b: [Int], autojunk: Bool) -> [Block] {
         var matcher = IndexedMatcher(a: a, b: b, autojunk: autojunk)
-        return matchingBlocks(la: a.count, lb: b.count) { matcher.findLongestMatch($0, $1, $2, $3) }
+        var queue: [(Int, Int, Int, Int)] = []
+        var found: [Block] = []
+        search(la: a.count, lb: b.count, queue: &queue, find: { matcher.findLongestMatch($0, $1, $2, $3) }) {
+            found.append($0)
+        }
+        return joined(found, la: a.count, lb: b.count)
     }
 
     /// ratio for two sequences of ids: 2 * matches / (a.count + b.count), 1 when both are empty.
     static func ratio(_ a: [Int], _ b: [Int], autojunk: Bool) -> Double {
-        calculateRatio(matchingBlocks(a, b, autojunk: autojunk), a.count + b.count)
+        calculateRatio(matchingBlocks(a, b, autojunk: autojunk).reduce(0) { $0 + $1.size }, a.count + b.count)
     }
 
     /// get_matching_blocks for two byte strings (the pipeline's words are ASCII). Python's default autojunk is on.
     static func matchingBlocks(_ a: [UInt8], _ b: [UInt8], autojunk: Bool = true) -> [Block] {
-        var matcher = ByteMatcher(a: a, b: b, autojunk: autojunk)
-        return matchingBlocks(la: a.count, lb: b.count) { matcher.findLongestMatch($0, $1, $2, $3) }
+        var found: [Block] = []
+        ByteMemory().search(a, b, autojunk: autojunk) { found.append($0) }
+        return joined(found, la: a.count, lb: b.count)
     }
 
-    /// difflib.SequenceMatcher(None, a, b).ratio() for two byte strings, autojunk on as Python's default.
-    static func ratio(_ a: [UInt8], _ b: [UInt8], autojunk: Bool = true) -> Double {
-        calculateRatio(matchingBlocks(a, b, autojunk: autojunk), a.count + b.count)
+    /// difflib.SequenceMatcher(None, a, b).ratio() for two byte strings, autojunk on as Python's default. `memory` is
+    /// working memory kept from call to call: cost asks for a ratio at nearly every cell of a gap.
+    static func ratio(_ a: [UInt8], _ b: [UInt8], autojunk: Bool = true, memory: ByteMemory = ByteMemory()) -> Double {
+        // The blocks' sizes add up the same before adjacent blocks are joined as after.
+        var matches = 0
+        memory.search(a, b, autojunk: autojunk) { matches += $0.size }
+        return calculateRatio(matches, a.count + b.count)
     }
 
     /// _calculate_ratio: 2.0 * matches / length, or 1.0 for two empty sequences.
-    private static func calculateRatio(_ blocks: [Block], _ length: Int) -> Double {
-        let matches = blocks.reduce(0) { $0 + $1.size }
-        return length > 0 ? 2.0 * Double(matches) / Double(length) : 1.0
+    private static func calculateRatio(_ matches: Int, _ length: Int) -> Double {
+        length > 0 ? 2.0 * Double(matches) / Double(length) : 1.0
     }
 
-    /// get_matching_blocks, given find_longest_match over (alo, ahi, blo, bhi).
-    private static func matchingBlocks(la: Int, lb: Int, find: (Int, Int, Int, Int) -> Block) -> [Block] {
-        var queue = [(0, la, 0, lb)]
-        var found: [Block] = []
+    /// get_matching_blocks' search, given find_longest_match over (alo, ahi, blo, bhi): each block as it's found.
+    private static func search(la: Int, lb: Int, queue: inout [(Int, Int, Int, Int)],
+                               find: (Int, Int, Int, Int) -> Block, found: (Block) -> Void) {
+        queue.removeAll(keepingCapacity: true)
+        queue.append((0, la, 0, lb))
         while let range = queue.popLast() {
             let (alo, ahi, blo, bhi) = range
             let x = find(alo, ahi, blo, bhi)
             let (i, j, k) = (x.a, x.b, x.size)
             if k > 0 {
-                found.append(x)
+                found(x)
                 if alo < i && blo < j { queue.append((alo, i, blo, j)) }
                 if i + k < ahi && j + k < bhi { queue.append((i + k, ahi, j + k, bhi)) }
             }
         }
-        // Python sorts the (i, j, k) triples.
-        found.sort { ($0.a, $0.b, $0.size) < ($1.a, $1.b, $1.size) }
-        // Adjacent blocks are joined into one.
+    }
+
+    /// The end of get_matching_blocks: the blocks sorted as Python sorts the (i, j, k) triples, adjacent ones joined
+    /// into one, and (la, lb, 0) last.
+    private static func joined(_ found: [Block], la: Int, lb: Int) -> [Block] {
+        let sorted = found.sorted { ($0.a, $0.b, $0.size) < ($1.a, $1.b, $1.size) }
         var i1 = 0, j1 = 0, k1 = 0
         var out: [Block] = []
-        for x in found {
+        for x in sorted {
             if i1 + k1 == x.a && j1 + k1 == x.b {
                 k1 += x.size
             } else {
@@ -144,31 +157,64 @@ nonisolated enum Difflib {
         }
     }
 
-    /// find_longest_match for short byte strings: the same j2len recurrence filled densely, row by row (i rising,
-    /// j rising within a row, as Python visits b2j's indexes), so the first longest block found is Python's.
-    private struct ByteMatcher {
-        let a: [UInt8]
-        let b: [UInt8]
-        var popular = [Bool](repeating: false, count: 256)
-        var row: [Int]
-        var next: [Int]
+    /// find_longest_match for byte strings (words are short): the same j2len recurrence filled densely, row by row
+    /// (i rising, j rising within a row, as Python visits b2j's indexes), so the first longest block found is Python's.
+    /// Its rows, queue and popular marks are kept from call to call, so a warm search allocates nothing.
+    final class ByteMemory {
+        private var row: [Int] = []         // row[j + 1] holds j2len[j]; row[blo] stands for j2len[blo - 1], never set
+        private var next: [Int] = []
+        private var queue: [(Int, Int, Int, Int)] = []
+        private var popular = [Bool](repeating: false, count: 256)
 
-        init(a: [UInt8], b: [UInt8], autojunk: Bool) {
-            self.a = a
-            self.b = b
-            for x in Difflib.popular(b.lazy.map { Int($0) }, count: b.count, autojunk: autojunk) { popular[x] = true }
-            // row[j + 1] holds j2len[j]; row[blo] stands for j2len[blo - 1], which is never set.
-            row = Array(repeating: 0, count: b.count + 1)
-            next = Array(repeating: 0, count: b.count + 1)
+        init() {}
+
+        /// get_matching_blocks' search over a and b: each block as it's found, before the sort and the joining.
+        func search(_ a: [UInt8], _ b: [UInt8], autojunk: Bool, found: (Block) -> Void) {
+            // The arrays are moved out for the search and back after it, so the loops work on local arrays.
+            var row: [Int] = [], next: [Int] = [], queue: [(Int, Int, Int, Int)] = [], popular: [Bool] = []
+            swap(&row, &self.row)
+            swap(&next, &self.next)
+            swap(&queue, &self.queue)
+            swap(&popular, &self.popular)
+            defer {
+                swap(&row, &self.row)
+                swap(&next, &self.next)
+                swap(&queue, &self.queue)
+                swap(&popular, &self.popular)
+            }
+            if row.count < b.count + 1 {
+                row = Array(repeating: 0, count: b.count + 1)
+                next = row
+            }
+            // __chain_b's popular elements: only with 200 or more, so only for a long run of words.
+            var marked: [UInt8] = []
+            if autojunk && b.count >= 200 {
+                var counts = [Int](repeating: 0, count: 256)
+                for x in b { counts[Int(x)] += 1 }
+                for x in 0..<256 where counts[x] > b.count / 100 + 1 {
+                    popular[x] = true
+                    marked.append(UInt8(x))
+                }
+            }
+            Difflib.search(la: a.count, lb: b.count, queue: &queue, find: {
+                ByteMemory.findLongestMatch(a, b, &row, &next, popular, $0, $1, $2, $3)
+            }, found: found)
+            for x in marked { popular[Int(x)] = false }
         }
 
-        mutating func findLongestMatch(_ alo: Int, _ ahi: Int, _ blo: Int, _ bhi: Int) -> Block {
+        private static func findLongestMatch(_ a: [UInt8], _ b: [UInt8], _ row: inout [Int], _ next: inout [Int],
+                                             _ popular: [Bool], _ alo: Int, _ ahi: Int, _ blo: Int,
+                                             _ bhi: Int) -> Block {
             var besti = alo, bestj = blo, bestsize = 0
-            for j in blo...bhi { row[j] = 0; next[j] = 0 }
+            for j in blo...bhi {
+                row[j] = 0
+                next[j] = 0
+            }
             for i in alo..<ahi {
                 let x = a[i]
+                let usable = !popular[Int(x)]
                 for j in blo..<bhi {
-                    if b[j] == x && !popular[Int(x)] {
+                    if usable && b[j] == x {
                         let k = row[j] + 1
                         next[j + 1] = k
                         if k > bestsize { (besti, bestj, bestsize) = (i - k + 1, j - k + 1, k) }

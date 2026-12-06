@@ -1,0 +1,36 @@
+{
+ "voice": "family",
+ "chapter": "4",
+ "audio": "family/4.m4a",
+ "text": "9497d456497af06e",
+ "units": 4,
+ "passed": 4,
+ "pass_rate": 1.0,
+ "timings": [
+  {
+   "id": "4.1",
+   "start": 0.5,
+   "end": 2.0,
+   "passed": true
+  },
+  {
+   "id": "4.2",
+   "start": 2.0,
+   "end": 2.5,
+   "passed": true
+  },
+  {
+   "id": "4.3",
+   "start": 2.5,
+   "end": 6.0,
+   "passed": true,
+   "words": [3.15, 3.55, 4.0, 4.2, 4.5, 4.75]
+  },
+  {
+   "id": "4.4",
+   "start": 6.0,
+   "end": 8.4,
+   "passed": true
+  }
+ ]
+}

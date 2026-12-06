@@ -15,9 +15,11 @@ Writes, next to this file:
   autojunk on and off, some long enough (200 or more) for its popular-element rule.
 - words.json: words(), fold(), cost(), read_heard() and round(x, 2) on picked and seeded random inputs.
 
-Running it again gives the same files. Nothing in data/ is written.
+Running it again gives the same files. Nothing in data/ is written. With check it writes nothing and says which
+fixtures differ from what the pipeline gives today; scripts/tests/test_family_timing_fixtures.py runs that, so a change
+to time_readings.py or word_timings.py without new fixtures fails the pipeline's tests.
 
-Usage: python3 -I ios/ShirdiVaniTests/Fixtures/FamilyTiming/make_fixtures.py
+Usage: python3 -I ios/ShirdiVaniTests/Fixtures/FamilyTiming/make_fixtures.py [check]
 """
 import difflib
 import json
@@ -242,6 +244,18 @@ def cases():
          .say("Hemadpant began to write the Sat charitra.").pause(1.0).say("Bow to Shri Sai, peace be to all."))
     out.append(("book-name-and-merges", "the book name heard in pieces, and words heard split or run together "
                 "(one text word to two heard words)", c, r.text()))
+    c = chapter("4", "Chapter IV", "A Long Heard Word", [
+        ("title", 1, "Chapter IV"),
+        ("sentence", 2, "Baba smiled."),
+        ("sentence", 2, "He spoke kindly to all who came."),
+        ("closing", 3, "Bow to Shri Sai -- Peace be to all"),
+    ])
+    text = ("en-US audio.wav: Chapter four. Baba smiled. He spoke kindly to all who came.\n   timings: "
+            "Chapter@0.50-0.90 four.@0.95-1.30 Babasmiled.@2.00-14.00 He@2.50-3.10 spoke@3.15-3.50 kindly@3.55-3.95 "
+            "to@4.00-4.15 all@4.20-4.45 who@4.50-4.70 came.@4.75-5.10 Bow@6.00-6.20 to@6.25-6.35 Shri@6.40-6.70 "
+            "Sai,@6.75-7.00 peace@7.10-7.40 be@7.45-7.55 to@7.60-7.70 all.@7.75-8.10\n")
+    out.append(("long-heard-word", "a lit sentence of two words heard as one word lasting 12 s, overlapping the next "
+                "sentence: no heard word's middle falls inside its time, so it lights whole", c, text))
     return out
 
 
@@ -372,17 +386,18 @@ def write_lines(path, value):
     path.write_text(text + "\n", encoding="utf-8")
 
 
-def main():
+def write_all(out, quiet=False):
+    """Every fixture, written under out."""
     app, raw = tr.APP / "11.json", tr.TRANSCRIPTS / "avani/11.txt"
     if app.exists() and raw.exists():
-        (HERE / "avani-11").mkdir(exist_ok=True)
-        shutil.copyfile(app, HERE / "avani-11/chapter.json")
-        shutil.copyfile(raw, HERE / "avani-11/transcript.txt")
-        shutil.copyfile(tr.TIMINGS / "avani/11.json", HERE / "avani-11/expected.json")
-    else:
+        (out / "avani-11").mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(app, out / "avani-11/chapter.json")
+        shutil.copyfile(raw, out / "avani-11/transcript.txt")
+        shutil.copyfile(tr.TIMINGS / "avani/11.json", out / "avani-11/expected.json")
+    elif not quiet:
         print("data/app or data/raw isn't here: avani-11 left as it is")
     for name, what, ch, transcript in cases():
-        d = HERE / "cases" / name
+        d = out / "cases" / name
         d.mkdir(parents=True, exist_ok=True)
         write_json(d / "chapter.json", {**ch, "about": what})
         (d / "transcript.txt").write_text(transcript, encoding="utf-8")
@@ -390,21 +405,47 @@ def main():
         (d / "expected.json").write_text(wt.dumps(doc), encoding="utf-8")
         lit = sum(e["passed"] for e in doc["timings"])
         timed = sum("words" in e for e in doc["timings"])
-        print(f"{name:22} {lit}/{len(doc['timings'])} lit, {timed} with word times: {what}")
+        if not quiet:
+            print(f"{name:22} {lit}/{len(doc['timings'])} lit, {timed} with word times: {what}")
     for name, what, ch, transcript in raising_cases():
-        d = HERE / "raises" / name
+        d = out / "raises" / name
         d.mkdir(parents=True, exist_ok=True)
         try:
             time_case(ch, transcript)
         except ValueError as e:
             write_json(d / "chapter.json", {**ch, "about": what, "raises": f"ValueError: {e}"})
             (d / "transcript.txt").write_text(transcript, encoding="utf-8")
-            print(f"{name:22} raises ValueError: {what}")
+            if not quiet:
+                print(f"{name:22} raises ValueError: {what}")
         else:
             raise SystemExit(f"{name}: expected time_readings.py to raise")
     rng = random.Random(694)
-    write_lines(HERE / "difflib.json", difflib_cases(rng))
-    write_lines(HERE / "words.json", words_cases(rng))
+    write_lines(out / "difflib.json", difflib_cases(rng))
+    write_lines(out / "words.json", words_cases(rng))
+
+
+def stale():
+    """The fixtures that differ from what the pipeline gives today (avani-11 only when data/raw is here), and any
+    that are missing or extra."""
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        write_all(tmp, quiet=True)
+        made = {p.relative_to(tmp) for p in tmp.rglob("*") if p.is_file()}
+        kept = {p.relative_to(HERE) for p in HERE.rglob("*") if p.is_file() and p.suffix in (".json", ".txt")}
+        if not (tmp / "avani-11").exists():
+            kept = {p for p in kept if p.parts[0] != "avani-11"}
+        return sorted(str(p) for p in made ^ kept) + \
+            sorted(str(p) for p in made & kept if (tmp / p).read_bytes() != (HERE / p).read_bytes())
+
+
+def main():
+    if sys.argv[1:] == ["check"]:
+        differ = stale()
+        if differ:
+            raise SystemExit("stale; run make_fixtures.py again: " + ", ".join(differ))
+        print("the fixtures are what the pipeline gives")
+    else:
+        write_all(HERE)
 
 
 if __name__ == "__main__":

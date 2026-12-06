@@ -62,18 +62,21 @@ nonisolated enum FamilyTiming {
 
     // MARK: Timing a chapter
 
-    /// The chapter's timing entries from the recognizer's runs, in the chapter's order.
+    /// The chapter's timing entries from the recognizer's runs, in the chapter's order. Throws TimingError where the
+    /// Python raises, and CancellationError when its task is cancelled (checked as the gaps fill).
     static func time(units: [TextUnit], runs: [Run]) throws -> [TimingEntry] {
         try time(units: units, heard: heard(runs: runs))
     }
 
     /// The chapter's timing entries from its heard words: time_readings.time_units, then word_timings.time_chapter's
-    /// word times on lit sentences and notes.
+    /// word times on lit sentences and notes. The heard words are sorted by start first, as read_heard sorts them, so
+    /// words given out of time order get the Python's answer too. The sort is stable: words that start together (one
+    /// heard "25" is "twenty five") stay in the order given.
     static func time(units: [TextUnit], heard: [HeardWord]) throws -> [TimingEntry] {
         let lex = Lexicon()
-        let got = Heard(heard, lex)
+        let got = Heard(sortedByStart(heard), lex)
         let entries = try timeUnits(units, got, lex)
-        return wordTimes(entries, units, got, lex)
+        return try wordTimes(entries, units, got, lex)
     }
 
     // MARK: Heard words
@@ -95,6 +98,7 @@ nonisolated enum FamilyTiming {
 
     /// read_heard: every "word@start-end" in a transcript (the regex (\S+)@(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?), \s and
     /// \d as Python reads them), each word normalized into its words with the same times, sorted by start (stable).
+    /// The times the recognizer's runs give are ASCII ("%.2f"), so the Unicode digits below matter only for a word.
     static func readHeard(_ transcript: String) -> [HeardWord] {
         let s = Array(transcript.unicodeScalars)
         var got: [HeardWord] = []
@@ -125,8 +129,12 @@ nonisolated enum FamilyTiming {
             }
             p = q
         }
-        // got.sort(key=lambda g: g[1]): stable.
-        return got.enumerated().sorted { ($0.element.start, $0.offset) < ($1.element.start, $1.offset) }.map(\.element)
+        return sortedByStart(got)
+    }
+
+    /// got.sort(key=lambda g: g[1]): by start, stable.
+    private static func sortedByStart(_ heard: [HeardWord]) -> [HeardWord] {
+        heard.enumerated().sorted { ($0.element.start, $0.offset) < ($1.element.start, $1.offset) }.map(\.element)
     }
 
     /// "start-end" at s[i...]: two numbers (\d+(?:\.\d+)?) joined by "-", and where the match ends.
@@ -152,7 +160,8 @@ nonisolated enum FamilyTiming {
         return (value, j)
     }
 
-    /// Python's \d: a Unicode decimal digit (category Nd), as its ASCII digit.
+    /// Python's \d: a Unicode decimal digit (category Nd), as its ASCII digit. From the system's Unicode tables, which
+    /// can be newer than Python 3.12's (Unicode 15.0): a digit added since is a digit here only.
     private static func decimalDigit(_ c: Unicode.Scalar) -> Character? {
         guard c.properties.numericType == .decimal, let v = c.properties.numericValue else { return nil }
         return Character(String(Int(v)))
@@ -270,54 +279,95 @@ nonisolated enum FamilyTiming {
                                                      ("z", "s"), ("w", "u"), ("y", "i"), ("ee", "i"), ("oo", "u"),
                                                      ("'", "")].map { (Array($0.0.utf8), Array($0.1.utf8)) }
 
-    /// fold: spelling folded toward sound. The replacements in order, then "h" after a letter that isn't a vowel
-    /// (the lookbehind sees the string before any "h" goes), then each run of one letter as one.
+    /// fold: spelling folded toward sound, for tests and checks.
     static func fold(_ word: Word) -> Word {
         var w = word
-        for (a, b) in foldPairs { w = replace(w, a, b) }
-        let vowels: Set<UInt8> = Set("aeiou".utf8)
-        var noH: Word = []
-        noH.reserveCapacity(w.count)
-        for (i, c) in w.enumerated() where !(c == 0x68 && i > 0 && !vowels.contains(w[i - 1])) {
-            noH.append(c)
-        }
-        var out: Word = []
-        out.reserveCapacity(noH.count)
-        for c in noH where out.last != c { out.append(c) }
-        return out
+        fold(&w)
+        return w
     }
 
-    /// str.replace: left to right, without overlaps.
-    private static func replace(_ w: Word, _ a: Word, _ b: Word) -> Word {
-        var out: Word = []
-        out.reserveCapacity(w.count)
-        var i = 0
-        while i < w.count {
-            if i + a.count <= w.count && w[i..<(i + a.count)].elementsEqual(a) {
-                out += b
+    /// fold, in place: the replacements in order, then "h" after a letter that isn't a vowel (the lookbehind sees
+    /// the letter before as it was, before any "h" went), then each run of one letter as one. Every step keeps or
+    /// shortens the word, so each is done in place, left to right.
+    static func fold(_ w: inout Word) {
+        for (a, b) in foldPairs { replace(&w, a, b) }
+        var o = 0
+        var before: UInt8 = 0
+        for i in 0..<w.count {
+            let c = w[i]
+            let dropped = c == 0x68 && i > 0 && !isVowel(before)
+            before = c
+            if !dropped {
+                w[o] = c
+                o += 1
+            }
+        }
+        w.removeLast(w.count - o)
+        o = 0
+        for i in 0..<w.count where o == 0 || w[o - 1] != w[i] {
+            w[o] = w[i]
+            o += 1
+        }
+        w.removeLast(w.count - o)
+    }
+
+    private static func isVowel(_ c: UInt8) -> Bool {
+        c == 0x61 || c == 0x65 || c == 0x69 || c == 0x6F || c == 0x75
+    }
+
+    /// str.replace, in place: left to right, without overlaps. a has one or two letters and b none or one, so the
+    /// word never grows and every letter is read before it's written over.
+    private static func replace(_ w: inout Word, _ a: Word, _ b: Word) {
+        let n = w.count
+        var i = 0, o = 0
+        while i < n {
+            if w[i] == a[0] && (a.count == 1 || (i + 1 < n && w[i + 1] == a[1])) {
+                for c in b {
+                    w[o] = c
+                    o += 1
+                }
                 i += a.count
             } else {
-                out.append(w[i])
+                w[o] = w[i]
+                o += 1
                 i += 1
             }
         }
-        return out
+        w.removeLast(n - o)
     }
 
     /// cost: 0 for the same word, 0.05 for the same folded spelling, else 1 less difflib's ratio of the folded words
     /// (autojunk on, Python's default).
     static func cost(_ a: Word, _ b: Word) -> Double {
-        if a == b { return 0.0 }
-        let fa = fold(a), fb = fold(b)
-        if fa == fb { return 0.05 }
-        return 1.0 - Difflib.ratio(fa, fb)
+        let memory = CostMemory()
+        memory.a = a
+        memory.b = b
+        return memory.cost()
     }
 
-    /// The words of one timing run as ids, with cost kept per pair of word groups (time_readings' lru_cache).
+    /// cost's working memory, kept from call to call: filling a gap asks for a cost at nearly every cell, so a warm
+    /// cost allocates nothing. Python keeps every cost it worked out (lru_cache); the port keeps none, so its memory
+    /// doesn't grow with a long unmatched stretch, and gives the same costs.
+    final class CostMemory {
+        var a = Word()
+        var b = Word()
+        private let match = Difflib.ByteMemory()
+
+        /// The cost of a against b. Folds both in place.
+        func cost() -> Double {
+            if a == b { return 0.0 }
+            FamilyTiming.fold(&a)
+            FamilyTiming.fold(&b)
+            if a == b { return 0.05 }
+            return 1.0 - Difflib.ratio(a, b, memory: match)
+        }
+    }
+
+    /// The words of one timing run as ids, and the working memory for their costs.
     final class Lexicon {
         private(set) var words: [Word] = []
         private var ids: [Word: Int] = [:]
-        private var costs: [CostKey: Double] = [:]
+        private let memory = CostMemory()
 
         func id(_ w: Word) -> Int {
             if let i = ids[w] { return i }
@@ -331,17 +381,24 @@ nonisolated enum FamilyTiming {
         /// cost of the words a0 a1 a2 run together against b0 b1 b2 run together; -1 for none.
         func cost(_ a0: Int, _ a1: Int, _ a2: Int, _ b0: Int, _ b1: Int, _ b2: Int) -> Double {
             if a0 == b0 && a1 < 0 && b1 < 0 { return 0.0 }
-            let key = CostKey(a0: Int32(a0), a1: Int32(a1), a2: Int32(a2), b0: Int32(b0), b1: Int32(b1), b2: Int32(b2))
-            if let c = costs[key] { return c }
-            let a = joined([a0, a1, a2].filter { $0 >= 0 })
-            let b = joined([b0, b1, b2].filter { $0 >= 0 })
-            let c = FamilyTiming.cost(a, b)
-            costs[key] = c
-            return c
+            memory.a.removeAll(keepingCapacity: true)
+            memory.b.removeAll(keepingCapacity: true)
+            memory.a += words[a0]
+            if a1 >= 0 { memory.a += words[a1] }
+            if a2 >= 0 { memory.a += words[a2] }
+            memory.b += words[b0]
+            if b1 >= 0 { memory.b += words[b1] }
+            if b2 >= 0 { memory.b += words[b2] }
+            return memory.cost()
         }
 
-        private struct CostKey: Hashable {
-            let a0, a1, a2, b0, b1, b2: Int32
+        /// cost of two words.
+        func cost(_ a: Word, _ b: Word) -> Double {
+            memory.a.removeAll(keepingCapacity: true)
+            memory.b.removeAll(keepingCapacity: true)
+            memory.a += a
+            memory.b += b
+            return memory.cost()
         }
     }
 
@@ -356,7 +413,7 @@ nonisolated enum FamilyTiming {
 
     /// align: exact matches as anchors (difflib's matching blocks of two or more words, or one word of four letters
     /// or more), the gaps between them filled by the small dynamic program. One match or nil per text word.
-    static func align(_ exp: [Int], _ got: [Int], _ lex: Lexicon) -> [Match?] {
+    static func align(_ exp: [Int], _ got: [Int], _ lex: Lexicon) throws -> [Match?] {
         var match = [Match?](repeating: nil, count: exp.count)
         let blocks = Difflib.matchingBlocks(exp, got, autojunk: false)
         let anchors = blocks.filter { $0.size >= 2 || ($0.size == 1 && lex.words[exp[$0.a]].count >= 4) }
@@ -364,18 +421,19 @@ nonisolated enum FamilyTiming {
         for b in anchors {
             if b.size == 0 { continue }
             if b.a < ia || b.b < ja { continue }
-            gap(exp, got, ia, b.a, ja, b.b, &match, lex)
+            try gap(exp, got, ia, b.a, ja, b.b, &match, lex)
             for k in 0..<b.size { match[b.a + k] = Match(first: b.b + k, last: b.b + k, cost: 0.0) }
             (ia, ja) = (b.a + b.size, b.b + b.size)
         }
-        gap(exp, got, ia, exp.count, ja, min(got.count, ja + 3 * (exp.count - ia) + 10), &match, lex)
+        try gap(exp, got, ia, exp.count, ja, min(got.count, ja + 3 * (exp.count - ia) + 10), &match, lex)
         return match
     }
 
     /// _gap: exp[i0..<i1] against got[j0..<j1], one to one, one to two or three, two or three to one, or skipped.
     /// The steps are tried in the Python's order, and a step wins only when strictly cheaper, so ties go the same way.
+    /// A big gap takes seconds on a bad recording, so each row checks whether the timing was cancelled.
     private static func gap(_ exp: [Int], _ got: [Int], _ i0: Int, _ i1: Int, _ j0: Int, _ j1: Int,
-                            _ match: inout [Match?], _ lex: Lexicon) {
+                            _ match: inout [Match?], _ lex: Lexicon) throws {
         let n = i1 - i0, m = j1 - j0
         if n == 0 || m == 0 { return }
         if n * m > 400_000 { return }          // too big to fill: left unmatched, as in the Python
@@ -393,6 +451,7 @@ nonisolated enum FamilyTiming {
             }
         }
         for i in 0...n {
+            try Task.checkCancellation()
             for j in 0...m {
                 let d = dist[i * w + j]
                 if d == .infinity { continue }
@@ -506,7 +565,8 @@ nonisolated enum FamilyTiming {
         let toks: [[Int]] = units.map { u in normalized(u.text, romans: u.kind == .title).map { lex.id($0) } }
         let exp = toks.flatMap { $0 }
         let heard = got.words
-        let match = !exp.isEmpty && !heard.isEmpty ? align(exp, heard, lex) : [Match?](repeating: nil, count: exp.count)
+        let match = !exp.isEmpty && !heard.isEmpty ? try align(exp, heard, lex)
+            : [Match?](repeating: nil, count: exp.count)
 
         var good = [[Match]](repeating: [], count: n)      // per unit: its good words' matches, in text order
         var firstK = [Int?](repeating: nil, count: n)      // where in the unit its first good word is
@@ -567,7 +627,7 @@ nonisolated enum FamilyTiming {
                     let mine = head.map { lex.words[$0] } + [lex.joined(head)]
                     func isTheirs(_ k: Int) -> Bool {
                         let w = lex.words[heard[k]]
-                        return theirs.map { cost(w, $0) }.min()! < mine.map { cost(w, $0) }.min()!
+                        return theirs.map { lex.cost(w, $0) }.min()! < mine.map { lex.cost(w, $0) }.min()!
                     }
                     cands = cands.filter { $0 == j || !isTheirs($0) }
                     if cands.isEmpty { cands = [j] }
@@ -580,7 +640,7 @@ nonisolated enum FamilyTiming {
             if units[ui].kind == .title {     // the spoken book name before "Chapter"
                 var k = j - 1
                 while k >= 0 && k > prevLast && j - k <= 5
-                        && bookName.map({ cost(lex.words[heard[k]], $0) }).min()! <= 0.4
+                        && bookName.map({ lex.cost(lex.words[heard[k]], $0) }).min()! <= 0.4
                         && got.starts[j] - got.starts[k] < 4.0 {
                     k -= 1
                 }
@@ -680,15 +740,16 @@ nonisolated enum FamilyTiming {
 
     /// Word times on every lit sentence and note of two words or more, when enough of its words were heard.
     private static func wordTimes(_ entries: [TimingEntry], _ units: [TextUnit], _ got: Heard,
-                                  _ lex: Lexicon) -> [TimingEntry] {
+                                  _ lex: Lexicon) throws -> [TimingEntry] {
         var byId: [String: TextUnit] = [:]
         for u in units { byId[u.id] = u }
-        return entries.map { e in
+        return try entries.map { e in
             let plain = TimingEntry(id: e.id, start: e.start, end: e.end, passed: e.passed)
             guard e.passed, let unit = byId[e.id], unit.kind == .sentence || unit.kind == .note else { return plain }
-            // display_words: the app's own split.
+            // display_words: the app's own split, which word_timings.py follows. They agree on the book's text
+            // (ASCII and curly quotes; the pipeline's validator checks every unit), not on every Unicode text.
             let words = ReaderLogic.wordRanges(in: unit.text).map { String(unit.text[$0]) }
-            guard words.count >= 2, let starts = timeEntry(words, e.start, e.end, got, lex) else { return plain }
+            guard words.count >= 2, let starts = try timeEntry(words, e.start, e.end, got, lex) else { return plain }
             return TimingEntry(id: e.id, start: e.start, end: e.end, passed: e.passed,
                                words: starts.dropFirst().map(round2))
         }
@@ -696,8 +757,8 @@ nonisolated enum FamilyTiming {
 
     /// time_entry: every word's start (word 1 included), or nil when the unit lights whole.
     private static func timeEntry(_ words: [String], _ start: Double, _ end: Double, _ got: Heard,
-                                  _ lex: Lexicon) -> [Double]? {
-        let heardStarts = matchWords(words, heardIn(got, start, end), got, lex)
+                                  _ lex: Lexicon) throws -> [Double]? {
+        let heardStarts = try matchWords(words, heardIn(got, start, end), got, lex)
         let (placed, heard) = placeWords(words, heardStarts, start, end)
         if Double(heard) < minShare * Double(words.count - 1) { return nil }
         return spread(placed, end)
@@ -717,7 +778,7 @@ nonisolated enum FamilyTiming {
 
     /// match_words: each display word's heard start, or nil. A display word starts where its first normalized word
     /// was heard, when that matched at goodCost or better on a heard word after every heard word an earlier word used.
-    private static func matchWords(_ words: [String], _ heard: [Int], _ got: Heard, _ lex: Lexicon) -> [Double?] {
+    private static func matchWords(_ words: [String], _ heard: [Int], _ got: Heard, _ lex: Lexicon) throws -> [Double?] {
         var exp: [Int] = [], owner: [Int] = []
         for (k, w) in words.enumerated() {
             let ws = normalized(w, romans: false)
@@ -726,7 +787,7 @@ nonisolated enum FamilyTiming {
         }
         var starts = [Double?](repeating: nil, count: words.count)
         if heard.isEmpty || exp.isEmpty { return starts }
-        let match = align(exp, heard.map { got.words[$0] }, lex)
+        let match = try align(exp, heard.map { got.words[$0] }, lex)
         var used = -1
         var firstOf: [Int: Int] = [:]
         for (i, k) in owner.enumerated() where firstOf[k] == nil { firstOf[k] = i }
@@ -775,7 +836,7 @@ nonisolated enum FamilyTiming {
         return (out.map { $0! }, heard)
     }
 
-    /// letters: Python's isalpha over the word's code points (Unicode letters), at least 1.
+    /// letters: Python's isalpha over the word's code points (Unicode letters, from the system's tables), at least 1.
     private static func letters(_ w: String) -> Int {
         let count = w.unicodeScalars.filter { c in
             switch c.properties.generalCategory {

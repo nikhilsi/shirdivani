@@ -36,7 +36,7 @@ final class FamilyTimingTests: XCTestCase {
     }
 
     /// Where two timing lists first differ, for the failure message.
-    private func firstDifference(_ got: [TimingEntry], _ want: [TimingEntry]) -> String? {
+    private static func firstDifference(_ got: [TimingEntry], _ want: [TimingEntry]) -> String? {
         func show(_ e: TimingEntry?) -> String {
             guard let e else { return "nothing" }
             return "\(e.id) start \(e.start) end \(e.end) passed \(e.passed) words \(e.words.map { "\($0)" } ?? "none")"
@@ -47,7 +47,7 @@ final class FamilyTimingTests: XCTestCase {
     }
 
     /// time_readings.text_hash: which text a timing file was made for.
-    private func textHash(_ units: [TextUnit]) -> String {
+    private static func textHash(_ units: [TextUnit]) -> String {
         let text = units.map { $0.id + "\t" + $0.text }.joined(separator: "\n")
         return Insecure.SHA1.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined().prefix(16).description
     }
@@ -69,8 +69,9 @@ final class FamilyTimingTests: XCTestCase {
             .filter { (try? timings.appendingPathComponent($0).resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
             .sorted()
         let keys = try decode(ChapterIndex.self, app.appendingPathComponent("index.json")).chapters.map(\.key)
-        var chapters: [String: [TextUnit]] = [:]
-        for key in keys { chapters[key] = try decode(Chapter.self, app.appendingPathComponent("chapters/\(key).json")).units }
+        let chapters = try Dictionary(uniqueKeysWithValues: keys.map {
+            ($0, try decode(Chapter.self, app.appendingPathComponent("chapters/\($0).json")).units)
+        })
         let jobs = voices.flatMap { v in keys.map { (v, $0) } }
             .filter { FileManager.default.fileExists(atPath: timings.appendingPathComponent("\($0.0)/\($0.1).json").path) }
 
@@ -82,12 +83,12 @@ final class FamilyTimingTests: XCTestCase {
             do {
                 let want = try DataFile.decode(TimingFile.self, at: timings.appendingPathComponent("\(voice)/\(key).json"))
                 let units = chapters[key]!
-                if want.text != textHash(units) {
+                if want.text != Self.textHash(units) {
                     outcome = "made for other text than data/app/chapters/\(key).json: rebuild the timings first"
                 } else {
                     let transcript = try String(contentsOf: raw.appendingPathComponent("\(voice)/\(key).txt"), encoding: .utf8)
                     let got = try FamilyTiming.time(units: units, heard: FamilyTiming.readHeard(transcript))
-                    outcome = firstDifference(got, want.timings)
+                    outcome = Self.firstDifference(got, want.timings)
                 }
             } catch {
                 outcome = "\(error)"
@@ -115,7 +116,7 @@ final class FamilyTimingTests: XCTestCase {
         let units = try decode(Chapter.self, dir.appendingPathComponent("chapter.json")).units
         let transcript = try String(contentsOf: dir.appendingPathComponent("transcript.txt"), encoding: .utf8)
         let want = try decode(TimingFile.self, dir.appendingPathComponent("expected.json"))
-        XCTAssertEqual(want.text, textHash(units), "\(dir.lastPathComponent): expected.json was made for other text")
+        XCTAssertEqual(want.text, Self.textHash(units), "\(dir.lastPathComponent): expected.json was made for other text")
         return (try FamilyTiming.time(units: units, heard: FamilyTiming.readHeard(transcript)), want.timings)
     }
 
@@ -123,7 +124,7 @@ final class FamilyTimingTests: XCTestCase {
     /// sentences with word times).
     func testChapterElevenGivesTheCommittedTimings() throws {
         let (got, want) = try timeFixture(Self.fixtures.appendingPathComponent("avani-11"))
-        XCTAssertNil(firstDifference(got, want))
+        XCTAssertNil(Self.firstDifference(got, want))
         XCTAssertEqual(got.count, 102)
         XCTAssertEqual(got.filter(\.passed).count, 102)
         XCTAssertEqual(got.filter { $0.words != nil }.count, 94)
@@ -131,15 +132,15 @@ final class FamilyTimingTests: XCTestCase {
 
     /// The made-up chapters, one per edge rule (each chapter.json says which): an aarti after the closing line, unheard
     /// and garbled headings, a reader's own prayer first, a sentence read twice, nothing heard, one heard word, numbers
-    /// and glosses, sentences out of order, starts that don't rise, half-heard sentences, a gap too big to fill, and
-    /// the book name in pieces.
+    /// and glosses, sentences out of order, starts that don't rise, half-heard sentences, a gap too big to fill, the
+    /// book name in pieces, and one long heard word.
     func testMadeUpChaptersGiveThePythonsTimings() throws {
         let cases = Self.fixtures.appendingPathComponent("cases")
         let names = try FileManager.default.contentsOfDirectory(atPath: cases.path).filter { !$0.hasPrefix(".") }.sorted()
-        XCTAssertEqual(names.count, 12)
+        XCTAssertEqual(names.count, 13)
         for name in names {
             let (got, want) = try timeFixture(cases.appendingPathComponent(name))
-            XCTAssertNil(firstDifference(got, want), name)
+            XCTAssertNil(Self.firstDifference(got, want), name)
         }
     }
 
@@ -159,6 +160,40 @@ final class FamilyTimingTests: XCTestCase {
         let transcript = try String(contentsOf: dir.appendingPathComponent("transcript.txt"), encoding: .utf8)
         XCTAssertThrowsError(try FamilyTiming.time(units: units, heard: FamilyTiming.readHeard(transcript))) { error in
             XCTAssertEqual(error as? FamilyTiming.TimingError, .noPauseToStartAt("5.3"))
+        }
+    }
+
+    /// Heard words in another order give the same timings: they're sorted by start first, as read_heard sorts them.
+    /// The sort is stable, so words that start together (one heard "25" is "twenty five") keep their order.
+    func testHeardWordsInAnotherOrderGiveTheSameTimings() throws {
+        let dir = Self.fixtures.appendingPathComponent("avani-11")
+        let units = try decode(Chapter.self, dir.appendingPathComponent("chapter.json")).units
+        let heard = FamilyTiming.readHeard(try String(contentsOf: dir.appendingPathComponent("transcript.txt"), encoding: .utf8))
+        var groups: [[FamilyTiming.HeardWord]] = []
+        for w in heard {
+            if groups.last?.first?.start == w.start { groups[groups.count - 1].append(w) } else { groups.append([w]) }
+        }
+        var rng = SystemRandomNumberGenerator()
+        groups.shuffle(using: &rng)
+        let shuffled = groups.flatMap { $0 }
+        XCTAssertNotEqual(shuffled, heard)
+        XCTAssertEqual(try FamilyTiming.time(units: units, heard: shuffled), try FamilyTiming.time(units: units, heard: heard))
+    }
+
+    /// A cancelled timing stops with CancellationError: a bad recording can take seconds.
+    func testACancelledTimingStops() async throws {
+        let dir = Self.fixtures.appendingPathComponent("avani-11")
+        let units = try decode(Chapter.self, dir.appendingPathComponent("chapter.json")).units
+        let heard = FamilyTiming.readHeard(try String(contentsOf: dir.appendingPathComponent("transcript.txt"), encoding: .utf8))
+        let task = Task.detached {
+            withUnsafeCurrentTask { $0?.cancel() }      // cancelled before it starts, so the check can't race it
+            return try FamilyTiming.time(units: units, heard: heard)
+        }
+        do {
+            _ = try await task.value
+            XCTFail("a cancelled timing finished")
+        } catch {
+            XCTAssertTrue(error is CancellationError, "\(error)")
         }
     }
 

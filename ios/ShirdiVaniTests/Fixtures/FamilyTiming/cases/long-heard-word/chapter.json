@@ -1,0 +1,33 @@
+{
+ "key": "4",
+ "order": 1,
+ "title": "A Long Heard Word",
+ "chapter_line": "Chapter IV",
+ "units": [
+  {
+   "id": "4.1",
+   "kind": "title",
+   "paragraph": 1,
+   "text": "Chapter IV"
+  },
+  {
+   "id": "4.2",
+   "kind": "sentence",
+   "paragraph": 2,
+   "text": "Baba smiled."
+  },
+  {
+   "id": "4.3",
+   "kind": "sentence",
+   "paragraph": 2,
+   "text": "He spoke kindly to all who came."
+  },
+  {
+   "id": "4.4",
+   "kind": "closing",
+   "paragraph": 3,
+   "text": "Bow to Shri Sai -- Peace be to all"
+  }
+ ],
+ "about": "a lit sentence of two words heard as one word lasting 12 s, overlapping the next sentence: no heard word's middle falls inside its time, so it lights whole"
+}
