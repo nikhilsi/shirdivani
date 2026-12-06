@@ -1,0 +1,45 @@
+{
+ "key": "25",
+ "order": 1,
+ "title": "Damu Anna",
+ "chapter_line": "Chapter XXV",
+ "units": [
+  {
+   "id": "25.1",
+   "kind": "title",
+   "paragraph": 1,
+   "text": "Chapter XXV"
+  },
+  {
+   "id": "25.2",
+   "kind": "sentence",
+   "paragraph": 2,
+   "text": "On the 2nd day, Damu Anna (Kasar) of Ahmednagar came with 25 mangoes."
+  },
+  {
+   "id": "25.3",
+   "kind": "sentence",
+   "paragraph": 2,
+   "text": "He was the first of three brothers, and the second son was born in 1909."
+  },
+  {
+   "id": "25.4",
+   "kind": "note",
+   "paragraph": 3,
+   "text": "(1) Rs. 25 then was a large sum (the Note)."
+  },
+  {
+   "id": "25.5",
+   "kind": "sentence",
+   "paragraph": 4,
+   "text": "Baba ate the mangoes quickly."
+  },
+  {
+   "id": "25.6",
+   "kind": "closing",
+   "paragraph": 5,
+   "text": "Bow to Shri Sai -- Peace be to all"
+  }
+ ],
+ "about": "Roman numerals, numbers, ordinals both ways; a gloss in brackets not read; a note with word times; a sentence read too fast for its words to light one by one"
+}

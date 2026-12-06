@@ -1,0 +1,39 @@
+{
+ "key": "33",
+ "order": 1,
+ "title": "Half Heard",
+ "chapter_line": "Chapter XXXIII",
+ "units": [
+  {
+   "id": "33.1",
+   "kind": "title",
+   "paragraph": 1,
+   "text": "Chapter XXXIII"
+  },
+  {
+   "id": "33.2",
+   "kind": "sentence",
+   "paragraph": 2,
+   "text": "Baba sat quietly near the fire and watched the devotees come."
+  },
+  {
+   "id": "33.3",
+   "kind": "sentence",
+   "paragraph": 2,
+   "text": "Then he rose, walked to the door of the mosque and looked out at the rain."
+  },
+  {
+   "id": "33.4",
+   "kind": "sentence",
+   "paragraph": 2,
+   "text": "Baba ate the mangoes quickly."
+  },
+  {
+   "id": "33.5",
+   "kind": "closing",
+   "paragraph": 3,
+   "text": "Bow to Shri Sai -- Peace be to all"
+  }
+ ],
+ "about": "a sentence with under 40% of its words heard well: dark, its own first good word marking where its span starts; a sentence lit with under half its words placed from hearing, and one read too fast for its words: both light whole, without word times"
+}

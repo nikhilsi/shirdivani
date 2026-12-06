@@ -1,0 +1,63 @@
+{
+ "key": "7",
+ "order": 1,
+ "title": "Kakasaheb and Narayan Maharaj",
+ "chapter_line": "Chapter VII",
+ "units": [
+  {
+   "id": "7.1",
+   "kind": "title",
+   "paragraph": 1,
+   "text": "Chapter VII"
+  },
+  {
+   "id": "7.2",
+   "kind": "sentence",
+   "paragraph": 2,
+   "text": "Baba lived in the old mosque for many years."
+  },
+  {
+   "id": "7.3",
+   "kind": "heading",
+   "paragraph": 3,
+   "text": "* * *"
+  },
+  {
+   "id": "7.4",
+   "kind": "heading",
+   "paragraph": 3,
+   "text": "Kakasaheb Dixit"
+  },
+  {
+   "id": "7.5",
+   "kind": "sentence",
+   "paragraph": 4,
+   "text": "Kakasaheb came to Shirdi in the year 1909, after he hurt his leg in London."
+  },
+  {
+   "id": "7.6",
+   "kind": "heading",
+   "paragraph": 5,
+   "text": "Narayan Maharaj"
+  },
+  {
+   "id": "7.7",
+   "kind": "sentence",
+   "paragraph": 6,
+   "text": "Then the saint came from Pune that very day."
+  },
+  {
+   "id": "7.8",
+   "kind": "sentence",
+   "paragraph": 6,
+   "text": "Baba welcomed him."
+  },
+  {
+   "id": "7.9",
+   "kind": "closing",
+   "paragraph": 7,
+   "text": "Bow to Shri Sai -- Peace be to all"
+  }
+ ],
+ "about": "a separator with no words, a heading not read at all and a heading heard garbled: all dark, sharing out the time between their lit neighbors; the sentence after the garbled one, its first word not read, doesn't start on the heading's garbled word, which sounds more like the heading than like its head"
+}

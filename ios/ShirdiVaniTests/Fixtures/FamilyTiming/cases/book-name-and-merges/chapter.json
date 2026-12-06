@@ -1,0 +1,33 @@
+{
+ "key": "2",
+ "order": 1,
+ "title": "Two Results",
+ "chapter_line": "Chapter II",
+ "units": [
+  {
+   "id": "2.1",
+   "kind": "title",
+   "paragraph": 1,
+   "text": "Chapter II"
+  },
+  {
+   "id": "2.2",
+   "kind": "heading",
+   "paragraph": 2,
+   "text": "The Work"
+  },
+  {
+   "id": "2.3",
+   "kind": "sentence",
+   "paragraph": 3,
+   "text": "Hemadpant began to write the Satcharitra."
+  },
+  {
+   "id": "2.4",
+   "kind": "closing",
+   "paragraph": 4,
+   "text": "Bow to Shri Sai -- Peace be to all"
+  }
+ ],
+ "about": "the book name heard in pieces, and words heard split or run together (one text word to two heard words)"
+}

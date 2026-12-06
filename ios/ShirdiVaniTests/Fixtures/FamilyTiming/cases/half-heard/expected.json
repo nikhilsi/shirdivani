@@ -1,0 +1,41 @@
+{
+ "voice": "family",
+ "chapter": "33",
+ "audio": "family/33.m4a",
+ "text": "c32606edf1941c7a",
+ "units": 5,
+ "passed": 4,
+ "pass_rate": 0.8,
+ "timings": [
+  {
+   "id": "33.1",
+   "start": 0.5,
+   "end": 2.09,
+   "passed": true
+  },
+  {
+   "id": "33.2",
+   "start": 2.83,
+   "end": 7.64,
+   "passed": false
+  },
+  {
+   "id": "33.3",
+   "start": 7.64,
+   "end": 14.04,
+   "passed": true
+  },
+  {
+   "id": "33.4",
+   "start": 14.04,
+   "end": 14.72,
+   "passed": true
+  },
+  {
+   "id": "33.5",
+   "start": 18.42,
+   "end": 21.14,
+   "passed": true
+  }
+ ]
+}

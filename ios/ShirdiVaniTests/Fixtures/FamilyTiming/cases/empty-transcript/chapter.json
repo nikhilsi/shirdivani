@@ -1,0 +1,27 @@
+{
+ "key": "3",
+ "order": 1,
+ "title": "Sai's Sanction",
+ "chapter_line": "Chapter III",
+ "units": [
+  {
+   "id": "3.1",
+   "kind": "title",
+   "paragraph": 1,
+   "text": "Chapter III"
+  },
+  {
+   "id": "3.2",
+   "kind": "sentence",
+   "paragraph": 2,
+   "text": "Baba gave his sanction to the work."
+  },
+  {
+   "id": "3.3",
+   "kind": "closing",
+   "paragraph": 3,
+   "text": "Bow to Shri Sai -- Peace be to all"
+  }
+ ],
+ "about": "nothing heard: every unit dark, from 0"
+}

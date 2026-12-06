@@ -1,0 +1,33 @@
+{
+ "key": "15",
+ "order": 1,
+ "title": "Narada Kirtan",
+ "chapter_line": "Chapter XV",
+ "units": [
+  {
+   "id": "15.1",
+   "kind": "title",
+   "paragraph": 1,
+   "text": "Chapter XV"
+  },
+  {
+   "id": "15.2",
+   "kind": "sentence",
+   "paragraph": 2,
+   "text": "Baba liked the Kirtan of Narada, sung with devotion."
+  },
+  {
+   "id": "15.3",
+   "kind": "sentence",
+   "paragraph": 2,
+   "text": "Cholkar, a poor clerk, made a vow to offer sugar to Baba."
+  },
+  {
+   "id": "15.4",
+   "kind": "closing",
+   "paragraph": 3,
+   "text": "Bow to Shri Sai -- Peace be to all"
+  }
+ ],
+ "about": "a reader's own prayer before the chapter: free words before the first unit; the chapter line starts at the spoken book name, not in the prayer"
+}

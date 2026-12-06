@@ -1,0 +1,7 @@
+en-US audio.wav: Chapter 25th.
+   timings: Chapter@0.50-0.94 25th.@0.97-1.32 On the second day Damu Anna of Ahmednagar came with twenty five mangoes.
+   timings: On@2.36-2.57 the@2.61-2.86 second@2.90-3.29 day@3.33-3.59 Damu@3.63-3.93 Anna@3.97-4.27 of@4.31-4.52 Ahmednagar@4.56-5.13 came@5.17-5.47 with@5.51-5.81 twenty@5.85-6.24 five@6.28-6.58 mangoes.@6.62-7.10 He was the 1st of 3 brothers and the 2nd son was born in 1909.
+   timings: He@7.94-8.15 was@8.19-8.44 the@8.48-8.74 1st@8.78-9.03 of@9.07-9.28 3@9.32-9.49 brothers@9.53-10.01 and@10.05-10.30 the@10.34-10.60 2nd@10.64-10.89 son@10.93-11.19 was@11.23-11.48 born@11.52-11.82 in@11.86-12.07 1909.@12.11-12.46 One. Rupees twenty five then was a large sum.
+   timings: One.@13.30-13.60 Rupees@13.64-14.03 twenty@14.07-14.46 five@14.50-14.80 then@14.84-15.14 was@15.18-15.43 a@15.47-15.64 large@15.68-16.02 sum.@16.06-16.36 Baba ate the mangoes quickly.
+   timings: Baba@17.20-17.29 ate@17.31-17.38 the@17.40-17.47 mangoes@17.48-17.61 quickly.@17.63-17.77 Bow to Shri Sai, peace be to all.
+   timings: Bow@21.78-22.04 to@22.08-22.29 Shri@22.33-22.63 Sai,@22.67-22.97 peace@23.01-23.35 be@23.39-23.60 to@23.64-23.85 all.@23.89-24.19

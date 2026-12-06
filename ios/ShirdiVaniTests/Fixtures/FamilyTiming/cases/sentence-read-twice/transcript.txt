@@ -1,0 +1,8 @@
+en-US audio.wav: Chapter twenty.
+   timings: Chapter@0.50-0.94 twenty.@0.97-1.41 Das Ganu could not understand one verse of the Isha Upanishad.
+   timings: Das@2.45-2.71 Ganu@2.75-3.04 could@3.08-3.43 not@3.47-3.72 understand@3.76-4.33 one@4.38-4.63 verse@4.67-5.01 of@5.05-5.26 the@5.30-5.56 Isha@5.60-5.90 Upanishad.@5.94-6.51 Baba said that the maid servant of Kakasaheb would
+   timings: Baba@7.35-7.65 said@7.69-7.99 that@8.03-8.33 the@8.37-8.62 maid@8.66-8.96 servant@9.00-9.44 of@9.48-9.69 Kakasaheb@9.73-10.25 would@10.29-10.64 Baba said that the maid servant of Kakasaheb would solve his difficulty.
+   timings: Baba@12.18-12.48 said@12.52-12.82 that@12.86-13.16 the@13.20-13.45 maid@13.49-13.79 servant@13.83-14.27 of@14.31-14.52 Kakasaheb@14.56-15.08 would@15.12-15.47 solve@15.51-15.85 his@15.89-16.15 difficulty.@16.19-16.80 Das Ganu went to Vile Parle,
+   timings: Das@17.54-17.80 Ganu@17.84-18.14 went@18.18-18.48 to@18.52-18.73 Vile@18.77-19.07 Parle,@19.11-19.50 and heard her sing.
+   timings: and@29.04-29.29 heard@29.34-29.68 her@29.72-29.98 sing.@30.02-30.36 Bow to Shri Sai, peace be to all.
+   timings: Bow@31.40-31.66 to@31.70-31.91 Shri@31.95-32.25 Sai,@32.29-32.59 peace@32.63-32.97 be@33.01-33.22 to@33.26-33.47 all.@33.51-33.81

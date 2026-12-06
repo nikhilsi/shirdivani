@@ -1,0 +1,43 @@
+{
+ "voice": "family",
+ "chapter": "9",
+ "audio": "family/9.m4a",
+ "text": "cc6bcbf523c7a782",
+ "units": 5,
+ "passed": 4,
+ "pass_rate": 0.8,
+ "timings": [
+  {
+   "id": "9.1",
+   "start": 0.5,
+   "end": 1.62,
+   "passed": true
+  },
+  {
+   "id": "9.2",
+   "start": 1.62,
+   "end": 2.36,
+   "passed": false
+  },
+  {
+   "id": "9.3",
+   "start": 2.36,
+   "end": 6.63,
+   "passed": true,
+   "words": [2.7, 3.04, 3.33, 3.63, 3.88, 4.26, 4.56, 4.81, 5.15, 5.4, 5.69, 5.99]
+  },
+  {
+   "id": "9.4",
+   "start": 11.85,
+   "end": 15.68,
+   "passed": true,
+   "words": [12.14, 12.53, 12.87, 13.21, 13.41, 13.8, 14.05, 14.34]
+  },
+  {
+   "id": "9.5",
+   "start": 15.68,
+   "end": 18.39,
+   "passed": true
+  }
+ ]
+}

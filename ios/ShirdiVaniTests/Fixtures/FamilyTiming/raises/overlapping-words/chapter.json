@@ -1,0 +1,34 @@
+{
+ "key": "5",
+ "order": 1,
+ "title": "Overlapping Words",
+ "chapter_line": "Chapter V",
+ "units": [
+  {
+   "id": "5.1",
+   "kind": "title",
+   "paragraph": 1,
+   "text": "Chapter V"
+  },
+  {
+   "id": "5.2",
+   "kind": "sentence",
+   "paragraph": 2,
+   "text": "He gave the poor twenty"
+  },
+  {
+   "id": "5.3",
+   "kind": "sentence",
+   "paragraph": 2,
+   "text": "Nine zero coins were left in his bag."
+  },
+  {
+   "id": "5.4",
+   "kind": "closing",
+   "paragraph": 3,
+   "text": "Bow to Shri Sai -- Peace be to all"
+  }
+ ],
+ "about": "one heard 25,000 is three words at the same time; the unit after the lit one ending on its first word starts unmatched on its last, every pause before it negative, and the Python's min() over no candidates raises ValueError (5.3)",
+ "raises": "ValueError: min() iterable argument is empty"
+}

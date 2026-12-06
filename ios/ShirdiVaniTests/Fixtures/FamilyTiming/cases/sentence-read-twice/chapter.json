@@ -1,0 +1,39 @@
+{
+ "key": "20",
+ "order": 1,
+ "title": "The Maid's Song",
+ "chapter_line": "Chapter XX",
+ "units": [
+  {
+   "id": "20.1",
+   "kind": "title",
+   "paragraph": 1,
+   "text": "Chapter XX"
+  },
+  {
+   "id": "20.2",
+   "kind": "sentence",
+   "paragraph": 2,
+   "text": "Das Ganu could not understand one verse of the Isha Upanishad."
+  },
+  {
+   "id": "20.3",
+   "kind": "sentence",
+   "paragraph": 2,
+   "text": "Baba said that the maid servant of Kakasaheb would solve his difficulty."
+  },
+  {
+   "id": "20.4",
+   "kind": "sentence",
+   "paragraph": 2,
+   "text": "Das Ganu went to Vile Parle and heard her sing."
+  },
+  {
+   "id": "20.5",
+   "kind": "closing",
+   "paragraph": 3,
+   "text": "Bow to Shri Sai -- Peace be to all"
+  }
+ ],
+ "about": "a sentence started, then read again whole; and a sentence broken by a long pause, its good words in two clusters more than 8 s apart"
+}

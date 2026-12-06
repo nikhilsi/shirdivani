@@ -1,0 +1,5 @@
+en-US audio.wav: Shree Sai Sat charitra chapter II.
+   timings: Shree@0.50-0.84 Sai@0.89-1.14 Sat@1.18-1.44 charitra@1.47-1.95 chapter@1.99-2.43 II.@2.47-2.72 The Work.
+   timings: The@3.76-4.02 Work.@4.06-4.40 Hemadpant began to write the Sat charitra.
+   timings: Hemadpant@5.44-5.97 began@6.01-6.35 to@6.39-6.60 write@6.64-6.99 the@7.03-7.28 Sat@7.32-7.58 charitra.@7.62-8.14 Bow to Shri Sai, peace be to all.
+   timings: Bow@9.18-9.44 to@9.48-9.69 Shri@9.73-10.03 Sai,@10.07-10.37 peace@10.41-10.75 be@10.79-11.00 to@11.04-11.25 all.@11.29-11.59

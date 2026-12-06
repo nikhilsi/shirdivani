@@ -1,0 +1,29 @@
+{
+ "voice": "family",
+ "chapter": "3",
+ "audio": "family/3.m4a",
+ "text": "73f630fb770ec54b",
+ "units": 3,
+ "passed": 0,
+ "pass_rate": 0.0,
+ "timings": [
+  {
+   "id": "3.1",
+   "start": 0.0,
+   "end": 0.0,
+   "passed": false
+  },
+  {
+   "id": "3.2",
+   "start": 0.0,
+   "end": 0.0,
+   "passed": false
+  },
+  {
+   "id": "3.3",
+   "start": 0.0,
+   "end": 0.0,
+   "passed": false
+  }
+ ]
+}

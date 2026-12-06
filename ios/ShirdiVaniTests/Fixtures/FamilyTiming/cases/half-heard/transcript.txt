@@ -1,0 +1,6 @@
+en-US audio.wav: Chapter thirty three.
+   timings: Chapter@0.50-0.94 thirty@0.97-1.36 three.@1.41-1.79 Baba sat zoo fog hm the bog and watched um dove come.
+   timings: Baba@2.83-3.13 sat@3.17-3.43 zoo@3.47-3.72 fog@3.76-4.02 hm@4.06-4.27 the@4.31-4.56 bog@4.60-4.86 and@4.90-5.15 watched@5.19-5.63 um@5.67-5.88 dove@5.92-6.22 come.@6.26-6.60 Gem pea rows walked fob vat floor of nub mosque bed hooked lout pat the grain.
+   timings: Gem@7.64-7.90 pea@7.94-8.19 rows@8.23-8.54 walked@8.57-8.96 fob@9.00-9.26 vat@9.30-9.55 floor@9.59-9.94 of@9.98-10.19 nub@10.23-10.48 mosque@10.52-10.91 bed@10.95-11.21 hooked@11.25-11.64 lout@11.68-11.98 pat@12.02-12.27 the@12.31-12.57 grain.@12.61-13.00 Baba ate the mangoes quickly.
+   timings: Baba@14.04-14.10 ate@14.11-14.16 the@14.17-14.22 mangoes@14.23-14.31 quickly.@14.32-14.42 Bow to Shri Sai, peace be to all.
+   timings: Bow@18.42-18.68 to@18.72-18.93 Shri@18.97-19.27 Sai,@19.31-19.61 peace@19.65-19.99 be@20.04-20.25 to@20.29-20.50 all.@20.54-20.84

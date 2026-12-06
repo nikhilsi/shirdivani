@@ -1,0 +1,36 @@
+{
+ "voice": "family",
+ "chapter": "40",
+ "audio": "family/40.m4a",
+ "text": "926fd378f6a6afb4",
+ "units": 4,
+ "passed": 2,
+ "pass_rate": 0.5,
+ "timings": [
+  {
+   "id": "40.1",
+   "start": 0.0,
+   "end": 0.6,
+   "passed": false
+  },
+  {
+   "id": "40.2",
+   "start": 0.6,
+   "end": 194.41,
+   "passed": false
+  },
+  {
+   "id": "40.3",
+   "start": 194.41,
+   "end": 198.18,
+   "passed": true,
+   "words": [194.75, 195.09, 195.43, 195.68, 196.07, 196.5, 196.75]
+  },
+  {
+   "id": "40.4",
+   "start": 198.18,
+   "end": 200.89,
+   "passed": true
+  }
+ ]
+}

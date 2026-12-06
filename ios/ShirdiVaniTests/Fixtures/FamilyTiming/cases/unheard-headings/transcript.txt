@@ -1,0 +1,8 @@
+en-US audio.wav: Chapter seven.
+   timings: Chapter@0.50-0.94 seven.@0.97-1.36 Baba lived in the old mosque for many years.
+   timings: Baba@2.41-2.71 lived@2.75-3.09 in@3.13-3.34 the@3.38-3.63 old@3.67-3.93 mosque@3.97-4.36 for@4.40-4.65 many@4.69-4.99 years.@5.03-5.42 Kakasaheb came to Shirdi in the year 1909 after he hurt his leg in London.
+   timings: Kakasaheb@6.86-7.39 came@7.43-7.73 to@7.77-7.98 Shirdi@8.02-8.41 in@8.45-8.66 the@8.70-8.95 year@8.99-9.29 1909@9.33-9.63 after@9.67-10.02 he@10.06-10.27 hurt@10.31-10.61 his@10.65-10.90 leg@10.94-11.20 in@11.24-11.45 London.@11.49-11.92 ramayana
+   timings: ramayana@13.56-14.04 the saint came from Pune that very day.
+   timings: the@15.28-15.54 saint@15.58-15.92 came@15.96-16.26 from@16.30-16.60 Pune@16.64-16.94 that@16.98-17.28 very@17.32-17.62 day.@17.66-17.96 Baba welcomed him.
+   timings: Baba@18.60-18.90 welcomed@18.94-19.42 him.@19.46-19.76 Bow to Shri Sai, peace be to all.
+   timings: Bow@20.80-21.06 to@21.10-21.31 Shri@21.35-21.65 Sai,@21.69-21.99 peace@22.03-22.37 be@22.41-22.62 to@22.66-22.88 all.@22.91-23.21

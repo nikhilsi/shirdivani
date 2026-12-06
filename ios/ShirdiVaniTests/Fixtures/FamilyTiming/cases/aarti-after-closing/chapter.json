@@ -1,0 +1,43 @@
+{
+ "key": "12",
+ "order": 1,
+ "title": "Devotees at Shirdi",
+ "chapter_line": "Chapter XII",
+ "units": [
+  {
+   "id": "12.1",
+   "kind": "title",
+   "paragraph": 1,
+   "text": "Chapter XII"
+  },
+  {
+   "id": "12.2",
+   "kind": "summary",
+   "paragraph": 2,
+   "text": "Baba's Leelas -- Devotees at Shirdi",
+   "parts": [
+    "Baba's Leelas",
+    "Devotees at Shirdi"
+   ]
+  },
+  {
+   "id": "12.3",
+   "kind": "sentence",
+   "paragraph": 3,
+   "text": "Let us now see how Baba received the devotees who came to Shirdi."
+  },
+  {
+   "id": "12.4",
+   "kind": "sentence",
+   "paragraph": 3,
+   "text": "He gave each of them Udi, and sent them home with his blessings."
+  },
+  {
+   "id": "12.5",
+   "kind": "closing",
+   "paragraph": 4,
+   "text": "Bow to Shri Sai -- Peace be to all"
+  }
+ ],
+ "about": "the book name before the chapter line; the closing line ends just after its last good word, not at the end of an aarti read after it"
+}

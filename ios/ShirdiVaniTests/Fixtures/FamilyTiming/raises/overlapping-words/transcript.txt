@@ -1,0 +1,2 @@
+en-US audio.wav: Chapter five. He gave the poor 25,000 coins were left in his bag.
+   timings: Chapter@0.50-0.90 five.@0.95-1.30 He@2.00-2.20 gave@2.25-2.50 the@2.55-2.70 poor@2.75-3.10 25,000@3.20-4.10 coins@4.20-4.60 were@4.65-4.85 left@4.90-5.20 in@5.25-5.40 his@5.45-5.65 bag.@5.70-6.10 Bow@7.00-7.20 to@7.25-7.35 Shri@7.40-7.70 Sai,@7.75-8.00 peace@8.10-8.40 be@8.45-8.55 to@8.60-8.70 all.@8.75-9.10
