@@ -1,17 +1,17 @@
 {
  "voices": {
   "saianand": {
-   "lit_units": 5796,
-   "lit_sentences_and_notes": 5403,
-   "with_word_times": 5382,
-   "share": 0.9961,
+   "lit_units": 5589,
+   "lit_sentences_and_notes": 5217,
+   "with_word_times": 5196,
+   "share": 0.996,
    "too_few_words_heard": 17,
    "too_short_for_its_words": 0,
    "one_word": 4,
-   "words_2_to_n": 90838,
-   "placed_from_hearing": 86135,
-   "bracket_words": 1837,
-   "bracket_words_heard": 1540
+   "words_2_to_n": 86794,
+   "placed_from_hearing": 82393,
+   "bracket_words": 1739,
+   "bracket_words_heard": 1458
   },
   "avani": {
    "lit_units": 5927,
@@ -91,8 +91,8 @@
   ]
  },
  "total": {
-  "lit_sentences_and_notes": 33146,
-  "with_word_times": 32979,
-  "share": 0.995
+  "lit_sentences_and_notes": 32960,
+  "with_word_times": 32793,
+  "share": 0.9949
  }
 }

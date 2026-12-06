@@ -105,6 +105,22 @@ nonisolated enum PlaybackLogic {
         entryIndex(at: time, in: entries).map { entries[$0].id }
     }
 
+    /// What the player tells the reader at `time` (NowReading): the unit lit, the unit playing and the word.
+    struct ReadingNow: Equatable {
+        var unit: String?
+        var playing: String?
+        var word: LitWord?
+    }
+
+    /// The unit lit, the unit playing and the word at `time`; nothing at all once the play has finished, until it
+    /// plays again. The end of a play puts the clock back to 0, where a recording whose first unit starts at 0.0
+    /// (ten of Nergish's chapters) would light its title again (#716 and #717 review, aside).
+    static func readingNow(at time: Double, in entries: [TimingEntry], finished: Bool) -> ReadingNow {
+        guard !finished else { return ReadingNow() }
+        return ReadingNow(unit: litUnit(at: time, in: entries), playing: playingUnit(at: time, in: entries),
+                          word: litWord(at: time, in: entries))
+    }
+
     /// Where to start for a unit (tap to play, opening at a place): its own start when it's lit, else the next lit
     /// unit's, else its own estimated start. Nil when the unit isn't in the chapter.
     static func startTime(fromUnit id: String, in entries: [TimingEntry]) -> Double? {

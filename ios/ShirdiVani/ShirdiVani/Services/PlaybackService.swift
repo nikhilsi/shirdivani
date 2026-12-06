@@ -523,21 +523,22 @@ final class PlaybackService {
         lastSaved = Date()
     }
 
+    /// Moves the clock and tells the reader what's read there. After the play has finished nothing is lit or
+    /// playing until it plays again (PlaybackLogic.readingNow): Play from the lock screen rebuilds the item at 0
+    /// before it clears `finished`, and the first tick after lights the unit.
     private func setTime(_ seconds: Double) {
         time = seconds
-        let unit = PlaybackLogic.litUnit(at: seconds, in: entries)
-        if unit != litUnit { litUnit = unit }
-        let playing = PlaybackLogic.playingUnit(at: seconds, in: entries)
+        let reading = PlaybackLogic.readingNow(at: seconds, in: entries, finished: finished)
+        if reading.unit != litUnit { litUnit = reading.unit }
         let key = now?.key
         if nowReading.loadedChapter != key { nowReading.loadedChapter = key }
-        if nowReading.chapter != key || nowReading.unit != unit || nowReading.playing != playing {
+        if nowReading.chapter != key || nowReading.unit != reading.unit || nowReading.playing != reading.playing {
             nowReading.chapter = key
-            nowReading.unit = unit
-            nowReading.playing = playing
+            nowReading.unit = reading.unit
+            nowReading.playing = reading.playing
         }
         // The word being read (#716): published only when it changes, so the lit paragraph redraws per word.
-        let word = PlaybackLogic.litWord(at: seconds, in: entries)
-        if nowReading.word != word { nowReading.word = word }
+        if nowReading.word != reading.word { nowReading.word = reading.word }
     }
 
     // MARK: Observing the player

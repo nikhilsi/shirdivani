@@ -127,7 +127,9 @@ class AppSettings {
         fontSize = min(max(saved > 0 ? saved : defaultFontSize, Self.fontSizeRange.lowerBound), Self.fontSizeRange.upperBound)
         continuePlace = defaults.data(forKey: "continuePlace").flatMap { try? JSONDecoder().decode(ContinuePlace.self, from: $0) }
         voice = defaults.string(forKey: "voice")
-        highlightWords = defaults.object(forKey: "highlightWords") as? Bool ?? true
+        // bool(forKey:) also reads "-highlightWords NO", which arrives as a string; "as? Bool" ignored it (#716
+        // and #717 review, finding 6). Unset means on.
+        highlightWords = defaults.object(forKey: "highlightWords") != nil ? defaults.bool(forKey: "highlightWords") : true
         parayanPlaces = defaults.data(forKey: "parayanPlaces")
             .flatMap { try? JSONDecoder().decode([String: ContinuePlace].self, from: $0) } ?? [:]
         parayan = defaults.data(forKey: "parayan").flatMap { try? JSONDecoder().decode(Parayan.self, from: $0) }

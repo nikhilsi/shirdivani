@@ -220,7 +220,6 @@ nonisolated enum ReaderLogic {
         unit.kind == .title || unit.kind == .summary ? nil : firstWords(unit.text)
     }
 
-    /// The first words of a unit, for the Continue banner (spec 3.1).
     // MARK: Words (#716)
 
     /// A unit's words, where they sit in its text: the whitespace-separated pieces with a letter or a digit in
@@ -240,6 +239,7 @@ nonisolated enum ReaderLogic {
         return out
     }
 
+    /// The first words of a unit, for the Continue banner (spec 3.1).
     static func firstWords(_ text: String, count: Int = 8) -> String {
         let words = text.split(separator: " ")
         return words.count <= count ? text : words.prefix(count).joined(separator: " ") + "\u{2026}"

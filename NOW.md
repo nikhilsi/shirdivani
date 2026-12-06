@@ -24,8 +24,8 @@ Version 1 (English) has every planned feature and runs on Nikhil's iPhone as "Sh
 
 ## From AmritBani (Nikhil, Dec 5: "Yes to all 1-4")
 
-- #717 Follow off stops the highlight too; Follow on jumps back: built Dec 5 (973726b).
-- #716 the word being read lights inside the lit sentence, with Settings' Highlight each word: built Dec 5. Word times on 99.5% of lit sentences across the six voices (spec 4.3).
+- #717 Follow off stops the highlight too; Follow on jumps back: built Dec 5 (973726b), reviewed and fixed Dec 5 ([review](docs/reviews/2026-12-05-word-highlight-review.md), with #716).
+- #716 the word being read lights inside the lit sentence, with Settings' Highlight each word: built Dec 5 (73f20c7), reviewed and fixed Dec 5 (same review). Word times on 99.5% of lit sentences across the six voices (spec 4.3).
 - #718 search the book by its words, from a search bar on Home: built Dec 5 (spec 3.1). "Shama snake" finds the four units of chapter XXIII's snake-bite story.
 - #694 family voices (record someone reading, timed on the phone): after search, with its own spec.
 - Each gets an independent review, then a phone check on Nikhil's iPhone.
@@ -35,7 +35,8 @@ Version 1 (English) has every planned feature and runs on Nikhil's iPhone as "Sh
 1. Phone round 1. Open `~/Downloads/shirdivani-phone-test-round-1.html` in Nikhil's browser (`open ~/Downloads/shirdivani-phone-test-round-1.html`). The page has 14 cards, T1 to T14, built from [docs/phone-tests/round-1.json](docs/phone-tests/round-1.json). He works through them on his phone, then pastes his answers. Record them in [docs/phone-tests/results.md](docs/phone-tests/results.md), fix what fails, and re-test only what changed in round 2.
 2. The app text read-through. First cut the hedging lines in [docs/app-text-for-review.md](docs/app-text-for-review.md): A3's "Every change is listed in ShirdiVani's public code." and A7's "It is in the public domain." (Nikhil, Dec 1: such lines "feel like CYA"). Then send him the whole text as one page.
 3. CarPlay: try the Simulator's CarPlay screen (I/O, External Displays, CarPlay) with a chapter playing. The app uses AmritBani's Now Playing code, so one check covers both apps. No car trip needed (Nikhil, Dec 1).
-4. Step 11: the breaker pass (an independent review of the whole app), the phone walk, then TestFlight.
+4. Word highlight on Nikhil's iPhone 15 Pro, before choosing a faster drawing ([review](docs/reviews/2026-12-05-word-highlight-review.md), finding 1): Instruments' Animation Hitches at 1x and 2x in chapter 26's long paragraph (26.35 to 26.79) while scrolling. If it hitches, the planned fix is an iOS 18+ TextRenderer path; iOS 17 keeps today's. In the same session, check that VoiceOver's links rotor lists a lit sentence once, as the Simulator's accessibility tree does (finding 10).
+5. Step 11: the breaker pass (an independent review of the whole app), the phone walk, then TestFlight.
    - Use a public link, as for AmritBani, so Nikhil can share it without adding emails.
    - Apple reviews the first public build.
    - Draft the tester texts for his OK in `appstore/metadata/`, as AmritBani has them: the beta description, what to test, and the message with the link.

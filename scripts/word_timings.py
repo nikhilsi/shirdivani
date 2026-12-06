@@ -37,7 +37,10 @@ How a unit's words are timed:
 
 Writes, committed: the timing files (each through a temporary file, so a stopped run never leaves half a
 file; every transcript is checked for before anything is written; running it again gives the same files),
-and data/timings/words.json, the counts per voice.
+and data/timings/words.json, the counts per voice. Every timing file gets word times, but the counts cover only
+the recordings the app plays (the audio catalog's readings), so they match the validator's: Sai Anand's
+chapters 6, 8 and 20 are left out and play in Avani's voice (#716 and #717 review, nit 3, as AmritBani's word
+highlight review, nit 8).
 
 Order after a text change: time_readings.py (which writes entries without words), then this, then
 build_app_data.py, which copies the files into the app.
@@ -63,6 +66,7 @@ APP = tr.APP
 TRANSCRIPTS = tr.TRANSCRIPTS
 TIMINGS = tr.TIMINGS
 REPORT = TIMINGS / "words.json"
+CATALOG = REPO / "data/audio/catalog.json"
 VOICES = ("saianand", "avani", "nergish", "deodhar", "omsai", "surekha")
 KINDS = ("sentence", "note")   # drawn as flowing text, word by word
 
@@ -289,11 +293,13 @@ def main():
     missing = [f"{v}/{k}" for v, k in jobs if not (TRANSCRIPTS / v / f"{k}.txt").exists()]
     if missing:
         raise SystemExit("missing transcripts: " + ", ".join(missing))
+    shipped = {v["id"]: set(v["readings"]) for v in json.loads(CATALOG.read_text())["voices"]}
     report = json.loads(REPORT.read_text()) if REPORT.exists() else {}
     report.setdefault("voices", {})
     for v in voices:
         stats = new_stats()
-        docs = [time_chapter(v, k, stats) for vv, k in jobs if vv == v]
+        # A recording the app doesn't play is timed too, but left out of the counts.
+        docs = [time_chapter(v, k, stats if k in shipped.get(v, ()) else new_stats()) for vv, k in jobs if vv == v]
         if not check:
             for path, doc in docs:
                 write(path, doc)

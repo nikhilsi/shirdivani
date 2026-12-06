@@ -12,7 +12,8 @@ import SwiftUI
 ///   new word redraws that piece, not the chapter.
 /// - Follow keeps the highlighted unit in view. It jumps instead of gliding under Reduce Motion. Follow off stops
 ///   the highlight too, not only the page moving; turning it back on goes straight to the sentence being read, into
-///   the chapter the play has moved on to if it left this one meanwhile (AmritBani #712; #717).
+///   the chapter the play has moved on to if it left this one meanwhile (AmritBani #712; #717). Opening the chapter
+///   playing still goes to where it's at, with nothing lit.
 /// - When the player sets a "play from here" hook, every sentence is a link to itself, so a tap gives its ID.
 /// - Reading without audio moves the Continue place, when leaving the chapter or the app: the first unit at or
 ///   below the top of the reading area. A chapter opened at the Continue place scrolls to it.
@@ -87,6 +88,12 @@ struct ChapterView: View {
     /// The unit playing in this chapter, lit or not: Follow keeps it in view (player review finding 7). The
     /// highlight still comes only from `lit`.
     private var followUnit: String? { nowReading.chapter == shown ? (nowReading.playing ?? nowReading.unit) : nil }
+    /// The recording's first unit, while this chapter's play is loaded and nothing plays yet: Om Sai's own prayer
+    /// runs 40 s into chapter 8 before its title. Follow turned on then goes there, as AmritBani's does (its #712
+    /// review, finding 2; this app's #716 and #717 review, finding 4). Nil once the play has ended.
+    private var firstTimedUnit: String? {
+        playback.now?.key == shown && !playback.finished ? playback.entries.first?.id : nil
+    }
     /// The play loaded is this screen's own: this chapter, this screen's place, not finished (parayan review
     /// finding 1). A Continue play paused in a chapter isn't a parayan day's play of it, nor the reverse.
     private var isLoaded: Bool { ownsPlays && playback.isLoaded(shown, target: placeTarget) }
@@ -208,8 +215,12 @@ struct ChapterView: View {
                 }
             }
             .onAppear { open(proxy, chapter: chapter, blocks: blocks) }
-            .onChange(of: followUnit) { _, id in if followsPlay { keepInView(proxy, blocks: blocks, unit: id, animated: true) } }
-            .onChange(of: follow) { _, on in if on, followsPlay { keepInView(proxy, blocks: blocks, unit: followUnit, animated: true) } }
+            .onChange(of: followUnit) { _, id in
+                if follow, followsPlay { keepInView(proxy, blocks: blocks, unit: id, animated: true) }
+            }
+            .onChange(of: follow) { _, on in
+                if on, followsPlay { keepInView(proxy, blocks: blocks, unit: followUnit ?? firstTimedUnit, animated: true) }
+            }
             .onDisappear { savePlace(chapter: chapter, blocks: blocks) }
             .onChange(of: scenePhase) { _, phase in
                 if phase != .active { savePlace(chapter: chapter, blocks: blocks) }
@@ -348,8 +359,10 @@ struct ChapterView: View {
 
     // MARK: Scrolling and the place
 
+    /// Scrolls the unit into view. The callers decide when: Follow on for the play moving, and once on opening even
+    /// with Follow off (`open`).
     private func keepInView(_ proxy: ScrollViewProxy, blocks: [ReaderBlock], unit: String?, animated: Bool) {
-        guard follow, let unit, let block = ReaderLogic.block(of: unit, in: blocks) else { return }
+        guard let unit, let block = ReaderLogic.block(of: unit, in: blocks) else { return }
         let anchor = scrollAnchor(unit, in: block, target: 1.0 / 3)
         withAnimation(animated && !reduceMotion ? .easeInOut(duration: 0.35) : nil) {
             proxy.scrollTo(block.index, anchor: anchor)
@@ -373,6 +386,9 @@ struct ChapterView: View {
         opening = true
         // A random passage's paragraph, when it's in this chapter (not in the next one the screen followed into).
         // With Follow on, Follow finds it (it's the unit playing at first), and keeps finding the unit playing later.
+        // A chapter whose play is loaded opens at the unit playing even with Follow off, with nothing lit: opening
+        // shows where it's at, which is also the saved place, as in AmritBani (its #712 review, nit 5; this app's
+        // #716 and #717 review, finding 2).
         let passage = startUnit.flatMap { u in chapter.units.contains { $0.id == u } ? u : nil }
         if followUnit != nil, (follow && followsPlay) || passage == nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.settle) {

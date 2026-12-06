@@ -79,6 +79,22 @@ final class PlaybackLogicTests: XCTestCase {
         XCTAssertEqual(PlaybackLogic.playingUnit(at: 12, in: entries), "11.3")
     }
 
+    /// Nergish's chapter 15 starts its title at 0.0. The end of a play puts the clock back to 0: nothing is lit or
+    /// playing there until it plays again (#716 and #717 review, aside). Playing, 0 lights the title as before.
+    func testNothingIsLitAfterAPlayEndsEvenWhenTheFirstUnitStartsAtZero() {
+        let fromZero = [
+            TimingEntry(id: "15.1", start: 0.0, end: 2.22, passed: true),
+            TimingEntry(id: "15.2", start: 2.22, end: 9.0, passed: true, words: [3.0, 5.0]),
+        ]
+        XCTAssertEqual(PlaybackLogic.readingNow(at: 0, in: fromZero, finished: true), .init())
+        XCTAssertEqual(PlaybackLogic.readingNow(at: 4, in: fromZero, finished: true), .init())
+        XCTAssertEqual(PlaybackLogic.readingNow(at: 0, in: fromZero, finished: false), .init(unit: "15.1", playing: "15.1"))
+        XCTAssertEqual(PlaybackLogic.readingNow(at: 4, in: fromZero, finished: false),
+                       .init(unit: "15.2", playing: "15.2", word: .init(unit: "15.2", index: 1, count: 3)))
+        // A dark unit still plays, unlit, as litUnit and playingUnit say.
+        XCTAssertEqual(PlaybackLogic.readingNow(at: 12, in: entries, finished: false), .init(unit: nil, playing: "11.3"))
+    }
+
     func testNoEntriesLightNothing() {
         XCTAssertNil(PlaybackLogic.litUnit(at: 5, in: []))
         XCTAssertNil(PlaybackLogic.startTime(fromUnit: "11.1", in: []))
