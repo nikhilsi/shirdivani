@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import os
 
 /// Recordings kept on the phone (spec 4.2). The first Play streams from R2 and downloads the chapter while it
 /// plays, then the next one. Settings, Downloads keeps a voice's whole book, in the background and over Wi-Fi.
@@ -35,6 +36,12 @@ final class DownloadStore {
     @ObservationIgnored private var starting: [String: Int] = [:]
     /// Tasks that ended or were stopped this run: a stale listing or a late file can't bring them back.
     @ObservationIgnored private var bulkDone: Set<Int> = []
+    /// Bytes received so far by the background tasks running, by task identifier, a few times a second from the
+    /// session's queue (phone test T13). A task's entry goes when it lands, ends or is stopped, and when the queue
+    /// is rebuilt, so a file that landed counts once, from the phone.
+    private var received: [Int: Int] = [:]
+    /// What each voice's row showed last in this download, so the line never goes back.
+    @ObservationIgnored private var shown: [String: Int] = [:]
     /// Whether each file is whole on the phone, checked once.
     @ObservationIgnored private var localKnown: [String: Bool] = [:]
     /// The voices whose whole book was asked for and still has files downloading, with their books' files. Kept
@@ -79,16 +86,26 @@ final class DownloadStore {
     /// Tasks made after the listing was asked for may be missing from it, so they're kept: the Downloads screen
     /// asks for a listing as it opens, and a download started straight away was wiped from the queued list by the
     /// listing that came back after it (step 7 simulator test; AmritBani has the same code).
+    ///
+    /// Bytes received are kept only for the tasks still queued, and a running task's count so far comes with the
+    /// listing, so the row's line is right as soon as the app opens again (phone test T13).
     func refreshQueued() {
         let asked = Set(bulkTasks.keys)
         background.getAllTasks { [weak self] tasks in
             let live = tasks.filter { $0.state == .running || $0.state == .suspended }.compactMap { t in
-                BackgroundDownloads.parse(t.taskDescription).map { (id: t.taskIdentifier, file: $0.file, bytes: $0.bytes) }
+                BackgroundDownloads.parse(t.taskDescription).map {
+                    (id: t.taskIdentifier, file: $0.file, bytes: $0.bytes, received: Int(t.countOfBytesReceived))
+                }
             }
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.bulkTasks = self.bulkTasks.filter { !asked.contains($0.key) }
-                for t in live where !self.bulkDone.contains(t.id) { self.bulkTasks[t.id] = (t.file, t.bytes) }
+                var received = self.received
+                for t in live where !self.bulkDone.contains(t.id) {
+                    self.bulkTasks[t.id] = (t.file, t.bytes)
+                    received[t.id] = max(received[t.id] ?? 0, t.received)
+                }
+                self.received = received.filter { self.bulkTasks[$0.key] != nil }
                 self.listedOnce = true
                 self.publishQueued()
             }
@@ -102,8 +119,38 @@ final class DownloadStore {
         // A request ends when none of its files is downloading: its book landed, or what was left failed.
         if listedOnce {
             let live = requests.filter { !$0.value.isDisjoint(with: files) }
-            if live.count != requests.count { requests = live }
+            if live.count != requests.count {
+                requests = live
+                shown = shown.filter { live[$0.key] != nil }
+            }
         }
+    }
+
+    /// What `voice`'s row shows as downloaded while its book downloads: its files on the phone and the bytes
+    /// received so far for the rest, never less than the row showed last in this download (DownloadProgress).
+    func bytesDownloaded(voice: String, files: [AudioFile]) -> Int {
+        let stored = Set(files.filter { localURL(for: $0) != nil }.map(\.file))
+        let bytes = DownloadProgress.bytes(book: files, stored: stored, tasks: bulkTasks.mapValues(\.file),
+                                           received: received, shown: shown[voice] ?? 0)
+        shown[voice] = bytes
+        return bytes
+    }
+
+    /// Bytes received so far by the tasks running, from the session's queue. Only tasks still queued are kept: a
+    /// stopped task can report once more before its cancel reaches the session.
+    fileprivate func receiving(_ snapshot: [Int: Int]) {
+        var next = received
+        for (task, bytes) in snapshot where bulkTasks[task] != nil {
+            next[task] = max(next[task] ?? 0, bytes)
+        }
+        if next != received { received = next }
+    }
+
+    /// A task's bytes received stop counting: it landed, ended or was stopped.
+    private func forget(_ tasks: some Sequence<Int>) {
+        var next = received
+        tasks.forEach { next[$0] = nil }
+        if next.count != received.count { received = next }
     }
 
     /// A voice's whole book is downloading because that voice asked for it: the row says Downloading and offers
@@ -209,6 +256,7 @@ final class DownloadStore {
             .compactMap { f in f.url(base: baseURL).map { (url: $0, description: BackgroundDownloads.describe(f), file: f.file, bytes: f.bytes) } }
         guard !todo.isEmpty || !book.isDisjoint(with: queued) else { return }
         requests[voice, default: []].formUnion(book)
+        shown[voice] = nil
         let handedOver = Set(todo.map(\.file))
         waiting.removeAll { handedOver.contains($0.file.file) }
         if let active, handedOver.contains(active) { task?.cancel() }     // its completion starts the next one
@@ -239,15 +287,18 @@ final class DownloadStore {
     func stop(voice: String) {
         let files = SharedDownloads.toStop(voice, requests: requests)
         requests[voice] = nil
+        shown[voice] = nil
         stopAll(files)
     }
 
     /// Stop queued downloads of these files. A file that lands afterward is dropped.
     private func stopAll(_ ids: Set<String>) {
-        for (task, info) in bulkTasks where ids.contains(info.file) {
+        let stopping = bulkTasks.filter { ids.contains($0.value.file) }.keys
+        for task in stopping {
             bulkDone.insert(task)
             bulkTasks[task] = nil
         }
+        forget(stopping)
         ids.forEach { starting[$0] = nil }
         publishQueued()
         background.getAllTasks { [weak self] tasks in
@@ -261,6 +312,7 @@ final class DownloadStore {
     /// Remove `voice`'s book: delete `files`, the ones of it no other voice needs (SharedDownloads.toRemove).
     func remove(voice: String, files: Set<String>) {
         requests[voice] = nil
+        shown[voice] = nil
         stopAll(files)
         files.forEach {
             try? FileManager.default.removeItem(at: root.appendingPathComponent($0))
@@ -298,6 +350,7 @@ final class DownloadStore {
                 guard let self else { return }
                 self.bulkDone.formUnion(stopped)
                 stopped.forEach { self.bulkTasks[$0] = nil }
+                self.forget(stopped)
                 self.publishQueued()
             }
         }
@@ -312,6 +365,7 @@ final class DownloadStore {
     /// A background download finished. The delegate checked it and set it aside (`staged`, nil when it wasn't the
     /// catalog's copy): put it in place when it's still wanted. Runs on the main queue.
     fileprivate func landed(task: Int, file: String, staged: URL?) {
+        forget([task])                  // from now on it counts from the phone, or not at all
         guard !bulkDone.contains(task) else {               // stopped or removed since
             if let staged { try? FileManager.default.removeItem(at: staged) }
             return
@@ -330,6 +384,7 @@ final class DownloadStore {
 
     fileprivate func ended(task: Int) {
         bulkDone.insert(task)
+        forget([task])
         if bulkTasks.removeValue(forKey: task) != nil { publishQueued() }
     }
 
@@ -350,6 +405,14 @@ nonisolated final class BackgroundDownloads: NSObject, URLSessionDownloadDelegat
     /// downloads review, finding 6).
     @MainActor static var eventsFinishedEarly = false
     private weak let store: DownloadStore?
+    /// Bytes received so far by each task running, and when the store last heard (phone test T13). Touched only on
+    /// the session's queue, which runs one call at a time, so the lock is never waited on.
+    private let written = OSAllocatedUnfairLock(initialState: Written())
+
+    nonisolated private struct Written: Sendable {
+        var bytes: [Int: Int] = [:]
+        var sentAt: ContinuousClock.Instant?
+    }
 
     init(store: DownloadStore) {
         self.store = store
@@ -366,14 +429,33 @@ nonisolated final class BackgroundDownloads: NSObject, URLSessionDownloadDelegat
         return (bytes, sha1, file)
     }
 
+    /// A task received more: kept here, and handed to the store at most four times a second, so the Downloads
+    /// screen isn't redrawn for every packet. The store hears in the session's order, so a task's bytes never
+    /// arrive after its file has landed.
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64,
+                    totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
+        let id = downloadTask.taskIdentifier
+        let now = ContinuousClock.now
+        let snapshot: [Int: Int]? = written.withLock { w in
+            w.bytes[id] = Int(totalBytesWritten)
+            if let sent = w.sentAt, now - sent < .milliseconds(250) { return nil }
+            w.sentAt = now
+            return w.bytes
+        }
+        guard let snapshot else { return }
+        let store = store
+        DispatchQueue.main.async { MainActor.assumeIsolated { store?.receiving(snapshot) } }
+    }
+
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
+        let id = downloadTask.taskIdentifier
+        written.withLock { $0.bytes[id] = nil }         // the file counts from the phone now, or not at all
         guard let d = Self.parse(downloadTask.taskDescription) else { return }
         var staged: URL?
         if (downloadTask.response as? HTTPURLResponse)?.statusCode == 200, DownloadStore.isWhole(location, bytes: d.bytes, sha1: d.sha1) {
             let aside = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".m4a")
             if (try? FileManager.default.moveItem(at: location, to: aside)) != nil { staged = aside }
         }
-        let id = downloadTask.taskIdentifier
         let store = store
         let file = d.file
         let ready = staged
@@ -382,6 +464,7 @@ nonisolated final class BackgroundDownloads: NSObject, URLSessionDownloadDelegat
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         let id = task.taskIdentifier
+        written.withLock { $0.bytes[id] = nil }         // finished, failed or stopped
         let store = store
         DispatchQueue.main.async { MainActor.assumeIsolated { store?.ended(task: id) } }
     }

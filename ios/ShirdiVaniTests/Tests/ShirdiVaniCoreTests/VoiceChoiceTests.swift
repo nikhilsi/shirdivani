@@ -118,6 +118,65 @@ final class VoiceChoiceTests: XCTestCase {
         XCTAssertEqual(SharedDownloads.toRemove("avani", books: books, stored: stored, downloading: []), [])
     }
 
+    // MARK: The row's line while a book downloads (phone test T13)
+
+    private func file(_ name: String, _ bytes: Int) -> AudioFile { AudioFile(file: name, seconds: 600, bytes: bytes) }
+
+    func testTheLineCountsWhatsOnThePhoneAndWhatsOnTheWay() {
+        let book = [file("avani/1.m4a", 100), file("avani/2.m4a", 200), file("avani/3.m4a", 300)]
+        let tasks = [1: "avani/2.m4a", 2: "avani/3.m4a"]
+        XCTAssertEqual(DownloadProgress.bytes(book: book, stored: ["avani/1.m4a"], tasks: tasks,
+                                              received: [1: 50, 2: 120], shown: 0), 100 + 50 + 120)
+        // Before anything is received, only the file on the phone counts.
+        XCTAssertEqual(DownloadProgress.bytes(book: book, stored: ["avani/1.m4a"], tasks: tasks, received: [:], shown: 0), 100)
+    }
+
+    /// Sai Anand's book has Avani's chapter VI: one task fetches it for both rows, and each row counts it once.
+    func testASharedFileCountsOnceInEachRow() {
+        let shared = file("avani/6.m4a", 200)
+        let saianand = [file("saianand/1.m4a", 100), shared]
+        let avani = [file("avani/1.m4a", 100), shared]
+        let tasks = [1: "avani/6.m4a", 2: "avani/1.m4a"]
+        let received = [1: 80, 2: 40]
+        XCTAssertEqual(DownloadProgress.bytes(book: saianand, stored: [], tasks: tasks, received: received, shown: 0), 80)
+        XCTAssertEqual(DownloadProgress.bytes(book: avani, stored: [], tasks: tasks, received: received, shown: 0), 80 + 40)
+        // Two tasks for the same file (one listed again after a relaunch): the file counts once, at the most received.
+        XCTAssertEqual(DownloadProgress.bytes(book: avani, stored: [], tasks: [1: "avani/6.m4a", 3: "avani/6.m4a"],
+                                              received: [1: 80, 3: 30], shown: 0), 80)
+    }
+
+    /// A file that landed counts from the phone, even while its task's last report is still on the way.
+    func testAFileThatLandedCountsOnce() {
+        let book = [file("avani/1.m4a", 100), file("avani/2.m4a", 200)]
+        XCTAssertEqual(DownloadProgress.bytes(book: book, stored: ["avani/2.m4a"], tasks: [1: "avani/2.m4a"],
+                                              received: [1: 200], shown: 0), 200)
+        XCTAssertEqual(DownloadProgress.bytes(book: book, stored: ["avani/2.m4a"], tasks: [:], received: [1: 200], shown: 0), 200)
+    }
+
+    /// A stopped task's bytes don't count, and don't carry over to a new task for the same file.
+    func testAStoppedTaskIsDropped() {
+        let book = [file("avani/1.m4a", 300)]
+        XCTAssertEqual(DownloadProgress.bytes(book: book, stored: [], tasks: [:], received: [1: 150], shown: 0), 0)
+        XCTAssertEqual(DownloadProgress.bytes(book: book, stored: [], tasks: [2: "avani/1.m4a"],
+                                              received: [1: 150, 2: 10], shown: 0), 10)
+    }
+
+    func testTheLineNeverGoesPastTheBook() {
+        let book = [file("avani/1.m4a", 100), file("avani/2.m4a", 200)]
+        // A task that received more than its file's size counts the size.
+        XCTAssertEqual(DownloadProgress.bytes(book: book, stored: ["avani/1.m4a"], tasks: [1: "avani/2.m4a"],
+                                              received: [1: 900], shown: 0), 300)
+        XCTAssertEqual(DownloadProgress.bytes(book: book, stored: [], tasks: [:], received: [:], shown: 1_000), 300)
+    }
+
+    /// A file that fails its check loses its bytes received; the line holds at what it showed.
+    func testTheLineNeverGoesBack() {
+        let book = [file("avani/1.m4a", 100), file("avani/2.m4a", 200)]
+        XCTAssertEqual(DownloadProgress.bytes(book: book, stored: ["avani/1.m4a"], tasks: [:], received: [:], shown: 250), 250)
+        XCTAssertEqual(DownloadProgress.bytes(book: book, stored: ["avani/1.m4a"], tasks: [1: "avani/2.m4a"],
+                                              received: [1: 180], shown: 250), 280)
+    }
+
     func testAVoiceWithoutACreditStillDecodes() throws {
         let dec = JSONDecoder(); dec.keyDecodingStrategy = .convertFromSnakeCase
         let c = try dec.decode(VoiceCatalog.self, from: Data(#"{"base_url":"b","default_voice":"a","voices":[{"id":"a","name":"A","readings":{},"credit":"From A's podcast."},{"id":"b","name":"B","readings":{}}]}"#.utf8))

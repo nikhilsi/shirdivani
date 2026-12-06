@@ -115,6 +115,9 @@ struct DownloadsView: View {
         _ = downloads.changes                       // refresh as files land
         let stored = downloads.bytesStored(g.files)
         let waiting = downloads.isDownloading(g.id)
+        // While it downloads, the line counts what's received of the files still coming too: the book's files all
+        // download at once, so few finish until near the end (phone test T13).
+        let received = waiting ? downloads.bytesDownloaded(voice: g.id, files: g.files) : stored
         // At the accessibility sizes the buttons go under the words, so neither squeezes the other: side by side,
         // "Download" broke into "Down-load" and the voice's name into "Founda-tion" at AX-XL (the sweep, #719).
         let layout = typeSize.isAccessibilitySize
@@ -133,11 +136,11 @@ struct DownloadsView: View {
                         .foregroundStyle(theme.secondaryTextColor)
                 }
                 if waiting && !onWiFi {
-                    Text(String(localized: "Waiting for Wi-Fi: \(size(Int64(stored))) of \(size(Int64(g.total)))"))
+                    Text(String(localized: "Waiting for Wi-Fi: \(size(Int64(received))) of \(size(Int64(g.total)))"))
                         .font(.caption)
                         .foregroundStyle(theme.secondaryTextColor)
                 } else if waiting {
-                    Text(String(localized: "Downloading: \(size(Int64(stored))) of \(size(Int64(g.total)))"))
+                    Text(String(localized: "Downloading: \(size(Int64(received))) of \(size(Int64(g.total)))"))
                         .font(.caption)
                         .foregroundStyle(theme.accentColor)
                 } else if stored == g.total {

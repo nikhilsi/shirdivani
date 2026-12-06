@@ -116,6 +116,34 @@ nonisolated enum SharedDownloads {
     }
 }
 
+/// What a voice's row shows while its whole book downloads: the bytes of its files on the phone, and the bytes
+/// received so far for its files still downloading. The background session fetches the book's files all at once,
+/// so few finish until near the end; counting only finished files held the line at 59 MB for a long time on
+/// Nikhil's iPhone (phone test T13).
+nonisolated enum DownloadProgress {
+    /// `book`: the voice's whole book. `stored`: its files whole on the phone. `tasks`: each background task still
+    /// running, by task id, with its file; a task that finished, failed or was stopped isn't in it. `received`:
+    /// bytes received so far, by task id. `shown`: what the row showed last in this download.
+    ///
+    /// Each file counts once: from the phone when it's there, else the most any running task for it has received,
+    /// up to its size; a file two voices' books share counts once in each of their rows. The result is never less
+    /// than `shown`, so the line doesn't go back when a file fails its check, and never more than the book.
+    static func bytes(book: [AudioFile], stored: Set<String>, tasks: [Int: String], received: [Int: Int], shown: Int) -> Int {
+        var onTheWay: [String: Int] = [:]
+        for (id, file) in tasks {
+            onTheWay[file] = max(onTheWay[file] ?? 0, received[id] ?? 0)
+        }
+        var seen = Set<String>()
+        var total = 0
+        var count = 0
+        for f in book where seen.insert(f.file).inserted {
+            total += f.bytes
+            count += stored.contains(f.file) ? f.bytes : min(f.bytes, onTheWay[f.file] ?? 0)
+        }
+        return min(total, max(shown, count))
+    }
+}
+
 /// data/app/timings/<voice>/<key>.json: one entry per unit, in the chapter's order. A unit whose timing failed
 /// its check (spec 4.3) has passed false: it stays dark, and its start is shared out between its lit neighbors.
 nonisolated struct ChapterTimings: Decodable {
