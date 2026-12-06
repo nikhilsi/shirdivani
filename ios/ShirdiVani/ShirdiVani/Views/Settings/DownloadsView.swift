@@ -25,6 +25,7 @@ struct DownloadsView: View {
     /// On cellular or a hotspot, queued downloads wait for Wi-Fi (AmritBani downloads review, finding 7).
     @State private var onWiFi = true
     @State private var monitor: NWPathMonitor?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     fileprivate struct Group: Identifiable {
         let id: String
@@ -114,7 +115,11 @@ struct DownloadsView: View {
         _ = downloads.changes                       // refresh as files land
         let stored = downloads.bytesStored(g.files)
         let waiting = downloads.isDownloading(g.id)
-        return HStack(spacing: 12) {
+        // At the accessibility sizes the buttons go under the words, so neither squeezes the other: side by side,
+        // "Download" broke into "Down-load" and the voice's name into "Founda-tion" at AX-XL (the sweep, #719).
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: g.name)
                     .font(.headline)
@@ -145,21 +150,23 @@ struct DownloadsView: View {
                         .foregroundStyle(theme.secondaryTextColor)
                 }
             }
-            Spacer(minLength: 8)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
             // Each button names its voice for VoiceOver, which otherwise hears six alike (voices review, finding 9).
-            if waiting {
-                rowButton("Stop") { downloads.stop(voice: g.id) }
-                    .accessibilityLabel(String(localized: "Stop downloading \(g.reading)"))
-            } else {
-                if stored < g.total {
-                    rowButton("Download") { start(g) }
-                        .accessibilityLabel(String(localized: "Download \(g.reading)"))
-                }
-                // Only when something would go: files another voice's book still needs stay (finding 1).
-                if !removable(g).isEmpty {
-                    rowButton("Remove") { removing = g }
-                        .foregroundStyle(theme.secondaryTextColor)
-                        .accessibilityLabel(String(localized: "Remove \(g.reading)"))
+            HStack(spacing: 12) {
+                if waiting {
+                    rowButton("Stop") { downloads.stop(voice: g.id) }
+                        .accessibilityLabel(String(localized: "Stop downloading \(g.reading)"))
+                } else {
+                    if stored < g.total {
+                        rowButton("Download") { start(g) }
+                            .accessibilityLabel(String(localized: "Download \(g.reading)"))
+                    }
+                    // Only when something would go: files another voice's book still needs stay (finding 1).
+                    if !removable(g).isEmpty {
+                        rowButton("Remove") { removing = g }
+                            .foregroundStyle(theme.secondaryTextColor)
+                            .accessibilityLabel(String(localized: "Remove \(g.reading)"))
+                    }
                 }
             }
         }
