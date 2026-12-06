@@ -18,6 +18,7 @@ struct SettingsView: View {
                 // #716: Nikhil approved this row's words on Dec 5, 2026.
                 toggleRow(String(localized: "Highlight each word"), detail: String(localized: "While a chapter plays"),
                           isOn: $settings.highlightWords)
+                    .accessibilityIdentifier("settings.highlightWords")     // for the UI tests (#719)
                 divider
                 if let voice = playback.chosenVoice {
                     navRow(String(localized: "Voice"), detail: voice.name, route: .voices)

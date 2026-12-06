@@ -4,12 +4,20 @@ import SwiftUI
 struct ShirdiVaniApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var dataService: DataService
-    @State private var themeManager = ThemeManager()
+    @State private var themeManager: ThemeManager
     @State private var settings: AppSettings
     @State private var nowReading: NowReading
     @State private var playback: PlaybackService
 
     init() {
+        #if DEBUG
+        // Test aid: "-SVFresh YES" starts from a clean slate, with no place, parayan, favorites or settings left by
+        // an earlier UI test (#719). Launch arguments such as "-selectedTheme dusk" still apply.
+        if UserDefaults.standard.bool(forKey: "SVFresh"), let id = Bundle.main.bundleIdentifier {
+            UserDefaults.standard.removePersistentDomain(forName: id)
+        }
+        #endif
+        _themeManager = State(initialValue: ThemeManager())
         let data = DataService()
         let settings = AppSettings()
         let nowReading = NowReading()

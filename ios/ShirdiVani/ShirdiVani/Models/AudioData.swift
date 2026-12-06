@@ -6,7 +6,8 @@ import Foundation
 /// data/app/voices.json: every voice's readings on audio.shirdivani.app (spec 3.3, 4.2), in the order the voice
 /// picker shows them. Sai Anand Foundation's reading is the default and Avani Pandya's the backup (Nikhil, Dec 1).
 nonisolated struct VoiceCatalog: Decodable {
-    let baseUrl: String
+    /// A var only for the "-SVBaseURL" test aid (DataService).
+    var baseUrl: String
     let defaultVoice: String
     /// The voice for a chapter the default lacks. Optional, so a catalog written before it existed still decodes.
     let backupVoice: String?

@@ -1,0 +1,384 @@
+import XCTest
+
+/// Walk-through tests (#719, docs/testing/test-plan.md): they drive the app the way a person does, on the
+/// Simulator or a paired iPhone, and keep a screenshot of each step in the result bundle. Ported from AmritBani's
+/// (#714) where the feature is the same. They use the app's debug launch aids, so they run against the Debug build.
+final class WalkThroughTests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    override func tearDown() {
+        app?.terminate()            // nothing left playing on the Mac or the phone
+    }
+
+    // MARK: Helpers
+
+    /// Launches past onboarding from a clean slate, silent, with any extra launch arguments (TestAids.base).
+    private func launch(_ arguments: [String] = []) {
+        app = XCUIApplication()
+        app.launchArguments = TestAids.base + arguments
+        app.launch()
+    }
+
+    private func keep(_ name: String) { keep(app, name) }
+
+    private func waitUntilGone(_ query: XCUIElementQuery, timeout: TimeInterval) -> Bool {
+        let gone = expectation(for: NSPredicate(format: "count == 0"), evaluatedWith: query)
+        return XCTWaiter().wait(for: [gone], timeout: timeout) == .completed
+    }
+
+    private func waitFor(_ element: XCUIElement, _ format: String, timeout: TimeInterval = 10) -> Bool {
+        let met = expectation(for: NSPredicate(format: format), evaluatedWith: element)
+        return XCTWaiter().wait(for: [met], timeout: timeout) == .completed
+    }
+
+    private var homeButton: XCUIElement { app.navigationBars.buttons["Home"] }
+
+    /// Scrolls the screen up until the element is built and in view: a list builds its rows only as they come
+    /// on screen.
+    @discardableResult
+    private func scrollTo(_ element: XCUIElement, swipes: Int = 8) -> Bool {
+        for _ in 0..<swipes where !(element.exists && element.isHittable) { app.swipeUp() }
+        return element.exists
+    }
+
+    /// Back to the top of a list.
+    private func scrollToTop(swipes: Int = 8) {
+        for _ in 0..<swipes { app.swipeDown() }
+    }
+
+    /// A button in a confirmation dialog, by its words, leaving out the button on the screen with the same words.
+    private func dialogButton(_ label: String, not identifier: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", label, identifier)).firstMatch
+    }
+
+    // MARK: 1. Follow (#717, from AmritBani #712)
+
+    /// Follow on lights the sentence being read; off lights nothing; on again lights it and brings it into view.
+    func testFollowOffStopsTheHighlight() throws {
+        launch(["-SVPlay", "11", "-SVSeek", "60"] + TestAids.localAudio)
+        let follow = app.buttons["player.follow"]
+        XCTAssertTrue(follow.waitForExistence(timeout: 20), "the player shows Follow")
+        if (follow.value as? String) == "Off" { follow.tap() }
+        let lit = app.litBlocks.firstMatch
+        XCTAssertTrue(lit.waitForExistence(timeout: 30), "a sentence is lit while chapter XI plays")
+        XCTAssertTrue((lit.value as? String)?.hasPrefix("lit 11.") == true, "the lit unit is in chapter XI, not: \(lit.value ?? "-")")
+        keep("1 Follow on")
+
+        follow.tap()
+        XCTAssertEqual(follow.value as? String, "Off")
+        XCTAssertTrue(waitUntilGone(app.litBlocks, timeout: 5), "with Follow off, nothing is lit")
+        keep("2 Follow off")
+
+        follow.tap()
+        XCTAssertTrue(lit.waitForExistence(timeout: 10), "with Follow on again, a sentence is lit")
+        XCTAssertTrue(lit.isHittable, "turning Follow on brings the sentence being read into view")
+        keep("3 Follow on again")
+    }
+
+    // MARK: 2. Leaving Home with search open (#718, from AmritBani)
+
+    /// With search open on Home, going anywhere but a result and then home again leaves search closed, with no
+    /// keyboard. iOS turned search back on, empty, after the house, when the keyboard was still up as the screen
+    /// changed (search review finding 1). On an iPhone with the keyboard up the top bar is hidden and only the
+    /// rows near the top can be reached, so the test uses Today's parayan, the first row under the photograph on a
+    /// fresh install.
+    func testSearchClosesWhenLeavingHome() throws {
+        launch()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 20), "Home has the search field")
+        let parayan = app.buttons["home.parayan"]
+        XCTAssertTrue(parayan.waitForExistence(timeout: 10), "Home has Today's parayan")
+        search.tap()
+        XCTAssertTrue(waitForFocus(search, true), "search opens")
+        keep("1 Search open")
+        XCTAssertTrue(parayan.isHittable, "Today's parayan can be reached while searching")
+        // Where a person sees it: on an iPhone its lower half is under the search field's bar, which takes the taps
+        // there (probed Dec 5: its caption and headline open the parayan screen; its middle, faded under the bar,
+        // doesn't), and XCUITest taps an element's middle.
+        parayan.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
+        XCTAssertTrue(homeButton.waitForExistence(timeout: 10), "the parayan screen opened")
+        homeButton.tap()
+        XCTAssertTrue(app.buttons["home.parayan"].waitForExistence(timeout: 10), "back home")
+        sleep(1)
+        XCTAssertFalse(hasFocus(app.searchFields.firstMatch), "after the parayan screen and the house, search stays closed")
+        keep("2 Home after the house")
+    }
+
+    private func hasFocus(_ element: XCUIElement) -> Bool {
+        (element.value(forKey: "hasKeyboardFocus") as? Bool) ?? false
+    }
+
+    private func waitForFocus(_ element: XCUIElement, _ focused: Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(5)
+        while Date() < deadline {
+            if hasFocus(element) == focused { return true }
+            usleep(200_000)
+        }
+        return false
+    }
+
+    // MARK: 3. Search (#718)
+
+    /// "Shama snake" finds the four units of chapter XXIII's snake-bite story (spec 3.1), and 23.32 opens the
+    /// chapter there, marked. Simulator only: typing drops letters on iOS 27 devices (Apple FB24932647).
+    func testSearchFindsShamaSnake() throws {
+        #if !targetEnvironment(simulator)
+        throw XCTSkip("Typing on an iOS 27 device drops letters (FB24932647).")
+        #endif
+        launch()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 20), "Home has the search field")
+        field.tap()
+        field.typeText("Shama snake")
+        let result = app.buttons["search.result.23.32"]
+        XCTAssertTrue(result.waitForExistence(timeout: 15), "23.32 is found")
+        for id in ["23.2", "23.26", "23.47"] {
+            XCTAssertTrue(app.buttons["search.result.\(id)"].exists, "\(id) is found too")
+        }
+        keep("1 Results")
+        result.tap()
+        XCTAssertTrue(app.navigationBars["Chapter XXIII"].waitForExistence(timeout: 10), "the result opens chapter XXIII")
+        let marked = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == 'reader.block' AND value == 'marked 23.32'")).firstMatch
+        XCTAssertTrue(marked.waitForExistence(timeout: 10), "23.32 is marked")
+        XCTAssertTrue(marked.isHittable, "the marked sentence is in view")
+        keep("2 Chapter XXIII at 23.32")
+    }
+
+    // MARK: 4. Parayan (#684)
+
+    /// A saptah started on a fixed today (a Thursday) shows Day 1 with Chapters I to VI, on the parayan screen and
+    /// on Home.
+    func testSaptahStartsOnDayOne() throws {
+        launch(["-SVToday", "2026-12-03", "-SVOpen", "parayan"])
+        let start = app.buttons["parayan.start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 20), "the parayan screen offers Start")
+        XCTAssertTrue(app.buttons["parayan.schedule.saptah"].isSelected, "Saptah is chosen first")
+        keep("1 Choosing")
+        start.tap()
+        XCTAssertTrue(app.staticTexts["Today: Day 1 · Thursday, Dec 3"].waitForExistence(timeout: 10),
+                      "today is Day 1, on its date")
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Day 1 of 7'")).firstMatch.exists
+                      || app.otherElements.containing(NSPredicate(format: "label CONTAINS 'Day 1 of 7'")).firstMatch.exists,
+                      "the heading says Day 1 of 7")
+        for key in ["1", "2", "3", "4", "5", "6"] {
+            XCTAssertTrue(app.buttons["parayan.today.\(key)"].exists, "chapter \(key) is one of today's readings")
+        }
+        XCTAssertFalse(app.buttons["parayan.today.7"].exists, "chapter VII is tomorrow's")
+        keep("2 Day 1")
+        let day1 = app.descendants(matching: .any)["parayan.day.1"]
+        XCTAssertTrue(scrollTo(day1), "the days are listed")
+        XCTAssertTrue(day1.label.contains("Chapters I to VI"), "Day 1 reads Chapters I to VI, not: \(day1.label)")
+        keep("3 The days")
+        homeButton.tap()
+        let row = app.buttons["home.parayan"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.label.contains("Chapters I to VI") && row.label.contains("Day 1 of 7"),
+                      "Home's row shows today's readings, not: \(row.label)")
+        keep("4 Home")
+    }
+
+    /// Mark read moves today to Day 2 and offers Mark Day 1 unread; Mark unread brings Day 1 back. Each asks first.
+    func testMarkReadThenUnread() throws {
+        launch(["-SVToday", "2026-12-03", "-SVParayan", "saptah:2026-12-03:0", "-SVOpen", "parayan"])
+        let markRead = app.buttons["parayan.markRead"]
+        XCTAssertTrue(markRead.waitForExistence(timeout: 20), "today offers Mark read")
+        markRead.tap()
+        let confirmRead = dialogButton("Mark read", not: "parayan.markRead")
+        XCTAssertTrue(confirmRead.waitForExistence(timeout: 5), "Mark read asks first")
+        keep("1 Mark read asks")
+        confirmRead.tap()
+        XCTAssertTrue(app.buttons["parayan.today.7"].waitForExistence(timeout: 10), "today is Day 2, from chapter VII")
+        let day1 = app.descendants(matching: .any)["parayan.day.1"]
+        XCTAssertTrue(scrollTo(day1), "the days are listed")
+        XCTAssertEqual(day1.value as? String, "Read", "Day 1 is read")
+        let unread = app.buttons["parayan.unread"]
+        XCTAssertTrue(scrollTo(unread) && unread.label.contains("Mark Day 1 unread"), "Day 1 can be marked unread")
+        keep("2 Day 1 read")
+
+        unread.tap()
+        let confirmUnread = dialogButton("Mark unread", not: "parayan.unread")
+        XCTAssertTrue(confirmUnread.waitForExistence(timeout: 5), "Mark unread asks first")
+        confirmUnread.tap()
+        XCTAssertTrue(waitFor(day1, "value != 'Read'"), "Day 1 isn't read")
+        XCTAssertFalse(app.buttons["parayan.unread"].exists, "no day is read, so nothing to mark unread")
+        keep("3 Day 1 again")
+        scrollToTop()
+        XCTAssertTrue(app.buttons["parayan.today.1"].waitForExistence(timeout: 10), "today is Day 1 again")
+    }
+
+    // MARK: 5. Random passage (#684)
+
+    /// With a fixed seed the random passage opens the same paragraph each time, and it leaves Continue where it
+    /// was (spec 3.6). The play is paused once a sentence is lit, so the lit one is the paragraph's first.
+    func testRandomPassageWithASeed() throws {
+        var opened: [String] = []
+        for run in 1...2 {
+            launch(["-SVSeed", "719", "-SVPlace", "11.20"] + TestAids.localAudio)
+            let continueRow = app.buttons["home.continue"]
+            XCTAssertTrue(continueRow.waitForExistence(timeout: 20), "Home shows Continue")
+            let before = continueRow.label
+            app.buttons["home.random"].tap()
+            let lit = app.litBlocks.firstMatch
+            XCTAssertTrue(lit.waitForExistence(timeout: 30), "the random passage plays with a sentence lit")
+            app.buttons["player.play"].tap()
+            let where_ = "\(app.navigationBars.firstMatch.identifier) \(lit.value as? String ?? "-")"
+            opened.append(where_)
+            keep("Run \(run): \(where_)")
+            homeButton.tap()
+            XCTAssertTrue(continueRow.waitForExistence(timeout: 10), "back home")
+            XCTAssertEqual(continueRow.label, before, "a random passage leaves Continue where it was")
+            app.terminate()
+        }
+        XCTAssertEqual(opened[0], opened[1], "the same seed opens the same paragraph")
+    }
+
+    // MARK: 6. Favorites (#685)
+
+    /// Touch and hold a paragraph, keep its first sentence under Favorites, and it shows in Favorites.
+    func testFavoriteFromAParagraph() throws {
+        launch(["-SVOpen", "chapter:11"])
+        // A paragraph of several sentences, in view: a long block.
+        let blocks = app.descendants(matching: .any).matching(identifier: "reader.block")
+        XCTAssertTrue(blocks.firstMatch.waitForExistence(timeout: 20), "chapter XI opens")
+        sleep(1)
+        guard let paragraph = blocks.allElementsBoundByIndex.first(where: { $0.label.count > 200 && $0.isHittable }) else {
+            return XCTFail("no long paragraph in view")
+        }
+        // On its first sentence: the paragraph runs on behind the player, and a press at its middle reached the
+        // player's Voice button on the iPad (Dec 5).
+        let firstSentence = paragraph.links.firstMatch
+        firstSentence.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).press(forDuration: 1.2)
+        let favoritesItem = app.collectionViews.buttons["Favorites"]
+        XCTAssertTrue(favoritesItem.waitForExistence(timeout: 5), "the menu offers Favorites")
+        keep("1 Menu")
+        favoritesItem.tap()
+        // The paragraph's sentences are listed by their first words. Each sentence of the page is a link (tap to
+        // play), so the paragraph's first link is its first sentence; the menu's item for it starts the same way.
+        let sentence = firstSentence.label
+        let start = sentence.split(separator: " ").prefix(4).joined(separator: " ")
+        let first = app.collectionViews.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 5), "the menu lists the first sentence, \(start)")
+        keep("2 Sentences")
+        first.tap()
+        app.navigationBars.buttons["Favorites"].tap()
+        let row = app.buttons["favorites.row"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "the sentence is in Favorites")
+        XCTAssertEqual(app.buttons.matching(identifier: "favorites.row").count, 1, "one favorite")
+        XCTAssertTrue(row.label.contains("Chapter XI"), "it's from chapter XI, not: \(row.label)")
+        XCTAssertTrue(row.label.contains(start), "it's the sentence chosen (\(sentence)), not: \(row.label)")
+        keep("3 Favorites")
+    }
+
+    // MARK: 7. Highlight each word (#716)
+
+    /// With Settings' Highlight each word on, a word is lit inside the lit sentence; off, the sentence stays lit
+    /// with no word. The word is invisible to VoiceOver, so the screenshot decides: a lit word is a filled box of
+    /// the theme's bar color at least 6 points wide and 8 points tall. The margin bar is 4 points wide and the
+    /// underline about 1 point tall, so neither counts.
+    func testHighlightEachWordOff() throws {
+        launch(["-selectedTheme", "parchment", "-SVPlay", "11", "-SVSeek", "60"] + TestAids.localAudio)
+        let lit = app.litBlocks.firstMatch
+        XCTAssertTrue(lit.waitForExistence(timeout: 30), "a sentence is lit while chapter XI plays")
+        XCTAssertTrue(sawLitWord(tries: 30), "with Highlight each word on, a word is lit (the method sees one)")
+        keep("1 Word lit")
+
+        app.navigationBars.buttons["Settings"].tap()
+        let toggle = app.switches["settings.highlightWords"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10), "Settings has Highlight each word")
+        XCTAssertEqual(toggle.value as? String, "1", "it's on by default")
+        let knob = toggle.switches.firstMatch
+        (knob.exists ? knob : toggle).coordinate(withNormalizedOffset: CGVector(dx: knob.exists ? 0.5 : 0.95, dy: 0.5)).tap()
+        XCTAssertTrue(waitFor(toggle, "value == '0'"), "Highlight each word is off")
+        keep("2 Settings")
+        app.navigationBars.buttons["Chapter XI"].tap()
+
+        XCTAssertTrue(lit.waitForExistence(timeout: 10), "the sentence is still lit")
+        XCTAssertFalse(sawLitWord(tries: 12), "with Highlight each word off, no word is lit")
+        keep("3 Sentence lit, no word")
+    }
+
+    /// Parchment's bar color, highlightBarColor (0.62, 0.37, 0.05), in 0 to 255.
+    private let parchmentBar = (r: 158, g: 94, b: 13)
+
+    /// Whether any of `tries` screenshots, a quarter second apart, shows a lit word in the lit sentence's blocks.
+    private func sawLitWord(tries: Int) -> Bool {
+        for _ in 0..<tries {
+            let shot = app.screenshot()
+            let frames = app.litBlocks.allElementsBoundByIndex.map(\.frame)
+            if frames.contains(where: { hasWordBox($0, in: shot) }) { return true }
+            usleep(250_000)
+        }
+        return false
+    }
+
+    /// A filled box of the bar color in the frame, leaving out its first 10 points (the margin bar): rows with at
+    /// least 6 points of the color, at least 8 points of them in a row.
+    private func hasWordBox(_ frame: CGRect, in shot: XCUIScreenshot) -> Bool {
+        let inner = CGRect(x: frame.minX + 10, y: frame.minY, width: max(0, frame.width - 10), height: frame.height)
+        guard let crop = Pixels(inner, in: shot) else { return false }
+        let wide = Int(6 * crop.scale), tall = Int(8 * crop.scale)
+        var run = 0
+        for y in 0..<crop.height {
+            var count = 0
+            for x in 0..<crop.width {
+                let i = (y * crop.width + x) * 4
+                if abs(Int(crop.rgba[i]) - parchmentBar.r) <= 16 && abs(Int(crop.rgba[i + 1]) - parchmentBar.g) <= 16
+                    && abs(Int(crop.rgba[i + 2]) - parchmentBar.b) <= 16 { count += 1 }
+            }
+            run = count >= wide ? run + 1 : 0
+            if run >= tall { return true }
+        }
+        return false
+    }
+
+    // MARK: 8. The pixel contrast check, both ways
+
+    /// The screenshot's pixels overrule Apple's contrast audit (AuditRules.contrastOnScreen), so the method is
+    /// checked both ways on real text in Parchment's Downloads: a voice's name (the primary text on the card,
+    /// 10.8:1 by the theme's colors) must pass, and a Download button (the accent on the card, 2.86:1) must fail.
+    func testPixelContrastMethod() throws {
+        launch(["-selectedTheme", "parchment", "-SVOpen", "downloads"])
+        let download = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Download '")).firstMatch
+        XCTAssertTrue(download.waitForExistence(timeout: 20), "Downloads lists the voices")
+        sleep(1)
+        let name = app.staticTexts["Avani Pandya"].firstMatch
+        let shot = app.screenshot()
+        let pass = app.contrastOnScreen(of: name, in: shot)
+        let fail = app.contrastOnScreen(of: download, in: shot)
+        keepList(["\"\(name.label)\": \(pass.map { String(format: "%.2f", $0) } ?? "-"):1",
+                  "\"\(download.label)\": \(fail.map { String(format: "%.2f", $0) } ?? "-"):1"], "Measured")
+        keep("Parchment Downloads")
+        XCTAssertGreaterThanOrEqual(pass ?? 0, 4.5, "a voice's name passes")
+        XCTAssertLessThan(fail ?? 99, 4.5, "the accent on the card fails")
+    }
+
+    // MARK: 9. Apple's accessibility audit
+
+    /// Runs Apple's accessibility audit on Home (as used, and on a first launch), a chapter playing, Settings, Voices,
+    /// Downloads, About, Help, Favorites, the parayan screen (choosing, and on day 3) and search results (with the
+    /// keyboard up, and put away), in each of the four themes, and
+    /// lists every issue that isn't expected (AuditRules.expectedReason). It fails when there are any, so the list
+    /// shows in the results.
+    func testAccessibilityAudit() throws {
+        let findings = AuditFindings()
+        let names = ["Home", "Home, first launch", "Chapter XI playing", "Settings", "Voices", "Downloads", "About", "Help",
+                     "Favorites", "Parayan, choosing", "Parayan, day 3", "Search results", "Search results, keyboard away"]
+        for theme in ["sattva", "parchment", "dusk", "lotus"] {
+            for name in names {
+                app = open(TestAids.screen(name), extra: ["-selectedTheme", theme])
+                let label = "\(TestAids.device) \(theme) \(name)"
+                keep("Audit \(label)")
+                try audit(app, label, findings: findings) { self.app.expectedReason($0, screen: name, size: "default") }
+                app.terminate()
+            }
+        }
+        findings.report(to: self, title: "Accessibility")
+        XCTAssertTrue(findings.issues.isEmpty, "\(findings.issues.count) accessibility issues:\n" + findings.issues.joined(separator: "\n"))
+    }
+}

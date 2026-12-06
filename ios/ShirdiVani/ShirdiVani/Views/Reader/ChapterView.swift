@@ -251,6 +251,12 @@ struct ChapterView: View {
             }
             // Selected means "being read"; a favorite opened here has only its mark (step 9 review finding 8).
             .accessibilityAddTraits(isLit ? .isSelected : [])
+            .accessibilityIdentifier("reader.block")         // for the UI tests (#719)
+            #if DEBUG
+            // For the UI tests, which unit is lit or marked: the lit sentence is a run inside the paragraph, so the
+            // block's trait alone doesn't say which (#719). Debug builds only, so VoiceOver never reads an ID.
+            .accessibilityValue(isLit ? "lit \(lit ?? "")" : isMarked ? "marked \(marked ?? "")" : "")
+            #endif
             .modifier(SentenceMenu(units: block.units.filter { FavoritesLogic.canKeep($0.kind) }, chapterLine: chapter.chapterLine,
                                    settings: settings, theme: theme, fontSize: size, sharing: $sharing))
     }
@@ -376,6 +382,7 @@ struct ChapterView: View {
             }
             .accessibilityLabel("Follow along")
             .accessibilityValue(follow ? "On" : "Off")
+            .accessibilityIdentifier("player.follow")
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 10)

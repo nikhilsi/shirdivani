@@ -6,8 +6,19 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		0ED1781468EB4CD1A54695B1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1C507332F3C81D1004DBBA6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1C5073A2F3C81D1004DBBA6;
+			remoteInfo = ShirdiVani;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		A1C5073B2F3C81D1004DBBA6 /* ShirdiVani.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ShirdiVani.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4108950361A84E9D8CE07C0B /* ShirdiVaniUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ShirdiVaniUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -16,10 +27,22 @@
 			path = ShirdiVani;
 			sourceTree = "<group>";
 		};
+		99791BAE1FF64AB1BA4E4C6B /* ShirdiVaniUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ShirdiVaniUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		A1C507382F3C81D1004DBBA6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A84AF159FD49BAB3E2BF43 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -33,6 +56,7 @@
 			isa = PBXGroup;
 			children = (
 				A1C5073D2F3C81D1004DBBA6 /* ShirdiVani */,
+				99791BAE1FF64AB1BA4E4C6B /* ShirdiVaniUITests */,
 				A1C5073C2F3C81D1004DBBA6 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +65,7 @@
 			isa = PBXGroup;
 			children = (
 				A1C5073B2F3C81D1004DBBA6 /* ShirdiVani.app */,
+				4108950361A84E9D8CE07C0B /* ShirdiVaniUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -71,6 +96,29 @@
 			productReference = A1C5073B2F3C81D1004DBBA6 /* ShirdiVani.app */;
 			productType = "com.apple.product-type.application";
 		};
+		4177D331A5424118BF0DB80A /* ShirdiVaniUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9A70DBC58FBE4415B2868DC1 /* Build configuration list for PBXNativeTarget "ShirdiVaniUITests" */;
+			buildPhases = (
+				C94CDEB8524B476ABA80074E /* Sources */,
+				F9A84AF159FD49BAB3E2BF43 /* Frameworks */,
+				64EDAB2FDFDA400EB1F6FD23 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7FA80082AC624E51A00B1113 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				99791BAE1FF64AB1BA4E4C6B /* ShirdiVaniUITests */,
+			);
+			name = ShirdiVaniUITests;
+			packageProductDependencies = (
+			);
+			productName = ShirdiVaniUITests;
+			productReference = 4108950361A84E9D8CE07C0B /* ShirdiVaniUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -83,6 +131,10 @@
 				TargetAttributes = {
 					A1C5073A2F3C81D1004DBBA6 = {
 						CreatedOnToolsVersion = 26.2;
+					};
+					4177D331A5424118BF0DB80A = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = A1C5073A2F3C81D1004DBBA6;
 					};
 				};
 			};
@@ -101,12 +153,20 @@
 			projectRoot = "";
 			targets = (
 				A1C5073A2F3C81D1004DBBA6 /* ShirdiVani */,
+				4177D331A5424118BF0DB80A /* ShirdiVaniUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		A1C507392F3C81D1004DBBA6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		64EDAB2FDFDA400EB1F6FD23 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -145,7 +205,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C94CDEB8524B476ABA80074E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7FA80082AC624E51A00B1113 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1C5073A2F3C81D1004DBBA6 /* ShirdiVani */;
+			targetProxy = 0ED1781468EB4CD1A54695B1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A1C507442F3C81D4004DBBA6 /* Debug */ = {
@@ -341,6 +416,40 @@
 			};
 			name = Release;
 		};
+		D125B6CE6D6046AD8943BAB8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = F66D7QPY4N;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nikhilsi.ShirdiVaniUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ShirdiVani;
+			};
+			name = Debug;
+		};
+		ED20875C5292409EAD2242A7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = F66D7QPY4N;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nikhilsi.ShirdiVaniUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ShirdiVani;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -358,6 +467,15 @@
 			buildConfigurations = (
 				A1C507472F3C81D4004DBBA6 /* Debug */,
 				A1C507482F3C81D4004DBBA6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9A70DBC58FBE4415B2868DC1 /* Build configuration list for PBXNativeTarget "ShirdiVaniUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D125B6CE6D6046AD8943BAB8 /* Debug */,
+				ED20875C5292409EAD2242A7 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

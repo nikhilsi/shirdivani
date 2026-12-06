@@ -18,8 +18,8 @@ struct ParayanView: View {
     let theme: AppTheme
 
     @State private var schedule: ParayanSchedule = ParayanView.firstSchedule
-    @State private var startDay = Date()
-    @State private var thursday = ParayanLogic.defaultThursday(from: Date()) ?? Date()
+    @State private var startDay = ParayanView.today
+    @State private var thursday = ParayanLogic.defaultThursday(from: ParayanView.today) ?? ParayanView.today
     @State private var confirmingMarkRead = false
     @State private var confirmingStop = false
     @State private var confirmingUndo = false
@@ -40,6 +40,16 @@ struct ParayanView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(theme.backgroundColor, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
+    }
+
+    /// Today. Test aid for debug builds: "-SVToday 2026-12-03" fixes it (at noon), for the UI tests (#719).
+    static var today: Date {
+        #if DEBUG
+        if let day = UserDefaults.standard.string(forKey: "SVToday"), let date = ParayanLogic.date(ofDay: 1, start: day) {
+            return date
+        }
+        #endif
+        return Date()
     }
 
     /// The schedule chosen when the screen opens: Saptah. Test aid for debug builds: "-SVSchedule thursday".
@@ -114,6 +124,7 @@ struct ParayanView: View {
                     .contentShape(Rectangle())
                 }
                 .accessibilityAddTraits(schedule == s ? .isSelected : [])
+                .accessibilityIdentifier("parayan.schedule.\(s.rawValue)")     // test names for the UI tests (#719)
                 .listRowBackground(theme.cardBackgroundColor)
             }
         } header: {
@@ -123,7 +134,7 @@ struct ParayanView: View {
         Section {
             if schedule == .thursday {
                 Picker("Start day", selection: $thursday) {
-                    ForEach(ParayanLogic.thursdays(from: Date()), id: \.self) { day in
+                    ForEach(ParayanLogic.thursdays(from: Self.today), id: \.self) { day in
                         Text(verbatim: Self.longDate(day)).tag(day)
                     }
                 }
@@ -147,6 +158,7 @@ struct ParayanView: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .foregroundStyle(theme.accentColor)
+            .accessibilityIdentifier("parayan.start")
             .listRowBackground(theme.cardBackgroundColor)
         }
     }
@@ -189,6 +201,7 @@ struct ParayanView: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .foregroundStyle(theme.accentColor)
+                .accessibilityIdentifier("parayan.another")
                 .listRowBackground(theme.cardBackgroundColor)
             }
         }
@@ -211,6 +224,7 @@ struct ParayanView: View {
                     Text("Stop this parayan")
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
+                .accessibilityIdentifier("parayan.stop")
                 .listRowBackground(theme.cardBackgroundColor)
             } footer: {
                 Text("One parayan runs at a time.")
@@ -254,6 +268,7 @@ struct ParayanView: View {
                     .padding(.vertical, 2)
                     .accessibilityElement(children: .combine)
                 }
+                .accessibilityIdentifier("parayan.continue")
                 .listRowBackground(theme.cardBackgroundColor)
             }
             ForEach(today.keys, id: \.self) { key in
@@ -272,6 +287,7 @@ struct ParayanView: View {
                         }
                         .accessibilityElement(children: .combine)
                     }
+                    .accessibilityIdentifier("parayan.today.\(key)")
                     .listRowBackground(theme.cardBackgroundColor)
                 }
             }
@@ -281,6 +297,7 @@ struct ParayanView: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .foregroundStyle(theme.accentColor)
+            .accessibilityIdentifier("parayan.markRead")
             .listRowBackground(theme.cardBackgroundColor)
             .confirmationDialog("Mark Day \(today.number) read?", isPresented: $confirmingMarkRead, titleVisibility: .visible) {
                 Button("Mark read") {
@@ -302,7 +319,7 @@ struct ParayanView: View {
         guard let date = ParayanLogic.date(ofDay: today.number, start: parayan.start) else {
             return String(localized: "Day \(today.number)")
         }
-        if ParayanLogic.isOnItsDate(day: today.number, start: parayan.start, now: Date()) {
+        if ParayanLogic.isOnItsDate(day: today.number, start: parayan.start, now: Self.today) {
             return String(localized: "Today: Day \(today.number) · \(Self.longDate(date))")
         }
         return String(localized: "Day \(today.number) · \(Self.longDate(date))")
@@ -334,6 +351,7 @@ struct ParayanView: View {
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
         .accessibilityValue(done ? String(localized: "Read") : "")
+        .accessibilityIdentifier("parayan.day.\(day.number)")
     }
 
     /// Undo under the most recent day done, by play or by Mark read (Nikhil, Dec 1: parayan review finding 3). It
@@ -346,6 +364,7 @@ struct ParayanView: View {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         }
         .foregroundStyle(theme.accentColor)
+        .accessibilityIdentifier("parayan.unread")
         .listRowBackground(theme.cardBackgroundColor)
         .confirmationDialog("Mark Day \(day.number) unread?", isPresented: $confirmingUndo, titleVisibility: .visible) {
             Button("Mark unread") {

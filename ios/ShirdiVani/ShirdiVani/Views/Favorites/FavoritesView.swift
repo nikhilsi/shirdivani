@@ -71,6 +71,7 @@ struct FavoritesView: View {
                 .padding(.vertical, 2)
                 .accessibilityElement(children: .combine)
             }
+            .accessibilityIdentifier("favorites.row")     // for the UI tests (#719)
             .contextMenu {
                 Button {
                     sharing = ShareItem.make(unit: unit, chapterLine: chapterLine, theme: theme)

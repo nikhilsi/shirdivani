@@ -85,6 +85,7 @@ struct ContentView: View {
             if case .found(_, let chapterLine, let unit) = FavoritesLogic.entry(card.id, chapter: { dataService.chapter(key: $0) }),
                let image = ShareItem.make(unit: unit, chapterLine: chapterLine, theme: theme).image {
                 Image(uiImage: image).resizable().scaledToFit().padding()
+                    .accessibilityLabel(Text(verbatim: "Share card for \(card.id)"))     // the test aid's own view
             }
         }
         #endif
@@ -117,10 +118,13 @@ struct ContentView: View {
         }
         #if DEBUG
         .onChange(of: dataService.isLoaded) { _, loaded in
-            // Test aid for debug builds: launch with "-SVOpen <screen>" to open a screen, for screenshots.
-            // Screens: settings, help, about, voices, downloads, parayan, favorites, chapter:<key>, parayanChapter:<key>,
-            // favorite:<unit>. "-hasSeenOnboarding YES" skips onboarding and
-            // "-selectedTheme dusk" picks a theme, through UserDefaults' launch arguments.
+            // Test aid for debug builds: launch with "-SVOpen <screen>" to open a screen, for screenshots and UI tests.
+            // Screens: home, settings, help, about, voices, downloads, parayan, favorites, onboarding, chapter:<key>,
+            // parayanChapter:<key>, favorite:<unit>, search:<words> (HomeView), voiceSheet:<key> (the voice picker over
+            // a chapter, PlayerBar) and card:<unit> (a share card). "-hasSeenOnboarding YES" skips onboarding and
+            // "-selectedTheme dusk" picks a theme, through UserDefaults' launch arguments. The UI tests' other aids
+            // (#719): "-SVFresh YES" (ShirdiVaniApp), "-SVBaseURL" (DataService), "-SVToday" (ParayanView) and
+            // "-SVSeed" (PlaybackService).
             // "-SVPlace <unit>" sets the Continue place, as if reading had stopped there.
             // "-SVLight <unit>" highlights a unit as if it were being read (e.g. 11.12), and "-SVTapLights YES"
             // makes a tap on a sentence highlight it, standing in for the player's "play from here" (step 5).
@@ -219,7 +223,10 @@ struct ContentView: View {
                 return
             }
             guard loaded, let i = args.firstIndex(of: "-SVOpen"), i + 1 < args.count else { return }
-            if let route = testRoute(args[i + 1]) { navigationPath.append(route) }
+            let screen = args[i + 1]
+            if screen == "onboarding" { showOnboarding = true }
+            if screen.hasPrefix("card:") { debugCard = String(screen.dropFirst("card:".count)) }
+            if let route = testRoute(screen) { navigationPath.append(route) }
         }
         #endif
     }
@@ -241,6 +248,7 @@ struct ContentView: View {
         case "favorites": .favorites
         case "favorite" where parts.count == 2: ReaderLogic.chapterKey(ofUnit: parts[1]).map { .favorite($0, unit: parts[1]) }
         case "chapter" where parts.count == 2: .chapter(parts[1])
+        case "voiceSheet" where parts.count == 2: .chapter(parts[1])     // PlayerBar opens the picker
         case "parayanChapter" where parts.count == 2: settings.parayan.map { .parayanChapter(parts[1], parayan: $0.id) }
         default: nil
         }

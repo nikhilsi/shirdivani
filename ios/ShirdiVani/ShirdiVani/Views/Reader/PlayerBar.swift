@@ -60,6 +60,7 @@ struct PlayerBar: View {
                             .contentShape(Rectangle())
                     }
                     .foregroundStyle(theme.accentColor)
+                    .accessibilityIdentifier("player.startOver")
                 }
                 .font(.footnote)
             }
@@ -72,6 +73,7 @@ struct PlayerBar: View {
                 .disabled(!isLoaded)
                 .opacity(isLoaded ? 1 : 0.35)       // disabled looks disabled (player review finding 8)
                 .accessibilityLabel("Previous sentence")
+                .accessibilityIdentifier("player.previous")
                 Button {
                     isLoaded ? playback.toggle() : onPlay()
                 } label: {
@@ -88,12 +90,14 @@ struct PlayerBar: View {
                 .padding(.horizontal, 18)
                 .accessibilityLabel(playLabel)
                 .accessibilityValue(isLoaded && playback.isWaiting ? String(localized: "Loading") : "")
+                .accessibilityIdentifier("player.play")         // test names for the UI tests (#719)
                 Button { playback.nextSentence() } label: {
                     Image(systemName: "forward.end.fill").font(.title2)
                 }
                 .disabled(!isLoaded)
                 .opacity(isLoaded ? 1 : 0.35)
                 .accessibilityLabel("Next sentence")
+                .accessibilityIdentifier("player.next")
                 Spacer(minLength: 8)
                 Button { follow.toggle() } label: {
                     if typeSize.isAccessibilitySize {
@@ -105,6 +109,7 @@ struct PlayerBar: View {
                 }
                 .accessibilityLabel("Follow along")
                 .accessibilityValue(follow ? "On" : "Off")
+                .accessibilityIdentifier("player.follow")
             }
             .foregroundStyle(theme.accentColor)
             if let fallback {
@@ -119,6 +124,8 @@ struct PlayerBar: View {
         .padding(.top, 10)
         .padding(.bottom, 6)
         .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .contain)   // the bar as a group, its buttons inside keep their names
+        .accessibilityIdentifier("player.bar")
         .background(theme.cardBackgroundColor.ignoresSafeArea(edges: .bottom))
         // VoiceOver hears the messages as they appear, not only when it lands on them (player review finding 8).
         .onChange(of: playback.problem) { _, problem in
@@ -131,8 +138,13 @@ struct PlayerBar: View {
             VoicesSheet(playback: playback, theme: theme)
         }
         #if DEBUG
-        // Test aid: "-SVVoiceSheet YES" opens the voice picker over the chapter, for the simulator, which can't tap.
-        .onAppear { if UserDefaults.standard.bool(forKey: "SVVoiceSheet") { choosingVoice = true } }
+        // Test aid: "-SVVoiceSheet YES" or "-SVOpen voiceSheet:<key>" opens the voice picker over the chapter, for
+        // the simulator, which can't tap.
+        .onAppear {
+            let args = ProcessInfo.processInfo.arguments
+            let routed = args.firstIndex(of: "-SVOpen").map { $0 + 1 < args.count && args[$0 + 1].hasPrefix("voiceSheet:") } ?? false
+            if UserDefaults.standard.bool(forKey: "SVVoiceSheet") || routed { choosingVoice = true }
+        }
         #endif
     }
 
@@ -158,6 +170,7 @@ struct PlayerBar: View {
             .accessibilityLabel("Voice")
             .accessibilityValue(voice)
             .accessibilityHint("Opens the voice list")
+            .accessibilityIdentifier("player.voice")
         } else {
             Text(verbatim: voice)
                 .font(.caption)
@@ -215,6 +228,7 @@ struct PlayerBar: View {
         }
         .accessibilityLabel("Speed")
         .accessibilityValue(speedLabel(playback.speed))
+        .accessibilityIdentifier("player.speed")
     }
 
     private func speedLabel(_ speed: Float) -> String {

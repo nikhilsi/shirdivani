@@ -50,12 +50,12 @@ struct HomeView: View {
                 // What's now: Continue, today's parayan and a random passage (spec 3.1).
                 Section {
                     if let place = settings.continuePlace, let summary = dataService.summary(key: place.chapter) {
-                        rowButton(.chapter(summary.key)) {
+                        rowButton(.chapter(summary.key), id: "home.continue") {
                             nowRow(icon: "play.circle", caption: String(localized: "Continue"), headline: summary.chapterLine,
                                    footnote: continueWords(place) ?? summary.title, footnoteLines: 1)
                         }
                     }
-                    rowButton(.parayan) {
+                    rowButton(.parayan, id: "home.parayan") {
                         nowRow(icon: "calendar", caption: String(localized: "Today's parayan"),
                                headline: parayanLines.headline, footnote: parayanLines.footnote)
                     }
@@ -67,13 +67,14 @@ struct HomeView: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("home.random")
                     }
                 }
                 .listRowBackground(theme.cardBackgroundColor)
 
                 Section {
                     ForEach(index.chapters) { chapter in
-                        rowButton(.chapter(chapter.key)) { chapterRow(chapter) }
+                        rowButton(.chapter(chapter.key), id: "home.chapter.\(chapter.key)") { chapterRow(chapter) }
                     }
                 }
                 .listRowBackground(theme.cardBackgroundColor)
@@ -117,14 +118,19 @@ struct HomeView: View {
         .appToolbar(home: false)
         #if DEBUG
         .task {
-            // Test aid: launch with "-SVQuery <words>" to search for them, and "-SVQueryOpen <n>" to then open the
-            // nth sentence found, as its row's tap does (the simulator can't type or tap). Once only, not each time
-            // Home comes back.
+            // Test aid: launch with "-SVQuery <words>" (or "-SVOpen search:<words>") to search for them, and
+            // "-SVQueryOpen <n>" to then open the nth sentence found, as its row's tap does (the simulator can't type
+            // or tap). Once only, not each time Home comes back.
             let args = ProcessInfo.processInfo.arguments
-            guard !debugQueryDone, let i = args.firstIndex(of: "-SVQuery"), i + 1 < args.count else { return }
+            let asked = args.firstIndex(of: "-SVQuery").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil }
+            let opened = args.firstIndex(of: "-SVOpen").flatMap { i -> String? in
+                guard i + 1 < args.count, args[i + 1].hasPrefix("search:") else { return nil }
+                return String(args[i + 1].dropFirst("search:".count))
+            }
+            guard !debugQueryDone, let words = asked ?? opened else { return }
             debugQueryDone = true
             searchPresented = true
-            query = args[i + 1]
+            query = words
             guard let j = args.firstIndex(of: "-SVQueryOpen"), j + 1 < args.count, let n = Int(args[j + 1]) else { return }
             for _ in 0..<100 where shownKey != searchKey && !Task.isCancelled { try? await Task.sleep(for: .milliseconds(100)) }
             print("SVTest search \(searchKey.debugDescription): chapters \(results.chapters.map(\.key)), units \(results.units.map(\.unit.id))")
@@ -156,7 +162,7 @@ struct HomeView: View {
             if !results.chapters.isEmpty {
                 Section {
                     ForEach(results.chapters) { chapter in
-                        rowButton(.chapter(chapter.key)) { chapterRow(chapter) }
+                        rowButton(.chapter(chapter.key), id: "search.chapter.\(chapter.key)") { chapterRow(chapter) }
                     }
                 }
                 .listRowBackground(theme.cardBackgroundColor)
@@ -167,7 +173,7 @@ struct HomeView: View {
             if !results.units.isEmpty {
                 Section {
                     ForEach(results.units, id: \.unit.id) { hit in
-                        rowButton(unitRoute(hit)) {
+                        rowButton(unitRoute(hit), id: "search.result.\(hit.unit.id)") {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(verbatim: hit.chapterLine)
                                     .font(.caption.weight(.semibold))
@@ -191,8 +197,8 @@ struct HomeView: View {
     private func unitRoute(_ hit: SearchLogic.UnitHit) -> Route { .favorite(hit.chapter, unit: hit.unit.id) }
 
     /// A row that opens a screen: a button, not a link, so the keyboard goes away before the push (`navigate`), with
-    /// a link's chevron.
-    private func rowButton<Label: View>(_ route: Route, @ViewBuilder label: () -> Label) -> some View {
+    /// a link's chevron. `id` is its test name for the UI tests (#719).
+    private func rowButton<Label: View>(_ route: Route, id: String, @ViewBuilder label: () -> Label) -> some View {
         Button {
             navigate(route)
         } label: {
@@ -206,6 +212,7 @@ struct HomeView: View {
             }
             .contentShape(Rectangle())
         }
+        .accessibilityIdentifier(id)
     }
 
     /// The book's words load once, off the main thread (DataService).

@@ -34,7 +34,14 @@ class DataService {
         } catch {
             loadError = String(localized: "The book couldn't be read: \(error.localizedDescription)")
         }
-        voices = try? DataFile.decode(VoiceCatalog.self, at: dir.appendingPathComponent("voices.json"))
+        var catalog = try? DataFile.decode(VoiceCatalog.self, at: dir.appendingPathComponent("voices.json"))
+        #if DEBUG
+        // Test aid: "-SVBaseURL <url>" plays the recordings from another address. The UI tests give the Simulator the
+        // Mac's own copies, file:///<repo>/data/raw/copies/ (the same files as audio.shirdivani.app, by size and
+        // sha1), so no walk-through depends on the network (#719; AmritBani's -ABBaseURL).
+        if let base = UserDefaults.standard.string(forKey: "SVBaseURL") { catalog?.baseUrl = base }
+        #endif
+        voices = catalog
     }
 
     /// A voice's timings for a chapter, cached. Empty when there are none: the chapter plays without the highlight.

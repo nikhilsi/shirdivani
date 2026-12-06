@@ -291,7 +291,15 @@ final class PlaybackService {
             starts += ParayanLogic.passageStarts(in: chapter, entries: data.timings(voice: pair.voice, key: pair.key))
                 .map { PassageStart(key: pair.key, unit: $0) }
         }
-        guard let pick = starts.randomElement() else { return .nothing }
+        var pick = starts.randomElement()
+        #if DEBUG
+        // Test aid: "-SVSeed <n>" picks the same passage every time, for a UI test (#719).
+        if UserDefaults.standard.object(forKey: "SVSeed") != nil {
+            var generator = SeededGenerator(state: UInt64(truncatingIfNeeded: UserDefaults.standard.integer(forKey: "SVSeed")))
+            pick = starts.randomElement(using: &generator)
+        }
+        #endif
+        guard let pick else { return .nothing }
         play(chapter: pick.key, fromUnit: pick.unit, target: .nowhere)
         return .started(pick)
     }
@@ -762,3 +770,18 @@ final class PlaybackService {
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 }
+
+#if DEBUG
+/// Test aid: the same numbers every time from a seed (SplitMix64), for "-SVSeed" (#719).
+nonisolated struct SeededGenerator: RandomNumberGenerator {
+    var state: UInt64
+
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return z ^ (z >> 31)
+    }
+}
+#endif
