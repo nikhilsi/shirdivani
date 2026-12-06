@@ -148,8 +148,8 @@ nonisolated enum ParayanLogic {
     }
 
     /// The place target and the readings for a play from `key`. A parayan's reading that isn't today's any more
-    /// (its day just finished, or was marked read, while its screen stayed open) plays again as a random passage
-    /// plays: on through the book, moving no place, and finishing no day.
+    /// (its day just finished, or was marked read, while its screen stayed open) plays again as a play for no place
+    /// does: on through the book, moving no place, and finishing no day.
     static func play(from key: String, target: PlaybackLogic.PlaceTarget, parayan: Parayan?,
                      book: [String]) -> (target: PlaybackLogic.PlaceTarget, order: [String]) {
         let order = playOrder(for: target, parayan: parayan, book: book)
@@ -307,5 +307,12 @@ nonisolated enum ParayanLogic {
         let stop = max(lastEntry.start, lastEntry.end)
         return PassageParagraph(key: chapter.key, units: units, stop: stop,
                                 rest: max(firstEntry.start, stop - passageRestMargin))
+    }
+
+    /// Whether a tap on the passage's own screen keeps its stop (spec 3.6): a sentence of its paragraph, played from
+    /// `start`, reads to the paragraph's end again, before or after the stop. A sentence outside it ends the stop. So
+    /// does a dark sentence inside it whose play starts at the next lit unit past the paragraph's end.
+    static func tapKeepsPassage(_ passage: PassageParagraph, key: String, unit: String, start: Double) -> Bool {
+        passage.key == key && passage.units.contains(unit) && start < passage.stop
     }
 }

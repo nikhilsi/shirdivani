@@ -382,10 +382,11 @@ final class WalkThroughTests: XCTestCase {
 
     /// With a fixed seed the random passage opens the same paragraph each time and reads only that paragraph (spec
     /// 3.6; Nikhil, Dec 6). Run 1 starts at the paragraph's first sentence and is paused there. Run 2 starts near the
-    /// paragraph's end ("-SVPassageNearEnd", so the test doesn't wait through its 71 seconds for this seed): the play
-    /// stops by itself at the end of the paragraph's last sentence, which stays lit, with nothing after it lit and the
-    /// page still on it; the play is paused, not ended, so Previous and Next stay on. Play then carries on past the
-    /// paragraph. Continue doesn't move in either run.
+    /// paragraph's end ("-SVPassageNearEnd", so the test doesn't wait through its 71 seconds for this seed). Paused
+    /// and played again, it still stops by itself, at the end of the paragraph's last sentence (11:38 for this seed;
+    /// random passage review, should-fix 2), which stays lit, with nothing after it lit and the page still on it; the
+    /// play is paused, not ended, so Previous and Next stay on. A tap on that sentence reads it again and stops there
+    /// again (should-fix 1). Play then carries on past the paragraph. Continue doesn't move in either run.
     func testRandomPassageWithASeed() throws {
         let seed = ["-SVSeed", "719", "-SVPlace", "11.20"]
 
@@ -426,9 +427,17 @@ final class WalkThroughTests: XCTestCase {
         // The aid is there and worked: the play started late in the same paragraph, not at its first sentence.
         XCTAssertTrue(paragraph.contains(near) && near != first, "the play starts near the paragraph's end, not at \(near)")
         keep("Run 2: near the end, \(near)")
+        // Paused and played again inside the paragraph, it keeps its stop.
+        play.tap()
+        XCTAssertTrue(waitFor(play, "label == 'Play'", timeout: 5), "paused")
+        play.tap()
+        XCTAssertTrue(waitFor(play, "label == 'Pause'", timeout: 5), "playing again")
 
+        // The position shows where it rests: 698.29 seconds, just before the stop at 698.34, so an early stop fails.
+        let position = app.sliders["Position"]
         XCTAssertTrue(waitFor(play, "label == 'Play'", timeout: 30), "the passage stops by itself")
         XCTAssertEqual(litUnit(app.litBlocks.firstMatch), last, "it stops at the end of its paragraph's last sentence, still lit")
+        XCTAssertEqual(position.value as? String, "11:38", "it stops at the paragraph's end, not before")
         keep("Run 2: stopped at \(last)")
         // It stays stopped there: nothing after the paragraph lights and the page stays on it.
         sleep(3)
@@ -438,6 +447,14 @@ final class WalkThroughTests: XCTestCase {
         XCTAssertEqual(app.navigationBars.firstMatch.identifier, chapter, "the page stays in the chapter")
         XCTAssertTrue(unitLink(last).isHittable, "the paragraph's last sentence is still on the screen")
         XCTAssertTrue(app.buttons["player.next"].isEnabled, "paused, not ended: the player still has the chapter")
+
+        // A tap on the paragraph's last sentence reads it again (15.6 seconds) and stops at the same place.
+        unitLink(last).tap()
+        XCTAssertTrue(waitFor(play, "label == 'Pause'", timeout: 10), "the tapped sentence plays")
+        XCTAssertTrue(waitFor(play, "label == 'Play'", timeout: 30), "and stops again by itself")
+        XCTAssertEqual(litUnit(app.litBlocks.firstMatch), last, "at the end of the same sentence")
+        XCTAssertEqual(position.value as? String, "11:38", "at the paragraph's end")
+        keep("Run 2: read again, stopped at \(last)")
 
         // Play carries on from the next paragraph, as any play.
         play.tap()

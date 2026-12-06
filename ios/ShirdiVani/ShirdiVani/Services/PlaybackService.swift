@@ -226,10 +226,9 @@ final class PlaybackService {
                 return
             }
             // A tap inside a random passage's paragraph reads from there to its end again, before or after the stop;
-            // a tap outside ends the stop (spec 3.6). A dark sentence plays from the next lit one, and when that's
-            // past the paragraph the tap counts as outside.
+            // a tap outside ends the stop (spec 3.6).
             passage = passage.map(\.paragraph).flatMap { p in
-                p.key == key && p.units.contains(unit) && start < p.stop ? Passage(paragraph: p) : nil
+                ParayanLogic.tapKeepsPassage(p, key: key, unit: unit, start: start) ? Passage(paragraph: p) : nil
             }
             moveClock(to: start)
             if !isPlaying { play() }
@@ -279,13 +278,15 @@ final class PlaybackService {
             fillEntries(i)
             var resume = unit.flatMap { PlaybackLogic.startTime(fromUnit: $0, in: items[i].entries) } ?? 0
             // A random passage keeps its paragraph, its stop now in the new voice's timings; stopped, it rests at the
-            // new voice's end of the paragraph, so Play still carries on from the next one (spec 3.6).
+            // new voice's end of the paragraph, so Play still carries on from the next one (spec 3.6). A unit playing
+            // that's dark in the new voice would resume at the next lit one, which can be past the stop: it resumes
+            // at the paragraph's end instead, and stops there (random passage review, nit 1).
             if let p = passage {
                 let again = data.chapter(key: p.paragraph.key).flatMap {
                     ParayanLogic.passageParagraph(in: $0, of: p.paragraph.units[0], entries: items[i].entries)
                 }
                 passage = again.map { Passage(paragraph: $0, stopped: p.stopped) }
-                if p.stopped, let again { resume = again.rest }
+                if let again, p.stopped || resume >= again.stop { resume = again.rest }
             }
             guard makeItems(at: resume) else { return }
             if wasPlaying { play() }
@@ -353,6 +354,13 @@ final class PlaybackService {
         }
         #endif
         return .started(pick)
+    }
+
+    /// A favorite's or search result's screen plays for no place too, so the player can't tell its taps from those on
+    /// a random passage's screen. Its plays and taps call this first, so a passage's stop never carries over to it
+    /// (random passage review, should-fix 3).
+    func endPassageStop() {
+        passage = nil
     }
 
     /// The build has recordings to play.

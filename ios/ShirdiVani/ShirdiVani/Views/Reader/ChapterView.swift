@@ -191,6 +191,7 @@ struct ChapterView: View {
             .environment(\.openURL, OpenURLAction { url in
                 guard let id = ReaderLogic.unitID(from: url) else { return .systemAction }
                 startedHere = true
+                if markUnit != nil { playback.endPassageStop() }    // a favorite's tap is its own play (spec 3.6)
                 nowReading.playFrom?(shown, id, placeTarget)
                 return .handled
             })
@@ -354,6 +355,7 @@ struct ChapterView: View {
     /// Play on this screen's bar when its play isn't loaded. On a favorite's screen, before its own play starts, it
     /// plays from the favorite's sentence (or the next lit one), not from the chapter's title (step 9 review finding 3).
     private func play() {
+        if markUnit != nil { playback.endPassageStop() }        // a favorite's play is its own (spec 3.6)
         if let markUnit, !startedHere, shown == key {
             startedHere = true
             playback.play(chapter: shown, fromUnit: markUnit, target: placeTarget)

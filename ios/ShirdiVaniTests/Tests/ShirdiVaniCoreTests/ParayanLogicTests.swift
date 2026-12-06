@@ -476,7 +476,8 @@ final class ParayanLogicTests: XCTestCase {
     }
 
     /// A chapter of one paragraph and nothing after it: the stop is the end of its last unit, the end of what's
-    /// timed in the recording. If the recording ends first, the player stops there too, and doesn't go on.
+    /// timed in the recording. (Should a recording end before that, PlaybackService.itemEnded stops the play there;
+    /// no passage in the built book comes within 2.6 seconds of its recording's end, so that path never runs today.)
     func testAOneParagraphChapterStopsAtItsEnd() throws {
         let one = Chapter(key: "E", order: 49, title: "Epilogue", chapterLine: "Epilogue", units: [
             TextUnit(id: "E.1", kind: .sentence, paragraph: 1, text: "The first sentence of the only paragraph."),
@@ -503,6 +504,19 @@ final class ParayanLogicTests: XCTestCase {
         let p = try XCTUnwrap(ParayanLogic.passageParagraph(in: chapter, of: "11.3", entries: entries))
         XCTAssertEqual(p.stop, 5)
         XCTAssertEqual(PlaybackLogic.playingUnit(at: p.rest, in: entries), "11.3")
+    }
+
+    /// A tap on the passage's screen: one of the paragraph's sentences keeps the stop, before or after it (Pause and
+    /// Play keep it too); a sentence outside it, or the same unit ID in another chapter, ends it. A dark sentence
+    /// whose play starts at the next lit unit past the paragraph's end counts as outside.
+    func testATapInsideThePassagesParagraphKeepsItsStop() throws {
+        let p = try XCTUnwrap(ParayanLogic.passageParagraph(in: chapter, of: "11.3", entries: timings()))
+        XCTAssertTrue(ParayanLogic.tapKeepsPassage(p, key: "11", unit: "11.3", start: 3), "its first sentence")
+        XCTAssertTrue(ParayanLogic.tapKeepsPassage(p, key: "11", unit: "11.4", start: 4), "its last sentence")
+        XCTAssertFalse(ParayanLogic.tapKeepsPassage(p, key: "11", unit: "11.7", start: 7), "a sentence in a later paragraph")
+        XCTAssertFalse(ParayanLogic.tapKeepsPassage(p, key: "12", unit: "11.4", start: 4), "another chapter")
+        XCTAssertFalse(ParayanLogic.tapKeepsPassage(p, key: "11", unit: "11.4", start: 5),
+                       "its dark last sentence, played from the next lit unit at the stop")
     }
 
     /// Any unit of the paragraph names the same paragraph (a tap inside it); a unit not in the chapter, none.
