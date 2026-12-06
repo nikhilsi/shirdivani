@@ -235,4 +235,20 @@ final class ReaderLogicTests: XCTestCase {
             XCTAssertEqual(blocks.first?.kind, .title, summary.key)
         }
     }
+
+    // MARK: Words (#716)
+
+    private func words(_ text: String) -> [String] { ReaderLogic.wordRanges(in: text).map { String(text[$0]) } }
+
+    /// The app's split matches word_timings.py's display_words (scripts/tests/test_word_timings.py has the same
+    /// cases): whitespace-separated pieces with a letter or a digit.
+    func testWordsArePiecesWithALetterOrADigit() {
+        XCTAssertEqual(words("Baba - the Fakir -- came: :- & went."), ["Baba", "the", "Fakir", "came:", "went."])
+        XCTAssertEqual(words("In 1916 (or so) the court-yard of Baba's 'Masjid' saw (1) Mhalsapati and (2) \"Shama\"."),
+                       ["In", "1916", "(or", "so)", "the", "court-yard", "of", "Baba's", "'Masjid'", "saw", "(1)",
+                        "Mhalsapati", "and", "(2)", "\"Shama\"."])
+        XCTAssertEqual(words("( \" , ; ! . ? -"), [])
+        XCTAssertEqual(words(""), [])
+        XCTAssertEqual(words("  Sai  "), ["Sai"])
+    }
 }

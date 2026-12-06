@@ -76,6 +76,30 @@ nonisolated enum PlaybackLogic {
         return entries[i].id
     }
 
+    /// The word being read inside the lit unit (#716): which word, of how many. The reader lights it only when
+    /// the count matches its own count of the unit's words (ReaderLogic.wordRanges), so stale or mismatched
+    /// timing data lights nothing word by word (AmritBani word highlight review, finding 1).
+    struct LitWord: Equatable {
+        let unit: String
+        let index: Int
+        let count: Int
+    }
+
+    /// The word being read at `time`: in the lit unit (litUnit's rules), when it has word times. Word 1 runs from
+    /// the unit's start to word 2's; the last word to the unit's end. Nil when nothing is lit or the unit lights
+    /// whole.
+    static func litWord(at time: Double, in entries: [TimingEntry]) -> LitWord? {
+        guard let i = entryIndex(at: time, in: entries), entries[i].passed, time < entries[i].end,
+              let words = entries[i].words, !words.isEmpty else { return nil }
+        // How many word starts after the first are at or before `time`: a binary search, as entries are.
+        var low = 0, high = words.count
+        while low < high {
+            let mid = (low + high) / 2
+            if words[mid] <= time { low = mid + 1 } else { high = mid }
+        }
+        return LitWord(unit: entries[i].id, index: low, count: words.count + 1)
+    }
+
     /// The unit playing at `time`, lit or not: what the Continue place records.
     static func playingUnit(at time: Double, in entries: [TimingEntry]) -> String? {
         entryIndex(at: time, in: entries).map { entries[$0].id }

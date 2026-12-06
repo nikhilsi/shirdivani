@@ -11,6 +11,9 @@ final class NowReading {
     /// The unit playing now, lit or not. Follow keeps it in view even when its timing failed and nothing is
     /// lit, as AmritBani follows the line playing (player review finding 7).
     var playing: String?
+    /// The word being read inside the lit unit, when it has word times (#716). Only the paragraph holding the lit
+    /// unit reads it, so a new word redraws that paragraph alone.
+    var word: PlaybackLogic.LitWord?
     /// The chapter loaded in the player, playing or paused. The player owns the Continue place for it, so the
     /// reader doesn't save one there, even while a dark unit plays and nothing is lit (spec 3.4).
     var loadedChapter: String?
@@ -27,5 +30,6 @@ final class NowReading {
         chapter = ReaderLogic.chapterKey(ofUnit: unit)
         self.unit = unit
         playing = unit
+        word = nil
     }
 }

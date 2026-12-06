@@ -8,6 +8,12 @@ class AppSettings {
         didSet { UserDefaults.standard.set(fontSize, forKey: "fontSize") }
     }
 
+    /// Settings, Highlight each word: light the word being read inside the lit sentence while a chapter plays
+    /// (#716). On by default.
+    var highlightWords: Bool {
+        didSet { UserDefaults.standard.set(highlightWords, forKey: "highlightWords") }
+    }
+
     /// Where daily reading stopped: a chapter key and a unit ID (spec 3.4). Nil until the reader sets it in
     /// step 3; the home screen shows Continue only when there is one.
     var continuePlace: ContinuePlace? {
@@ -121,6 +127,7 @@ class AppSettings {
         fontSize = min(max(saved > 0 ? saved : defaultFontSize, Self.fontSizeRange.lowerBound), Self.fontSizeRange.upperBound)
         continuePlace = defaults.data(forKey: "continuePlace").flatMap { try? JSONDecoder().decode(ContinuePlace.self, from: $0) }
         voice = defaults.string(forKey: "voice")
+        highlightWords = defaults.object(forKey: "highlightWords") as? Bool ?? true
         parayanPlaces = defaults.data(forKey: "parayanPlaces")
             .flatMap { try? JSONDecoder().decode([String: ContinuePlace].self, from: $0) } ?? [:]
         parayan = defaults.data(forKey: "parayan").flatMap { try? JSONDecoder().decode(Parayan.self, from: $0) }

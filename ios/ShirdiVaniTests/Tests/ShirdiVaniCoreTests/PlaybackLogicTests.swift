@@ -14,6 +14,39 @@ final class PlaybackLogicTests: XCTestCase {
         TimingEntry(id: "11.5", start: 20.0, end: 25.0, passed: true),
     ]
 
+    // MARK: The word lit (#716)
+
+    /// 11.2 has word times: four words starting at 2, 3, 5 and 8; 11.4 lights whole.
+    private let wordEntries: [TimingEntry] = [
+        TimingEntry(id: "11.1", start: 1.0, end: 2.0, passed: true),
+        TimingEntry(id: "11.2", start: 2.0, end: 10.0, passed: true, words: [3.0, 5.0, 8.0]),
+        TimingEntry(id: "11.3", start: 10.0, end: 14.0, passed: false, words: [11.0]),
+        TimingEntry(id: "11.4", start: 14.0, end: 20.0, passed: true),
+    ]
+
+    func testTheWordStartingAtOrBeforeTheTimeIsLit() {
+        XCTAssertEqual(PlaybackLogic.litWord(at: 2.0, in: wordEntries), .init(unit: "11.2", index: 0, count: 4))
+        XCTAssertEqual(PlaybackLogic.litWord(at: 2.99, in: wordEntries)?.index, 0)
+        XCTAssertEqual(PlaybackLogic.litWord(at: 3.0, in: wordEntries)?.index, 1)
+        XCTAssertEqual(PlaybackLogic.litWord(at: 7.9, in: wordEntries)?.index, 2)
+        XCTAssertEqual(PlaybackLogic.litWord(at: 9.9, in: wordEntries)?.index, 3)
+    }
+
+    func testNoWordIsLitWithoutWordTimesOrOutsideALitUnit() {
+        XCTAssertNil(PlaybackLogic.litWord(at: 0.5, in: wordEntries), "before the first unit")
+        XCTAssertNil(PlaybackLogic.litWord(at: 1.5, in: wordEntries), "a unit without word times lights whole")
+        XCTAssertNil(PlaybackLogic.litWord(at: 11.5, in: wordEntries), "a dark unit lights nothing")
+        XCTAssertNil(PlaybackLogic.litWord(at: 15.0, in: wordEntries))
+        XCTAssertNil(PlaybackLogic.litWord(at: 1.0, in: []))
+    }
+
+    func testNoWordIsLitInAGapAfterAUnitsEnd() {
+        let gap = [TimingEntry(id: "11.2", start: 2.0, end: 4.0, passed: true, words: [3.0]),
+                   TimingEntry(id: "11.3", start: 6.0, end: 8.0, passed: true)]
+        XCTAssertEqual(PlaybackLogic.litWord(at: 3.5, in: gap)?.index, 1)
+        XCTAssertNil(PlaybackLogic.litWord(at: 4.5, in: gap))
+    }
+
     // MARK: The unit lit
 
     func testNothingIsLitBeforeTheFirstUnit() {

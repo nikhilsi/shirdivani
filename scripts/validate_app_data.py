@@ -7,6 +7,9 @@ Checks:
 - every correction in data/text/corrections.json is applied exactly once;
 - every reading has a title;
 - every reading a voice lists has timings made against today's text, one per unit in order;
+- word times (#716): only on lit sentences and notes, one start for each word after the first (the app's own
+  split, word_timings.display_words), rising, inside the unit, each word lit at least 0.1 s, the last
+  included; and a reading with lit sentences but no word times at all fails (run word_timings.py);
 - the default and backup voices exist, no chapter is both left out and a reading, and every chapter plays in
   the default or the backup voice.
 
@@ -25,6 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_app_data  # noqa: E402
 import textlib  # noqa: E402
+import word_timings  # noqa: E402
 
 FREEZE_IDS = False
 RELEASED_IDS = textlib.REPO / "data/text/released-ids.json"
@@ -77,6 +81,49 @@ def check_audio(chapters, problems):
                 units = [u["id"] for ch in chapters if ch["key"] == key for u in ch["units"]]
                 if ids != units:
                     problems.append(f"{voice['id']}: {key} timings don't list the chapter's units in order")
+
+
+MIN_LIT = 0.1   # the app's clock ticks every 0.1 s; a word lit for less may never show
+
+
+def check_words(chapters, problems):
+    """The word times in the app's timing files (#716). Returns (entries with word times, lit sentences)."""
+    voices_path = textlib.APP_DIR / "voices.json"
+    if not voices_path.exists():
+        return 0, 0
+    units = {u["id"]: u for ch in chapters for u in ch["units"]}
+    timed = lit = 0
+    for voice in textlib.load_json(voices_path)["voices"]:
+        for key in voice["readings"]:
+            path = textlib.APP_DIR / "timings" / voice["id"] / f"{key}.json"
+            if not path.exists():
+                continue
+            entries = textlib.load_json(path)["entries"]
+            here = 0
+            for e in entries:
+                u = units.get(e["id"])
+                drawn = u is not None and e["passed"] and u["kind"] in word_timings.KINDS
+                lit += drawn
+                if "words" not in e:
+                    continue
+                here += 1
+                where = f"{voice['id']}: {e['id']}"
+                if not drawn:
+                    problems.append(f"{where}: word times on a unit that isn't a lit sentence or note")
+                    continue
+                n = len(word_timings.display_words(u["text"]))
+                ws = e["words"]
+                if len(ws) != n - 1:
+                    problems.append(f"{where}: {len(ws)} word starts for {n} words")
+                    continue
+                starts = [e["start"]] + ws
+                gaps = [b - a for a, b in zip(starts, starts[1:])] + [e["end"] - starts[-1]]
+                if min(gaps) < MIN_LIT - 1e-9:
+                    problems.append(f"{where}: a word lit {min(gaps):.2f} s (under {MIN_LIT} s) or out of order")
+            timed += here
+            if here == 0 and any(e["passed"] and units.get(e["id"], {}).get("kind") in word_timings.KINDS for e in entries):
+                problems.append(f"{voice['id']}: {key} has lit sentences and no word times; run word_timings.py")
+    return timed, lit
 
 
 def main():
@@ -132,6 +179,7 @@ def main():
     if FREEZE_IDS:
         check_frozen_ids(fresh, problems)
     check_audio(fresh, problems)
+    timed, lit = check_words(fresh, problems)
 
     sentences = kinds["sentence"] + kinds["note"]
     words = sum(len(u["text"].split()) for ch in fresh for u in ch["units"])
@@ -139,6 +187,8 @@ def main():
     print(f"{len(fresh)} readings, {len(seen_ids)} units: " + ", ".join(f"{k} {kinds[k]}" for k in textlib.KINDS))
     print(f"{sentences} sentences (notes included), {words} words")
     print(f"{len(corrections)} corrections: " + ", ".join(f"{n} {r}" for r, n in by_reason.most_common()))
+    if lit:
+        print(f"word times on {timed} of {lit} lit sentences and notes in the app's readings ({100 * timed / lit:.1f}%)")
     if problems:
         print(f"FAILED: {len(problems)} problems")
         for p in problems[:50]:

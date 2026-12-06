@@ -9,7 +9,9 @@ and prints, for each theme:
     sentence (reader review finding 2). 1.4:1 is this app's bar, not a WCAG one: the tint is the second cue,
     the underline the first;
   - the bar color, which draws the margin bar and the underline, against the highlight and the page
-    (at least 3:1, WCAG's bar for marks that aren't text).
+    (at least 3:1, WCAG's bar for marks that aren't text);
+  - the word being read (#716): the page color on the bar color (at least 4.5:1), and that word's box
+    against the highlight around it (the bar on the highlight, above).
 Exits 1 when any pair falls below its bar.
 
 Usage: python3 -I scripts/check_theme_contrast.py
@@ -47,6 +49,7 @@ def main():
             ("highlight against page", ratio(col["highlightColor"], col["backgroundColor"]), 1.4),
             ("bar on highlight", ratio(col["highlightBarColor"], col["highlightColor"]), 3.0),
             ("bar on page", ratio(col["highlightBarColor"], col["backgroundColor"]), 3.0),
+            ("lit word (page on bar)", ratio(col["backgroundColor"], col["highlightBarColor"]), 4.5),
         ]
         line = ", ".join("%s %.2f:1%s" % (label, r, "" if r >= need else " (BELOW %.1f)" % need) for label, r, need in checks)
         print("%-9s %s" % (name, line))

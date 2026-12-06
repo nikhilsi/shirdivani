@@ -50,6 +50,7 @@ The whole English book in six voices with everything below. Hindi and Marathi fo
 
 - Gunaji's text in its paragraphs, under the story headings.
 - The unit being read is highlighted and the page scrolls with it. A Follow switch turns both off, so you can read on your own: the highlight stops and the page stays still. Turning Follow back on goes straight to the sentence being read, in the chapter the play has moved on to if it left this one meanwhile (Nikhil, Dec 5, from AmritBani #712; #717).
+- The word being read lights up inside the lit sentence, in the page's color on the margin bar's color (Nikhil, Dec 5, from AmritBani #673; #716). A sentence without word times (4.3) lights whole. Settings' Highlight each word turns it off; it's on by default. Like the sentence's highlight, it shows only with Follow on.
 - Tap any sentence to play from there.
 - Font size, the four themes (Sattva, Parchment, Dusk, Lotus) and Dynamic Type.
 - As in AmritBani, the highlighted sentence also gets a bar in the margin. The highlight doesn't rely on color alone. Follow scrolling jumps instead of gliding under Reduce Motion.
@@ -188,6 +189,7 @@ AmritBani's tool does three things. Apple's on-device recognizer gives word time
 - **Calibration:** AmritBani calibrated against Khalis Foundation's timing files. No timing files exist for these recordings. So two recognizers (Apple's and whisper.cpp) are compared on two chapters. Nikhil also checks one chapter by ear on his phone.
 - **A unit that fails the check** stays dark, as in AmritBani. The highlight goes off there and returns at the next unit that passed.
 - **Every voice is timed.** Each chapter's pass rate is recorded per voice. A chapter below the bar plays in the default voice (3.3).
+- **Word times** (#716, `scripts/word_timings.py`, after AmritBani's). Each lit sentence and note gets the start of every word after its first. The words are the whitespace-separated pieces of its text with a letter or a digit, split the same way in the app (`ReaderLogic.wordRanges`). The recognizer's words heard inside the sentence's time are aligned to its words with the unit timing's own matching. A heard word starts where it was heard; the rest are placed between their neighbors by length. A sentence gets word times when at least half of words 2 to n were heard, and every word stays lit at least 0.15 s. The step adds a field and changes nothing else in a timing file. Results (Dec 5), lit sentences and notes with word times: Sai Anand 5,382 of 5,403 (99.6%), Avani 5,497 of 5,529 (99.4%), Nergish 5,526 of 5,555 (99.5%), Sai Deodhar 5,521 of 5,551 (99.5%), Om Sai 5,535 of 5,564 (99.5%), Surekha 5,518 of 5,544 (99.5%). Of words 2 to n, 93 to 96% per voice were placed from hearing. Readers often read the glosses in brackets: 55% (Surekha) to 86% (Om Sai) of bracketed words were heard. No hand-made answer exists for words, so the check that counts is Nikhil's ear on his phone.
 
 ### 4.4 Trial (Dec 1)
 

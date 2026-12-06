@@ -67,4 +67,34 @@ final class AudioDataTests: XCTestCase {
             }
         }
     }
+
+    /// Word times (#716): every bundled entry with word times is a lit sentence or note, has one start for each
+    /// word after the first by the app's own count (ReaderLogic.wordRanges, the same split word_timings.py uses),
+    /// and keeps each word lit at least 0.1 s, the last included. Most lit sentences have them in every voice.
+    func testWordTimesMatchTheAppsCountOfEachSentencesWords() throws {
+        let dir = try dataDir()
+        let catalog = try DataFile.decode(VoiceCatalog.self, at: dir.appendingPathComponent("voices.json"))
+        for voice in catalog.voices {
+            var lit = 0, timed = 0
+            for key in voice.readings.keys {
+                let t = try DataFile.decode(ChapterTimings.self, at: dir.appendingPathComponent("timings/\(voice.id)/\(key).json"))
+                let chapter = try DataFile.decode(Chapter.self, at: dir.appendingPathComponent("chapters/\(key).json"))
+                let units = Dictionary(uniqueKeysWithValues: chapter.units.map { ($0.id, $0) })
+                for e in t.entries {
+                    let unit = try XCTUnwrap(units[e.id])
+                    let drawn = e.passed && (unit.kind == .sentence || unit.kind == .note)
+                    if drawn { lit += 1 }
+                    guard let words = e.words else { continue }
+                    timed += 1
+                    XCTAssertTrue(drawn, "\(voice.id) \(e.id): word times on a unit that isn't a lit sentence")
+                    XCTAssertEqual(ReaderLogic.wordRanges(in: unit.text).count, words.count + 1, "\(voice.id) \(e.id)")
+                    let starts = [e.start] + words
+                    for (a, b) in zip(starts, starts.dropFirst() + [e.end]) {
+                        XCTAssertGreaterThanOrEqual(b - a, 0.1 - 1e-9, "\(voice.id) \(e.id)")
+                    }
+                }
+            }
+            XCTAssertGreaterThan(Double(timed), 0.95 * Double(lit), "\(voice.id): \(timed) of \(lit) lit sentences have word times")
+        }
+    }
 }

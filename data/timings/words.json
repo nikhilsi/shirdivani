@@ -1,0 +1,98 @@
+{
+ "voices": {
+  "saianand": {
+   "lit_units": 5796,
+   "lit_sentences_and_notes": 5403,
+   "with_word_times": 5382,
+   "share": 0.9961,
+   "too_few_words_heard": 17,
+   "too_short_for_its_words": 0,
+   "one_word": 4,
+   "words_2_to_n": 90838,
+   "placed_from_hearing": 86135,
+   "bracket_words": 1837,
+   "bracket_words_heard": 1540
+  },
+  "avani": {
+   "lit_units": 5927,
+   "lit_sentences_and_notes": 5529,
+   "with_word_times": 5497,
+   "share": 0.9942,
+   "too_few_words_heard": 27,
+   "too_short_for_its_words": 1,
+   "one_word": 4,
+   "words_2_to_n": 93166,
+   "placed_from_hearing": 86491,
+   "bracket_words": 1920,
+   "bracket_words_heard": 1506
+  },
+  "nergish": {
+   "lit_units": 5955,
+   "lit_sentences_and_notes": 5555,
+   "with_word_times": 5526,
+   "share": 0.9948,
+   "too_few_words_heard": 25,
+   "too_short_for_its_words": 0,
+   "one_word": 4,
+   "words_2_to_n": 93581,
+   "placed_from_hearing": 88668,
+   "bracket_words": 1907,
+   "bracket_words_heard": 1542
+  },
+  "deodhar": {
+   "lit_units": 5930,
+   "lit_sentences_and_notes": 5551,
+   "with_word_times": 5521,
+   "share": 0.9946,
+   "too_few_words_heard": 24,
+   "too_short_for_its_words": 2,
+   "one_word": 4,
+   "words_2_to_n": 93558,
+   "placed_from_hearing": 88257,
+   "bracket_words": 1939,
+   "bracket_words_heard": 1625
+  },
+  "omsai": {
+   "lit_units": 5968,
+   "lit_sentences_and_notes": 5564,
+   "with_word_times": 5535,
+   "share": 0.9948,
+   "too_few_words_heard": 23,
+   "too_short_for_its_words": 2,
+   "one_word": 4,
+   "words_2_to_n": 93674,
+   "placed_from_hearing": 89669,
+   "bracket_words": 1954,
+   "bracket_words_heard": 1684
+  },
+  "surekha": {
+   "lit_units": 5946,
+   "lit_sentences_and_notes": 5544,
+   "with_word_times": 5518,
+   "share": 0.9953,
+   "too_few_words_heard": 21,
+   "too_short_for_its_words": 1,
+   "one_word": 4,
+   "words_2_to_n": 93467,
+   "placed_from_hearing": 87878,
+   "bracket_words": 1898,
+   "bracket_words_heard": 1045
+  }
+ },
+ "rules": {
+  "pad": 0.25,
+  "min_share": 0.5,
+  "min_gap": 0.05,
+  "min_word": 0.15,
+  "good_word_cost": 0.45,
+  "kinds": [
+   "sentence",
+   "note"
+  ]
+ },
+ "total": {
+  "lit_sentences_and_notes": 33146,
+  "with_word_times": 32979,
+  "share": 0.995
+ }
+}

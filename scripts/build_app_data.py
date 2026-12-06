@@ -69,7 +69,8 @@ def text_hash(units):
 def write_audio(chapters):
     """The audio catalog (data/audio/catalog.json, from write_audio_catalog.py) as data/app/voices.json, and
     each voice's timings as data/app/timings/<voice>/<key>.json (step 5). A chapter whose timings were made
-    against other text is left out, and plays without the highlight, until time_readings.py runs again."""
+    against other text is left out, and plays without the highlight, until time_readings.py runs again. Each
+    lit sentence's word starts (word_timings.py, #716) are copied with it."""
     if not CATALOG.exists():
         print("No audio catalog yet (scripts/write_audio_catalog.py): the app is text only")
         return
@@ -88,7 +89,9 @@ def write_audio(chapters):
                 stale.append(key)
                 target.unlink(missing_ok=True)
                 continue
-            entries = [{"id": e["id"], "start": e["start"], "end": e["end"], "passed": e["passed"]} for e in t["timings"]]
+            # The word starts of a lit sentence ride along when word_timings.py made them (#716).
+            entries = [{"id": e["id"], "start": e["start"], "end": e["end"], "passed": e["passed"],
+                        **({"words": e["words"]} if "words" in e else {})} for e in t["timings"]]
             target.write_text(json.dumps({"chapter": key, "entries": entries}, separators=(",", ":")) + "\n", encoding="utf-8")
             written += 1
         note = f"; out of date, left out: {', '.join(stale)}" if stale else ""

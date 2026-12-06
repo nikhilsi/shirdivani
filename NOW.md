@@ -1,6 +1,6 @@
 # Now
 
-**Last Updated:** December 1, 2026, 7 PM PT (end of day one)
+**Last Updated:** December 5, 2026
 
 ## Phase: build, nearly done
 
@@ -19,8 +19,16 @@ Version 1 (English) has every planned feature and runs on Nikhil's iPhone as "Sh
 | 7 (#683) | Chapter into chapter, voice picker, downloads | Done Dec 1 (c239e97; [review](docs/reviews/2026-12-01-voices-review.md)). Nikhil: "approved with 5/5 stars" |
 | 8 (#684) | Parayan schedules and the random passage | Built, reviewed and fixed Dec 1 (54aa44a; [review](docs/reviews/2026-12-01-parayan-review.md)). Nikhil chose: a day counts only when its last chapter plays from the parayan screen, with Mark unread. On his iPhone; phone round 1 tests it |
 | 9 (#685) | Help, About, onboarding text, favorites, share card | Built, reviewed and fixed Dec 1 (a231ea5; [review](docs/reviews/2026-12-01-step9-review.md)). On his iPhone; phone round 1 tests it. The app text waits for his one read-through |
-| 10 (#686) | Website at shirdivani.app | Done Dec 1: live on GitHub Pages (omsparkllc/shirdivani-site, from ~/src/gh/shirdivani-site), HTTPS enforced (certificate to Mar 1, 2027), DNS in the OmSpark Cloudflare account, Google Analytics G-9L0F1SES4T. Landing and support text approved by Nikhil |
+| 10 (#686) | Website at shirdivani.app | Done Dec 1. On Cloudflare since Dec 4: files in nikhilsi/websites, folder shirdivani, published by hand (the old omsparkllc/shirdivani-site repo is archived). DNS in the OmSpark Cloudflare account, Google Analytics G-9L0F1SES4T. Landing and support text approved by Nikhil |
 | 11 (#687) | Breaker pass, phone walk, TestFlight | Started Dec 1: bundle ID com.nikhilsi.ShirdiVani registered; App Store Connect record created (Apple ID 6841763619, SKU shirdivani) |
+
+## From AmritBani (Nikhil, Dec 5: "Yes to all 1-4")
+
+- #717 Follow off stops the highlight too; Follow on jumps back: built Dec 5 (973726b).
+- #716 the word being read lights inside the lit sentence, with Settings' Highlight each word: built Dec 5. Word times on 99.5% of lit sentences across the six voices (spec 4.3).
+- #718 search the book by its words: next, with a spec section first.
+- #694 family voices (record someone reading, timed on the phone): after search, with its own spec.
+- Each gets an independent review, then a phone check on Nikhil's iPhone.
 
 ## Where to pick up (Dec 2)
 
@@ -64,7 +72,7 @@ Version 1 (English) has every planned feature and runs on Nikhil's iPhone as "Sh
 - App text for new screens gets drafted for Nikhil's OK (CenterEye writing-rules, rule 28) in `docs/app-text-for-review.md`.
 - The book's summaries and closing lines join their parts with "--" on the page. The reader shows each part on its own line instead.
 - Readers say "Shri Sai Satcharitra" before each chapter line. The title unit's timing has to cover it.
-- A text correction that removes or adds a unit shifts the IDs after it in that chapter. Re-time that chapter for all six voices (`scripts/time_readings.py <voice>`), then rebuild and validate.
+- A text correction that removes or adds a unit shifts the IDs after it in that chapter. Re-time that chapter for all six voices (`scripts/time_readings.py <voice>`), then `scripts/word_timings.py` (time_readings.py writes entries without word times, and the validator fails a reading with none), then rebuild and validate.
 - R2: bucket shirdivani-audio (OmSpark Cloudflare account) at https://audio.shirdivani.app. Uploads use the aws profile `shirdivani-r2` (Nikhil's key; see the CenterEye pat-registry card). `python3 -I scripts/upload_audio.py --check <voice>` compares every public file with the local copy and keeps `data/audio/uploaded.json` honest. A changed copy goes under a new key, never over an old one.
 - Simulator tests that play audio end with `xcrun simctl terminate <device> com.nikhilsi.ShirdiVani.debug`. On Dec 1 a test left chapters playing on Nikhil's laptop.
 - Background helpers must not leave wait loops behind. A `pgrep -f` loop matches its own shell and never ends; two did on Dec 1.

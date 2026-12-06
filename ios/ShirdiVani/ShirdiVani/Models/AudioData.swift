@@ -127,4 +127,8 @@ nonisolated struct TimingEntry: Decodable, Hashable {
     let start: Double
     let end: Double
     let passed: Bool
+    /// On a lit sentence or note: the start of each word after the first (word 1 starts with the unit), for the
+    /// word being read (#716, scripts/word_timings.py). Nil: the sentence lights whole. Words are counted the
+    /// way ReaderLogic.wordRanges splits the text.
+    var words: [Double]? = nil
 }

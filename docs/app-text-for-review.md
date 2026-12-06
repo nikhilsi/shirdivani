@@ -45,12 +45,13 @@ Below A3, a link row: saibaba.org.
 | H9 | built | Random passage | Tap Random passage on the home screen. It opens the book at a random paragraph and plays from there. Your Continue place doesn't move. |
 | H10 | built | Without the internet | A chapter is kept on your phone after it first plays. It then plays without the internet. Downloads in Settings keeps a voice's whole book. |
 | H11 | built | Favorites and sharing | Touch and hold a paragraph. Choose a sentence to keep in Favorites or to share as a picture. The heart at the top right opens your Favorites. To remove one, swipe it left there, or choose it again under Favorites. |
+| H12 | built | Highlight each word | While a chapter plays, the word being read is highlighted inside its sentence. You can turn this off in Settings. |
 
 H4's last two sentences changed on Dec 5 with #717 (Follow off stops the highlight too): AmritBani's approved Following along wording (#712) with a sentence in place of a line. Approved by Nikhil on Dec 5 ("Yes ok to these 3").
 
 H1 to H3 follow AmritBani's approved entries, with the names changed; H5 is AmritBani's Speed entry word for word. H11 is AmritBani's "Favorites and sharing" with a paragraph and a sentence in place of a line. H8 says in step 9 that a day counts only when its last chapter plays to the end from the parayan screen, and that Mark unread takes the latest day back (parayan review finding 3, Nikhil's option b; step 9 review finding 9). H11 says how to remove a favorite, and A5 names favorites among what stays on the phone (finding 9). O2 names Thursday to Thursday's 8 days, so it doesn't read as one 7-day saptah run Thursday to Thursday (finding 4).
 
-The Help screen shows them in AmritBani's order, the reading first: H4, H7, H5, H8, H9, H11, H10, H6, H1, H2, H3. Its heading is "How ShirdiVani works" (AmritBani's, with the name changed).
+The Help screen shows them in AmritBani's order, the reading first: H4, H12, H7, H5, H8, H9, H11, H10, H6, H1, H2, H3. H12 (#716) is AmritBani's approved Highlight each word entry with a chapter and a sentence in place of the paath and a line. Approved by Nikhil on Dec 5 ("Yes ok to these 3"). Its heading is "How ShirdiVani works" (AmritBani's, with the name changed).
 
 ## On the home screen
 
@@ -73,6 +74,7 @@ The Help screen shows them in AmritBani's order, the reading first: H4, H7, H5, 
 | Font size preview | Bow to Shri Sai. Peace be to all. (the book's closing line) |
 | Theme swatches | Aa, in the reading font (AmritBani shows ੴ) |
 | Rows | About ShirdiVani · Credits, sources and privacy; Help · How each part of the app works |
+| Highlight each word (a switch, under the font size) | Highlight each word · While a chapter plays (#716; AmritBani's row with "a chapter" for "the paath". Approved by Nikhil on Dec 5) |
 
 ## Errors
 

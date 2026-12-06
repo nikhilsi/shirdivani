@@ -221,6 +221,25 @@ nonisolated enum ReaderLogic {
     }
 
     /// The first words of a unit, for the Continue banner (spec 3.1).
+    // MARK: Words (#716)
+
+    /// A unit's words, where they sit in its text: the whitespace-separated pieces with a letter or a digit in
+    /// them. A piece with neither ("-", "--", "&") isn't a word and never lights on its own. The word timings
+    /// count words the same way (scripts/word_timings.py, display_words).
+    static func wordRanges(in text: String) -> [Range<String.Index>] {
+        var out: [Range<String.Index>] = []
+        var i = text.startIndex
+        while i < text.endIndex {
+            while i < text.endIndex, text[i].isWhitespace { i = text.index(after: i) }
+            guard i < text.endIndex else { break }
+            var j = i
+            while j < text.endIndex, !text[j].isWhitespace { j = text.index(after: j) }
+            if text[i..<j].contains(where: { $0.isLetter || $0.isNumber }) { out.append(i..<j) }
+            i = j
+        }
+        return out
+    }
+
     static func firstWords(_ text: String, count: Int = 8) -> String {
         let words = text.split(separator: " ")
         return words.count <= count ? text : words.prefix(count).joined(separator: " ") + "\u{2026}"

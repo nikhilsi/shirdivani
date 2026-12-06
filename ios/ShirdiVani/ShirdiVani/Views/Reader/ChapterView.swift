@@ -6,6 +6,10 @@ import SwiftUI
 /// - The unit being read (NowReading) is highlighted. A sentence gets the theme's highlight behind it and an
 ///   underline in the bar color, and its block gets a bar in the margin, so the highlight doesn't rely on color
 ///   alone even inside a paragraph taller than the screen (reader review finding 2).
+/// - Inside the lit sentence the word being read is lit too, in the page color on the bar color, when the recording
+///   has word times for it and Settings' Highlight each word is on (#716, from AmritBani #673). Each piece of a
+///   paragraph is its own view (FlowingPiece), and only the piece holding the lit sentence reads the lit word, so a
+///   new word redraws that piece, not the chapter.
 /// - Follow keeps the highlighted unit in view. It jumps instead of gliding under Reduce Motion. Follow off stops
 ///   the highlight too, not only the page moving; turning it back on goes straight to the sentence being read, into
 ///   the chapter the play has moved on to if it left this one meanwhile (AmritBani #712; #717).
@@ -294,39 +298,11 @@ struct ChapterView: View {
         let pieces = ReaderLogic.chunks(block.units, budget: budget)
         return VStack(alignment: .leading, spacing: lineSpacing) {
             ForEach(Array(pieces.enumerated()), id: \.offset) { _, units in
-                Text(attributed(units, color: color))
-                    .font(.system(size: fontSize, design: .serif))
-                    .lineSpacing(lineSpacing)
-                    .fixedSize(horizontal: false, vertical: true)
+                FlowingPiece(units: units, color: color, fontSize: fontSize, lineSpacing: lineSpacing, lit: lit,
+                             marked: marked, theme: theme, links: nowReading.canPlayFrom,
+                             showsWord: settings.highlightWords, nowReading: nowReading)
             }
         }
-    }
-
-    /// Sentences joined by spaces. The sentence being read gets the highlight behind it, the primary text color
-    /// (it passes contrast on the highlight in every theme where the secondary color does not; AmritBani review
-    /// finding 5) and an underline in the bar color, so it never relies on the tint alone (finding 2). SwiftUI's
-    /// Text draws the underline at the font's own weight, which grows with the text; it can't make it thicker.
-    /// With a play hook, each sentence is a link to its own ID.
-    private func attributed(_ units: [TextUnit], color: Color) -> AttributedString {
-        var text = AttributedString()
-        for (i, unit) in units.enumerated() {
-            var piece = AttributedString(unit.text)
-            piece.foregroundColor = color
-            if unit.id == lit {
-                piece.backgroundColor = theme.highlightColor
-                piece.foregroundColor = theme.primaryTextColor
-                piece.underlineStyle = Text.LineStyle(pattern: .solid, color: theme.highlightBarColor)
-            } else if unit.id == marked {
-                // The favorite opened here: underlined, without the highlight that means "being read".
-                piece.underlineStyle = Text.LineStyle(pattern: .solid, color: theme.accentColor)
-            }
-            if nowReading.canPlayFrom {
-                piece.link = ReaderLogic.unitURL(unit.id)
-            }
-            text += piece
-            if i < units.count - 1 { text += AttributedString(" ") }
-        }
-        return text
     }
 
     /// Play on this screen's bar when its play isn't loaded. On a favorite's screen, before its own play starts, it
@@ -443,5 +419,76 @@ final class FrameStore {
     func signature() -> String? {
         guard let first = frames.filter({ $0.value.bottom > 0 }).min(by: { $0.key < $1.key }) else { return nil }
         return "\(first.key)@\(Int(first.value.top.rounded()))"
+    }
+}
+
+/// One piece of a paragraph: whole sentences joined by spaces (ChapterView.flowing). Its own view so that only the
+/// piece holding the lit sentence reads the lit word: Observation tracks what a view's body reads, so a new word
+/// redraws this piece alone (#716).
+///
+/// The sentence being read gets the highlight behind it, the primary text color (it passes contrast on the
+/// highlight in every theme where the secondary color does not; AmritBani review finding 5) and an underline in
+/// the bar color, so it never relies on the tint alone (finding 2). SwiftUI's Text draws the underline at the
+/// font's own weight, which grows with the text; it can't make it thicker. Inside it, the word being read is
+/// drawn in the page color on the bar color (AmritBani #673), when the player's count of the sentence's words
+/// matches this one's (AmritBani word highlight review, finding 1). With a play hook, each sentence is a link to
+/// its own ID.
+private struct FlowingPiece: View {
+    let units: [TextUnit]
+    let color: Color
+    let fontSize: CGFloat
+    let lineSpacing: CGFloat
+    /// The unit drawn as being read (Follow on), or nil.
+    let lit: String?
+    /// The favorite opened here, or nil.
+    let marked: String?
+    let theme: AppTheme
+    let links: Bool
+    /// Settings, Highlight each word.
+    let showsWord: Bool
+    let nowReading: NowReading
+
+    var body: some View {
+        // The lit word is read only in the piece holding the lit sentence, and only with the setting on.
+        let holdsLit = lit.map { id in units.contains { $0.id == id } } ?? false
+        let word = holdsLit && showsWord ? nowReading.word : nil
+        Text(attributed(word: word))
+            .font(.system(size: fontSize, design: .serif))
+            .lineSpacing(lineSpacing)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func attributed(word: PlaybackLogic.LitWord?) -> AttributedString {
+        var text = AttributedString()
+        for (i, unit) in units.enumerated() {
+            let isLit = unit.id == lit
+            // The lit word's place in this sentence, when the counts agree.
+            var range: Range<String.Index>?
+            if isLit, let word, word.unit == unit.id {
+                let ranges = ReaderLogic.wordRanges(in: unit.text)
+                if ranges.count == word.count, ranges.indices.contains(word.index) { range = ranges[word.index] }
+            }
+            let segments: [(Substring, Bool)] = range.map {
+                [(unit.text[..<$0.lowerBound], false), (unit.text[$0], true), (unit.text[$0.upperBound...], false)]
+            } ?? [(unit.text[...], false)]
+            var piece = AttributedString()
+            for (part, isWord) in segments where !part.isEmpty {
+                var seg = AttributedString(String(part))
+                seg.foregroundColor = color
+                if isLit {
+                    seg.backgroundColor = isWord ? theme.highlightBarColor : theme.highlightColor
+                    seg.foregroundColor = isWord ? theme.backgroundColor : theme.primaryTextColor
+                    seg.underlineStyle = Text.LineStyle(pattern: .solid, color: theme.highlightBarColor)
+                } else if unit.id == marked {
+                    // The favorite opened here: underlined, without the highlight that means "being read".
+                    seg.underlineStyle = Text.LineStyle(pattern: .solid, color: theme.accentColor)
+                }
+                if links { seg.link = ReaderLogic.unitURL(unit.id) }
+                piece += seg
+            }
+            text += piece
+            if i < units.count - 1 { text += AttributedString(" ") }
+        }
+        return text
     }
 }

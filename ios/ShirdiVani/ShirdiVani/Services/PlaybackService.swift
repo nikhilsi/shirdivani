@@ -535,6 +535,9 @@ final class PlaybackService {
             nowReading.unit = unit
             nowReading.playing = playing
         }
+        // The word being read (#716): published only when it changes, so the lit paragraph redraws per word.
+        let word = PlaybackLogic.litWord(at: seconds, in: entries)
+        if nowReading.word != word { nowReading.word = word }
     }
 
     // MARK: Observing the player

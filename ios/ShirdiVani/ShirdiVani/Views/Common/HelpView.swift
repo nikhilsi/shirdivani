@@ -17,6 +17,12 @@ struct HelpView: View {
             title: String(localized: "Following along"),
             description: String(localized: "Open a chapter and tap Play. The sentence being read is highlighted. The page moves with it. Tap any sentence to play from there. Turn off Follow to read on your own. The highlight stops and the page stays still.")
         ),
+        // #716: Nikhil approved this entry on Dec 5, 2026.
+        HelpItem(
+            icon: "text.word.spacing",
+            title: String(localized: "Highlight each word"),
+            description: String(localized: "While a chapter plays, the word being read is highlighted inside its sentence. You can turn this off in Settings.")
+        ),
         HelpItem(
             icon: "person.2",
             title: String(localized: "Voices"),

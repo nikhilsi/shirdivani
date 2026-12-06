@@ -15,6 +15,10 @@ struct SettingsView: View {
                 divider
                 FontSizeView(settings: settings, theme: theme)
                 divider
+                // #716: Nikhil approved this row's words on Dec 5, 2026.
+                toggleRow(String(localized: "Highlight each word"), detail: String(localized: "While a chapter plays"),
+                          isOn: $settings.highlightWords)
+                divider
                 if let voice = playback.chosenVoice {
                     navRow(String(localized: "Voice"), detail: voice.name, route: .voices)
                     navRow(String(localized: "Downloads"), detail: String(localized: "Keep a voice's whole book on this \(UIDevice.current.model)"), route: .downloads)
@@ -34,6 +38,21 @@ struct SettingsView: View {
 
     private var divider: some View {
         Divider().background(theme.secondaryTextColor.opacity(0.3))
+    }
+
+    /// A switch row in the same layout as the other rows, as AmritBani's Settings has them.
+    private func toggleRow(_ title: String, detail: String, isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: title)
+                    .font(.headline)
+                    .foregroundStyle(theme.primaryTextColor)
+                Text(verbatim: detail)
+                    .font(.caption)
+                    .foregroundStyle(theme.secondaryTextColor)
+            }
+        }
+        .tint(theme.accentColor)
     }
 
     private func navRow(_ title: String, detail: String, route: Route) -> some View {
