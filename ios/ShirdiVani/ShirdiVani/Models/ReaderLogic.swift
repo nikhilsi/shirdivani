@@ -92,9 +92,13 @@ nonisolated enum ReaderLogic {
     ///
     /// `inRange: false` lets a go outside 0 to 1. A unit opened marked uses it (phone test T20). Near the top of a
     /// paragraph taller than the screen, a unit needs a below 0 to sit at the target. Kept at 0, the paragraph's top
-    /// went to the screen's top. So 23.32, five lines into its paragraph, landed 117 points down, not a third of the
-    /// way (203). Whatever a is, the scroll puts the block's top at target*screen - start*block. The scroll view stops it
-    /// at the chapter's ends. Follow keeps the range, as before.
+    /// went to the screen's top. So 23.32, five lines into its paragraph, landed 117 points under the top bar. A third
+    /// of the way down that page is 203 points. With a below 0 it lands at 175: the character estimate puts it a line
+    /// high. The scroll puts the block's top at target*screen - start*block. The scroll view stops it at the chapter's
+    /// ends. Where the block is about as tall as the screen, a gets large, and an error in either height would be
+    /// multiplied by it (marked sentence review, nit 1). The heights are SwiftUI's own layout sizes, though. On the iPad
+    /// Simulator (Dec 6) 23.32's paragraph is 965 points tall in a 960-point page, so a is about -46. It landed 30% of
+    /// the way down, against a target of 33%. Kept in range there, it landed at 7%. Follow keeps the range, as before.
     static func anchor(start: Double, blockHeight: Double?, screenHeight: Double?, target: Double, inRange: Bool = true) -> Double {
         guard let h = blockHeight, let v = screenHeight, h > 0, v > 0, abs(v - h) > 1 else { return min(1, max(0, start)) }
         let a = (target * v - start * h) / (v - h)

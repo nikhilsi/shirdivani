@@ -24,6 +24,7 @@ Dec 5, 2026: the same page is also a private claude.ai artifact, so it opens on 
 - T18 Long paragraph: smooth. This answers the word highlight review's finding 1 on the device: chapter XXVI's longest paragraph scrolls smoothly on the iPhone 15 Pro while the word moves, at 1x, so the iOS 18 TextRenderer path isn't needed.
 - T19 Follow, T21 More search: work.
 - T20 Search: works. Nikhil: "the underline was very hard to figure out though." A sentence opened from search (or a favorite) is marked only by a thin underline and a thin margin mark, which is hard to find inside a long paragraph. Fix below.
+  - Fixed in a1a191b, with the independent review's answers in the commit after it ([review](../reviews/2026-12-06-marked-sentence-review.md)). The marked sentence now has a soft tint behind it: the theme's accent at 16% over the page. Its underline and margin mark stay. It opens about a third of the way down the page, not a line under the top bar. Headings, summaries and notes look the same. Screenshots are in [2026-12-06-marked-sentence](2026-12-06-marked-sentence/). T20 needs a re-test on the phone. In Sattva and Lotus the tint is a paler shade of the highlight's color, so the re-test also opens a marked sentence there with nothing playing: it should not pass for the sentence being read (review, should-fix 4).
 - T22 Looks: looks right.
 
 ## CarPlay (Dec 5, 2026)

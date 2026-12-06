@@ -25,8 +25,8 @@ import SwiftUI
 /// - Touch and hold a paragraph to keep one of its sentences in Favorites or share it as a card (spec 3.7). A
 ///   paragraph runs to 120 words on average and some to 900, too long for a card, so the menu lists its sentences.
 /// - Opened at a favorite or a search result, the unit is marked: a soft tint behind it (the theme's markedColor,
-///   lighter than the highlight), an underline and a thin mark in the margin. It opens a third of the way down the
-///   page, where Follow keeps the sentence being read. Phone test T20: a thin underline a line under the top bar was
+///   softer than the highlight), an underline and a thin mark in the margin. It opens about a third of the way down
+///   the page, where Follow keeps the sentence being read. Phone test T20: a thin underline a line under the top bar was
 ///   hard to find in a long paragraph. Lit by the player, it shows the highlight instead. This screen's own play ends
 ///   the mark. Follow holds still until this screen starts or taps a play (`startedHere`, like AmritBani's
 ///   holdFollow), so a chapter playing elsewhere, or another favorite's or a random passage's play of this same
@@ -542,8 +542,8 @@ private struct FlowingPiece: View {
                     seg.underlineStyle = Text.LineStyle(pattern: .solid, color: theme.highlightBarColor)
                 } else if unit.id == marked {
                     // The favorite or search result opened here: the softer marked tint behind it (phone test T20).
-                    // The highlight means "being read". The text takes the primary color, since a note's secondary
-                    // color is too faint on the tint. The underline is the accent.
+                    // The highlight means "being read". The text takes the primary color: a note's secondary color
+                    // is too faint on the tint. The underline is the accent.
                     seg.backgroundColor = theme.markedColor
                     seg.foregroundColor = theme.primaryTextColor
                     seg.underlineStyle = Text.LineStyle(pattern: .solid, color: theme.accentColor)

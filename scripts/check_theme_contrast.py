@@ -17,11 +17,14 @@ and prints, for each theme:
     against the highlight around it (the bar on the highlight, above);
   - the marked tint, behind the unit a search result or a favorite opens at (markedColor; phone test T20).
     Primary text on it is at least 4.5:1 (a marked unit is drawn in the primary color). The accent's underline on
-    it is at least 3:1. The tint is at least 1.2:1 against the page, so it's seen. It's at least 1.15:1 against the
-    highlight, so it isn't taken for the sentence being read. Contrast alone misses hue and depth of color. The
-    tint must also be 10 or more from each in CIE Lab distance (CIE76, D65), where about 2 is the smallest
-    difference an eye sees side by side. These bars are this app's, not WCAG's. The tint must be the accent at 16%
-    over the page, rounded to three places, as AppTheme says.
+    it is at least 3:1. Against the page the tint is at least 1.2:1: it has to be seen. Against the highlight it's
+    at least 1.15:1: it mustn't pass for the sentence being read. Contrast alone misses hue and depth of color. The
+    tint must also be 10 or more from each in CIE Lab distance (CIE76, D65). About 2 is the smallest difference an
+    eye sees side by side. These bars are this app's, not WCAG's. They were set just under the Dec 6 colors (1.24,
+    1.16, 10.3 and 12.0 at the least). They stop the tint from getting fainter or nearer the highlight. Whether
+    marked and lit look clearly different was judged by eye, in screenshots of both side by side in each theme
+    (docs/phone-tests/2026-12-06-marked-sentence). The tint must be the accent at 16% over the page, rounded to three
+    places, as AppTheme says.
 Exits 1 when any pair falls below its bar.
 
 Usage: python3 -I scripts/check_theme_contrast.py

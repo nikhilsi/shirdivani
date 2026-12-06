@@ -220,12 +220,19 @@ final class WalkThroughTests: XCTestCase {
     private let parchmentMarked = (r: 229, g: 216, b: 198)
 
     /// A unit opened marked (from search or Favorites) lands well inside the reading area (phone test T20). Its first
-    /// line is 15% to 50% of the way down the area between the top bar and the player, and two lines or more above the
-    /// player. Before the fix most landed a line or two under the top bar, 5% to 22% down. 23.32 is mid-paragraph. 26.60
-    /// is deep in chapter XXVI's 922-word paragraph. 23.26 is a heading and 23.2 a summary, near the chapter's top. Each
-    /// is checked at the default text size and at AX-XL. Where each landed is kept as a list.
+    /// line is 15% to 50% of the way down the area between the top bar and the player. It's also two lines or more above
+    /// the player. Before the fix most landed a line or two under the top bar, 5% to 22% down. 23.32 is mid-paragraph.
+    /// 26.60 is deep in chapter XXVI's 922-word paragraph. 23.26 is a heading. 23.2 is the summary, just under the
+    /// chapter's title: the page can't scroll it lower than that (12% on the iPad), so it needs only to be a line or
+    /// more below the top bar. Each is checked at the default text size and at AX-XL. Where each landed is kept as a
+    /// list, on a failure too.
     func testMarkedUnitLandsInView() throws {
-        var landed: [String] = []
+        // Measured first and checked after, so the list is kept on a failure too: a failed check stops the test, and
+        // a Swift defer doesn't run then.
+        var landed: [(label: String, unit: String, share: CGFloat, below: CGFloat, room: CGFloat, line: CGFloat)] = []
+        // A heading's or summary's first line below its block's top: the block's 6-point padding, and a heading's own 6
+        // more (ChapterView.blockView and content).
+        let textTop: [String: CGFloat] = ["23.26": 12, "23.2": 6]
         for size in [("default", UIContentSizeCategory.large), ("AX-XL", .accessibilityExtraLarge)] {
             let line = readerLine(size.1)
             for unit in ["23.32", "26.60", "23.26", "23.2"] {
@@ -234,27 +241,35 @@ final class WalkThroughTests: XCTestCase {
                     .matching(NSPredicate(format: "identifier == 'reader.block' AND value == %@", "marked \(unit)")).firstMatch
                 XCTAssertTrue(block.waitForExistence(timeout: 20), "\(unit) is marked")
                 sleep(2)                            // the opening scroll lands
-                // A sentence by its own link, whose frame starts at its first line; a heading or summary by its block,
-                // less the block's 6-point padding.
+                // A sentence by its own link, whose frame starts at its first line. A heading or summary by its block.
                 let link = unitLink(unit)
-                let first = link.exists ? link.frame.minY : block.frame.minY + 6
+                let first = link.exists ? link.frame.minY : block.frame.minY + (textTop[unit] ?? 0)
                 let top = app.navigationBars.firstMatch.frame.maxY
                 let bottom = app.descendants(matching: .any)["player.bar"].frame.minY
                 let share = (first - top) / max(1, bottom - top)
-                landed.append("\(size.0) \(unit): first line at y \(Int(first)), \(Int(first - top)) points below the top bar "
-                              + "(\(Int(share * 100))% of the reading area, \(Int(top)) to \(Int(bottom))), line \(Int(line))")
+                landed.append(("\(size.0) \(unit): first line at y \(Int(first)), \(Int(first - top)) points below the top bar "
+                               + "(\(Int(share * 100))% of the reading area, \(Int(top)) to \(Int(bottom))), line \(Int(line)), "
+                               + "block \(Int(block.frame.height)) points tall", unit, share, first - top, bottom - first, line))
                 keep("\(size.0) \(unit)")
-                XCTAssertTrue((0.15...0.5).contains(share), "\(size.0) \(unit): its first line is 15% to 50% down the reading area")
-                XCTAssertLessThanOrEqual(first + 3 * line, bottom, "\(size.0) \(unit): its first line is two lines or more above the player")
                 app.terminate()
             }
         }
-        keepList(landed, "Where the marked unit landed")
+        keepList(landed.map(\.label), "Where the marked unit landed")
+        for unit in landed {
+            if unit.unit == "23.2" {
+                XCTAssertGreaterThanOrEqual(unit.below, unit.line, "\(unit.label): its first line is a line or more below the top bar")
+            } else {
+                XCTAssertTrue((0.15...0.5).contains(unit.share), "\(unit.label): its first line is 15% to 50% down the reading area")
+            }
+            XCTAssertGreaterThanOrEqual(unit.room, 3 * unit.line, "\(unit.label): its first line is two lines or more above the player")
+        }
     }
 
-    /// Play on a marked sentence's screen plays from that sentence (step 9 review finding 3). The mark ends. The
-    /// sentence shows the highlight that means "being read" and not the marked tint (phone test T20). The play is
-    /// paused once the sentence is lit, so it stays the lit one. Paused, the mark doesn't come back.
+    /// Play on a marked sentence's screen plays from that sentence (step 9 review finding 3), and the mark ends (phone
+    /// test T20). While the sentence is lit, it shows the highlight that means "being read" and not the marked tint.
+    /// The lit look hides a mark, though. A build whose mark never ended passed the lit checks alone (marked sentence
+    /// review, finding 1). So Follow is then turned off, which draws nothing lit. No block may be marked then, and the
+    /// sentence may have no tint. The lit unit is read before the pause: the sentence lasts about 3 seconds.
     func testPlayEndsTheMark() throws {
         launch(["-selectedTheme", "parchment", "-SVOpen", "favorite:23.32"] + TestAids.localAudio)
         let marked = app.descendants(matching: .any)
@@ -267,15 +282,26 @@ final class WalkThroughTests: XCTestCase {
         app.buttons["player.play"].tap()
         let lit = app.litBlocks.firstMatch
         XCTAssertTrue(lit.waitForExistence(timeout: 30), "Play lights a sentence")
+        let first = litUnit(lit)
         app.buttons["player.play"].tap()            // pause
-        XCTAssertEqual(litUnit(lit), "23.32", "Play started from the marked sentence")
-        XCTAssertTrue(waitUntilGone(marked, timeout: 5), "the mark ended when the play started")
+        XCTAssertEqual(first, "23.32", "Play started from the marked sentence")
         sleep(1)
-        let shot = app.screenshot()
-        let sentence = app.clearPart(of: unitLink("23.32").frame)
-        XCTAssertTrue(hasBox(of: parchmentHighlight, in: sentence, of: shot, wide: 20, tall: 8), "the sentence shows the highlight")
-        XCTAssertFalse(hasBox(of: parchmentMarked, in: sentence, of: shot, wide: 20, tall: 8), "and not the marked tint")
+        var shot = app.screenshot()
+        var sentence = app.clearPart(of: unitLink("23.32").frame)
+        XCTAssertTrue(hasBox(of: parchmentHighlight, in: sentence, of: shot, wide: 20, tall: 8), "lit, the sentence shows the highlight")
+        XCTAssertFalse(hasBox(of: parchmentMarked, in: sentence, of: shot, wide: 20, tall: 8), "lit, it shows no marked tint")
         keep("2 Playing from it, paused")
+
+        let follow = app.buttons["player.follow"]
+        XCTAssertEqual(follow.value as? String, "On", "Follow starts on")
+        follow.tap()
+        XCTAssertTrue(waitUntilGone(app.litBlocks, timeout: 5), "with Follow off, nothing is lit")
+        sleep(1)
+        XCTAssertEqual(marked.count, 0, "the mark ended when the play started")
+        shot = app.screenshot()
+        sentence = app.clearPart(of: unitLink("23.32").frame)
+        XCTAssertFalse(hasBox(of: parchmentMarked, in: sentence, of: shot, wide: 20, tall: 8), "the sentence has no marked tint")
+        keep("3 Follow off, no mark")
     }
 
     /// A line of the reader's sentences at a text size. The text is 20 points on an iPhone at the default size. It grows

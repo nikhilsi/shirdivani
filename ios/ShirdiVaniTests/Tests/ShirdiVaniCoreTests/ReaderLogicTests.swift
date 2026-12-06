@@ -78,8 +78,8 @@ final class ReaderLogicTests: XCTestCase {
         XCTAssertEqual(ReaderLogic.anchor(start: 0.4, blockHeight: 900, screenHeight: 900, target: 0.3), 0.4)
     }
 
-    /// A unit opened marked leaves the anchor out of range, so the start reaches the target near the top of a tall
-    /// paragraph and near its end too (phone test T20). Kept in range, the same two missed it.
+    /// A unit opened marked leaves the anchor out of range (phone test T20). The start then reaches the target near
+    /// the top of a tall paragraph and near its end too. Kept in range, the same cases miss it.
     func testAnchorOutOfRangeReachesTheTarget() {
         func landing(_ a: Double, s: Double, h: Double, v: Double) -> Double { a * (v - h) + s * h }
         // 23.32 at the default size: 9.3% into a paragraph of about 1,460 points, on a page about 610 points tall.
@@ -92,6 +92,11 @@ final class ReaderLogicTests: XCTestCase {
         // The fallbacks are the same either way.
         XCTAssertEqual(ReaderLogic.anchor(start: 0.4, blockHeight: nil, screenHeight: 900, target: 0.3, inRange: false), 0.4)
         XCTAssertEqual(ReaderLogic.anchor(start: 0.4, blockHeight: 900, screenHeight: 900, target: 0.3, inRange: false), 0.4)
+        // 23.32 on the iPad: its paragraph about as tall as the page gives a far out of range, about -46. On the
+        // Simulator it landed where the algebra says (marked sentence review, nit 1).
+        let ipad = ReaderLogic.anchor(start: 189.0 / 2022, blockHeight: 965, screenHeight: 960, target: 1.0 / 3, inRange: false)
+        XCTAssertEqual(ipad, -46, accuracy: 1)
+        XCTAssertEqual(landing(ipad, s: 189.0 / 2022, h: 965, v: 960), 320, accuracy: 0.5)
     }
 
     // MARK: The first visible unit (spec 3.4)
