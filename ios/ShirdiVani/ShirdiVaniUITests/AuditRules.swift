@@ -146,6 +146,16 @@ extension XCUIApplication {
             .contains { $0.frame == element.frame && (!sameLabel || $0.label == element.label) }
     }
 
+    /// The words of the screen's list's first row that reaches below the window's top, or nil without a list or
+    /// words. A different row there after an audit means the audit moved the list by a row or more (the review of the
+    /// second look: a frame compared to the point would have counted a 1-point shift as a move).
+    var listTopRow: String? {
+        let top = windows.firstMatch.frame.minY
+        guard let row = collectionViews.firstMatch.cells.allElementsBoundByIndex.first(where: { $0.frame.maxY > top }) else { return nil }
+        let text = row.staticTexts.firstMatch
+        return text.exists ? text.label : nil
+    }
+
     /// Whether a label is a clock, as the player's times are: "1:07", "-12:27", "1:02:03".
     func isClock(_ label: String) -> Bool {
         label.range(of: #"^-?\d+(:\d\d)+$"#, options: .regularExpression) != nil
@@ -153,7 +163,8 @@ extension XCUIApplication {
 
     /// The issues expected on any screen, each with its reason (#719), or nil. Narrow on purpose: each names its
     /// element or its area. Never widen one to turn a run green; find the cause first. `screen` and `size` name the
-    /// screen for the looked-at list (SweepReviewed.swift).
+    /// screen for the looked-at list (SweepReviewed.swift); the sweep's second look after a swipe up is
+    /// "<screen> (scrolled)".
     /// - Contrast on page content under the top bar, the search field or the player, or off the screen, with less
     ///   than 8 points of it in the clear (isUnderABar), which the audit measures against the bar. Any text with more
     ///   in the clear is measured there, and anything in a bar's own tree is always checked.
@@ -171,19 +182,33 @@ extension XCUIApplication {
     /// - The voice sheet cuts its rows off at its lower edge until they're scrolled up; the audit flags them without
     ///   naming one (as AmritBani's Options panel, Dec 5). Only while a row of the sheet's list does cross the
     ///   screen's lower edge.
-    /// - Cut-off flags a person has looked at in the screenshot and found whole (SweepReviewed.swift).
+    /// - On the sweep's second look at Home (as used, and on a first launch), the audit scrolls Home's list on by
+    ///   itself while it looks and flags text cut off without naming any (Dec 6, both Simulators: the list stood still
+    ///   for 12 seconds after the swipe, then moved six or seven rows during the audit, about 850 points on the iPad;
+    ///   at the top of the list or at its end it doesn't move, and nothing is flagged). Only on those two second
+    ///   looks, and only when a different row is at the top of the list than when the audit began: `listBefore` is
+    ///   the row that was there (listTopRow). The screen as it is then is kept ("Flagged: ...: no element", audit).
+    /// - Cut-off flags a person has looked at, in the flag's picture or the screenshot, and found whole
+    ///   (SweepReviewed.swift).
     /// - "Partially unsupported" Dynamic Type flags on a list's rows and notes that a person has looked at in the
     ///   sweep's screenshots and found grown (SweepReviewed.swift). The audit raises the text size in the running app
     ///   and loses track of a List's lower rows as they move (#719, Dec 6).
     /// - The system's own controls, which the app neither draws nor sizes: the search field's Clear text button,
     ///   and the keyboard's empty typing-prediction slots.
     /// - The system's screen title, kept in place but not drawn, under the app's own (isSystemTitle).
-    func expectedReason(_ issue: XCUIAccessibilityAuditIssue, screen: String, size: String) -> String? {
+    func expectedReason(_ issue: XCUIAccessibilityAuditIssue, screen: String, size: String, listBefore: String? = nil) -> String? {
         guard let element = issue.element else {
-            guard issue.auditType == .textClipped, screen == "Voice sheet" else { return nil }
-            let edge = windows.firstMatch.frame.maxY
-            let cut = collectionViews.cells.allElementsBoundByIndex.contains { $0.frame.minY < edge - 1 && $0.frame.maxY > edge + 1 }
-            return cut ? "rows cut at the sheet's lower edge until scrolled (a row crosses it)" : nil
+            guard issue.auditType == .textClipped else { return nil }
+            if screen == "Voice sheet" {
+                let edge = windows.firstMatch.frame.maxY
+                let cut = collectionViews.cells.allElementsBoundByIndex.contains { $0.frame.minY < edge - 1 && $0.frame.maxY > edge + 1 }
+                return cut ? "rows cut at the sheet's lower edge until scrolled (a row crosses it)" : nil
+            }
+            if ["Home (scrolled)", "Home, first launch (scrolled)"].contains(screen),
+               let before = listBefore, let now = listTopRow, now != before {
+                return "Home's list scrolled on by the audit itself while it looked (from \"\(before)\" to \"\(now)\" at the top)"
+            }
+            return nil
         }
         switch issue.auditType {
         case .contrast:
@@ -215,7 +240,7 @@ extension XCUIApplication {
                 }
             }
             if isReviewed(reviewedClipping, "\(TestAids.device) \(size) \(screen): \(element.label)") {
-                return "looked at in the screenshot and whole (SweepReviewed.swift)"
+                return "looked at and whole (SweepReviewed.swift)"
             }
             return nil
         case .hitRegion:
@@ -316,13 +341,36 @@ extension XCTestCase {
     /// - everything else is an issue.
     /// - when an issue that stands names no element, the screen's accessibility tree is kept too, so a person
     ///   can find it.
+    /// - each text flagged as cut off is kept as its own picture ("Flagged: <label>: <its label>"), taken while the
+    ///   audit looks, so a person can see whether it's whole. A crop of the screenshot taken before the audit can show
+    ///   the wrong spot, since the audit itself can move the page (AmritBani's sweep, Dec 6; here on Settings' second
+    ///   look the audit scrolled back up to the themes it flagged). Not the system's title, which is never drawn
+    ///   (isSystemTitle), nor an element off the screen. A cut-off flag with no element keeps the whole screen as it
+    ///   is then, once an audit ("Flagged: <label>: no element"), so one passed as expected still leaves a picture.
     func audit(_ app: XCUIApplication, _ label: String, for types: XCUIAccessibilityAuditType = .all,
                findings: AuditFindings, expected: @escaping (XCUIAccessibilityAuditIssue) -> String?) throws {
         var unnamed = false
+        var screenKept = false
         defer {
             if unnamed { keepList([app.debugDescription], "Tree \(label)") }
         }
+        func keepPicture(_ shot: XCUIScreenshot, _ name: String) {
+            let picture = XCTAttachment(screenshot: shot)
+            picture.name = name
+            picture.lifetime = .keepAlways
+            add(picture)
+        }
         try app.performAccessibilityAudit(for: types) { issue in
+            if issue.auditType == .textClipped {
+                if let element = issue.element {
+                    if element.exists && element.frame.intersects(app.windows.firstMatch.frame) && !app.isSystemTitle(element) {
+                        keepPicture(element.screenshot(), "Flagged: \(label): \(element.label)")
+                    }
+                } else if !screenKept {
+                    screenKept = true
+                    keepPicture(app.screenshot(), "Flagged: \(label): no element")
+                }
+            }
             let what = app.describe(issue.element)
             if let reason = expected(issue) {
                 findings.expected.append("\(label): \(issue.kind) \(what): \(reason)")

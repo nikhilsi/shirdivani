@@ -1,5 +1,8 @@
 /// Flags that a person has looked at in the screenshots and found fine, so they're listed instead of failing. Any flag
-/// not here fails until someone crops it out of the screenshot, looks, and, if the text is fine, adds it with the date.
+/// not here fails until someone looks at it and, if the text is fine, adds it with the date. A cut-off flag's own
+/// picture, taken as the audit flagged it, is kept as "Flagged: <the look's name>: <label>" (AuditRules.audit; in a
+/// sweep the look's name is "<device> <size> <screen>"). A crop of the screen's screenshot can show the wrong spot,
+/// since the audit can move the page.
 /// AuditRules.isReviewed looks them up; an entry ending in "*" matches by its start, for a label with a number in it
 /// that changes from run to run.
 
@@ -12,6 +15,11 @@ let reviewedClipping: Set<String> = [
     "iPhone default Favorites: Once Shama was bitten by a poisonous snake.",
     "iPhone XXXL Favorites: To the surprise of all, Baba kept silent without uttering a single word.",
     "iPhone XXXL Favorites: Once Shama was bitten by a poisonous snake.",
+    // Dec 6, 2026, the second look at AX-XL, iPhone 17 Simulator: the audit scrolled Settings back up to the themes
+    // while it looked (Dusk at y 298, off the top in the screenshot taken just before), and flagged two theme names.
+    // Their own pictures, taken then, show each whole on one line. AmritBani's second look flagged its theme names too.
+    "iPhone AX-XL Settings (scrolled): Dusk",
+    "iPhone AX-XL Settings (scrolled): Lotus",
     // The player's voice capsule (Dec 5) isn't flagged since it may wrap to two lines (#719), so its entries are gone.
 ]
 

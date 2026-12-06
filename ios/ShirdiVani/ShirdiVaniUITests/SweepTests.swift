@@ -4,7 +4,7 @@ import XCTest
 /// iPad Simulator. English only (the app has one language), so there's no language sweep.
 /// - testSweep: every screen and sheet (TestAids.screens) at the default text size, the largest standard size and a
 ///   large accessibility size, with a screenshot of each and Apple's audit for cut-off text, missing labels and
-///   small tap areas.
+///   small tap areas. At the accessibility size, the screens that scroll get a second look after one swipe up.
 /// - testThemes: the same screens in all four themes, with the audit for contrast. The screenshot's pixels decide
 ///   a contrast flag (AuditRules), and what they overrule is listed. Search results' rows, which the audit doesn't
 ///   flag, are measured from the screenshot too.
@@ -31,14 +31,17 @@ final class SweepTests: XCTestCase {
         for size in sizes {
             for screen in TestAids.screens {
                 app = open(screen, extra: ["-UIPreferredContentSizeCategoryName", size.category, "-selectedTheme", "parchment"])
-                let label = "\(TestAids.device) \(size.name) \(screen.name)"
-                keep(app, label)
                 if screen.name == "Chapter XI" {
                     readerHeights[size.name] = app.descendants(matching: .any).matching(identifier: "reader.block").firstMatch.frame.height
                 }
-                checkTitleFits(label, size: size.name, findings: findings)
-                try audit(app, label, for: [.textClipped, .sufficientElementDescription, .hitRegion], findings: findings) { issue in
-                    self.app.expectedReason(issue, screen: screen.name, size: size.name)
+                checkTitleFits("\(TestAids.device) \(size.name) \(screen.name)", size: size.name, findings: findings)
+                try look(screen.name, size: size.name, findings: findings)
+                // At the largest size, a second look after one swipe up on the screens that scroll: the first screenful
+                // hid the rows lower down, where layouts break first (AmritBani, Dec 6).
+                if size.name == "AX-XL" && screen.scrolls {
+                    app.swipeUp()
+                    sleep(3)                                // until the page stops moving
+                    try look("\(screen.name) (scrolled)", size: size.name, findings: findings)
                 }
                 app.terminate()
             }
@@ -51,6 +54,19 @@ final class SweepTests: XCTestCase {
         keepList(readerHeights.sorted { $0.key < $1.key }.map { "\($0.key): \(Int($0.value)) points" }, "Reader title block's height")
         XCTAssertGreaterThanOrEqual(grown, 1.5, "the reader's text grows at AX-XL (\(String(format: "%.2f", grown))x)")
         XCTAssertTrue(findings.issues.isEmpty, "\(findings.issues.count) sweep issues:\n" + findings.issues.joined(separator: "\n"))
+    }
+
+    /// A screenshot of what's on screen now and the audit for cut-off text, labels and tap areas. `screen` names it in
+    /// the looked-at lists (SweepReviewed.swift): "Downloads", or "Downloads (scrolled)" for the second look. On a second
+    /// look, the row at the top of the screen's list is noted first, since the audit can move the list
+    /// (AuditRules.expectedReason).
+    private func look(_ screen: String, size: String, findings: AuditFindings) throws {
+        let label = "\(TestAids.device) \(size) \(screen)"
+        keep(app, label)
+        let listBefore = screen.hasSuffix("(scrolled)") ? app.listTopRow : nil
+        try audit(app, label, for: [.textClipped, .sufficientElementDescription, .hitRegion], findings: findings) { issue in
+            self.app.expectedReason(issue, screen: screen, size: size, listBefore: listBefore)
+        }
     }
 
     func testThemes() throws {

@@ -40,6 +40,9 @@ enum TestAids {
         let ready: (XCUIApplication) -> XCUIElement
         var plays = false
         var then: ((XCUIApplication) -> Bool)? = nil
+        /// Whether the screen can scroll (a list or a scroll view; all but the share card), so testSweep takes a second
+        /// look at AX-XL after a swipe up. One that fits on the screen gets the same look twice.
+        var scrolls = true
     }
 
     /// A running parayan on day 3 with its date fixed, so the screens show today, a day done and Mark unread.
@@ -82,7 +85,8 @@ enum TestAids {
                        key.tap()
                        return app.keyboards.firstMatch.waitForNonExistence(timeout: 5)
                    }),
-            Screen(name: "Share card", arguments: ["-SVOpen", "card:11.42"], ready: { $0.images["Share card for 11.42"] }),
+            // A picture fitted to its sheet, which doesn't scroll.
+            Screen(name: "Share card", arguments: ["-SVOpen", "card:11.42"], ready: { $0.images["Share card for 11.42"] }, scrolls: false),
         ]
     }
 
