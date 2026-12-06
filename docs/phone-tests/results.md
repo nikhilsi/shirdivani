@@ -19,7 +19,7 @@ Dec 5, 2026: the same page is also a private claude.ai artifact, so it opens on 
 - T13 Download: works. Nikhil: "the text update under download seems to be at 59mb for a long time." Cause: the row counts only files that have finished, and the background session fetches all 48 files at once, so few finish until near the end. Fix: count the bytes already received for files still downloading (#719 follow-up, below once fixed).
 - T14 Airplane mode: works.
 - T15 Word by word (Sai Anand): in step.
-- T16 Word by word in another voice: not answered.
+- T16 Word by word in another voice (Avani Pandya): good (Nikhil, Dec 6: "t16 was good too. just forgot to check the answer.").
 - T17 Highlight each word: works.
 - T18 Long paragraph: smooth. This answers the word highlight review's finding 1 on the device: chapter XXVI's longest paragraph scrolls smoothly on the iPhone 15 Pro while the word moves, at 1x, so the iOS 18 TextRenderer path isn't needed.
 - T19 Follow, T21 More search: work.
