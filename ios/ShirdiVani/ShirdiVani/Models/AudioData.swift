@@ -127,7 +127,8 @@ nonisolated enum DownloadProgress {
     ///
     /// Each file counts once: from the phone when it's there, else the most any running task for it has received,
     /// up to its size; a file two voices' books share counts once in each of their rows. The result is never less
-    /// than `shown`, so the line doesn't go back when a file fails its check, and never more than the book.
+    /// than `shown` (up to the book's size), so the line doesn't go back when a file fails its check, and never
+    /// more than the book.
     static func bytes(book: [AudioFile], stored: Set<String>, tasks: [Int: String], received: [Int: Int], shown: Int) -> Int {
         var onTheWay: [String: Int] = [:]
         for (id, file) in tasks {
@@ -141,6 +142,17 @@ nonisolated enum DownloadProgress {
             count += stored.contains(f.file) ? f.bytes : min(f.bytes, onTheWay[f.file] ?? 0)
         }
         return min(total, max(shown, count))
+    }
+
+    /// Bytes received so far, by task id, with a new `report` taken in: the session's latest counts, or a listing's
+    /// at launch. Only tasks in `running` are kept, so a stopped task's late report doesn't come back, and a task's
+    /// count never goes down, since a listing can be older than the last report.
+    static func merge(_ received: [Int: Int], _ report: [Int: Int], running: Set<Int>) -> [Int: Int] {
+        var next = received.filter { running.contains($0.key) }
+        for (task, bytes) in report where running.contains(task) {
+            next[task] = max(next[task] ?? 0, bytes)
+        }
+        return next
     }
 }
 

@@ -177,6 +177,24 @@ final class VoiceChoiceTests: XCTestCase {
                                               received: [1: 180], shown: 250), 280)
     }
 
+    // MARK: Bytes received by task, as the store keeps them (download progress review, finding 3)
+
+    /// A stopped task can report once more before its cancel reaches the session: that report is dropped.
+    func testALateReportFromAStoppedTaskIsDropped() {
+        XCTAssertEqual(DownloadProgress.merge([1: 50], [1: 80, 2: 30], running: [1]), [1: 80])
+    }
+
+    /// A listing at launch can be older than the last report: a task's count doesn't go down.
+    func testALowerCountDoesntLowerATask() {
+        XCTAssertEqual(DownloadProgress.merge([1: 80], [1: 60], running: [1]), [1: 80])
+    }
+
+    /// A task that landed, ended or was stopped is no longer running, and its count goes.
+    func testATaskNoLongerRunningIsForgotten() {
+        XCTAssertEqual(DownloadProgress.merge([1: 80, 2: 40], [:], running: [2]), [2: 40])
+        XCTAssertEqual(DownloadProgress.merge([:], [3: 10], running: [3]), [3: 10])
+    }
+
     func testAVoiceWithoutACreditStillDecodes() throws {
         let dec = JSONDecoder(); dec.keyDecodingStrategy = .convertFromSnakeCase
         let c = try dec.decode(VoiceCatalog.self, from: Data(#"{"base_url":"b","default_voice":"a","voices":[{"id":"a","name":"A","readings":{},"credit":"From A's podcast."},{"id":"b","name":"B","readings":{}}]}"#.utf8))

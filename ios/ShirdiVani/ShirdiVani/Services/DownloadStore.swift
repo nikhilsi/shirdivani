@@ -100,12 +100,9 @@ final class DownloadStore {
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.bulkTasks = self.bulkTasks.filter { !asked.contains($0.key) }
-                var received = self.received
-                for t in live where !self.bulkDone.contains(t.id) {
-                    self.bulkTasks[t.id] = (t.file, t.bytes)
-                    received[t.id] = max(received[t.id] ?? 0, t.received)
-                }
-                self.received = received.filter { self.bulkTasks[$0.key] != nil }
+                for t in live where !self.bulkDone.contains(t.id) { self.bulkTasks[t.id] = (t.file, t.bytes) }
+                let listed = Dictionary(live.map { ($0.id, $0.received) }, uniquingKeysWith: max)
+                self.received = DownloadProgress.merge(self.received, listed, running: Set(self.bulkTasks.keys))
                 self.listedOnce = true
                 self.publishQueued()
             }
@@ -137,12 +134,9 @@ final class DownloadStore {
     }
 
     /// Bytes received so far by the tasks running, from the session's queue. Only tasks still queued are kept: a
-    /// stopped task can report once more before its cancel reaches the session.
+    /// stopped task can report once more before its cancel reaches the session (DownloadProgress.merge).
     fileprivate func receiving(_ snapshot: [Int: Int]) {
-        var next = received
-        for (task, bytes) in snapshot where bulkTasks[task] != nil {
-            next[task] = max(next[task] ?? 0, bytes)
-        }
+        let next = DownloadProgress.merge(received, snapshot, running: Set(bulkTasks.keys))
         if next != received { received = next }
     }
 
@@ -405,8 +399,8 @@ nonisolated final class BackgroundDownloads: NSObject, URLSessionDownloadDelegat
     /// downloads review, finding 6).
     @MainActor static var eventsFinishedEarly = false
     private weak let store: DownloadStore?
-    /// Bytes received so far by each task running, and when the store last heard (phone test T13). Touched only on
-    /// the session's queue, which runs one call at a time, so the lock is never waited on.
+    /// Bytes received so far by each task running, and when they were last sent to the store (phone test T13).
+    /// Touched only on the session's queue, which runs one call at a time, so the lock is never waited on.
     private let written = OSAllocatedUnfairLock(initialState: Written())
 
     nonisolated private struct Written: Sendable {
