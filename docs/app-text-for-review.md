@@ -67,9 +67,9 @@ The Help screen shows them in AmritBani's order, the reading first: H4, H12, H7,
 | Random passage row, without the internet and no chapter on the phone | No chapter is on this iPhone to play without the internet. (built, draft; shown in place of the footnote for 5 seconds and read out by VoiceOver; "iPad" on an iPad. Parayan review finding 2) |
 | Continue row, once the reader sets a place | Continue · *the chapter line, such as Chapter XI* · *the chapter's title* |
 | Chapter rows | *the number* · *the draft title from data/text/titles.json* |
-| Search bar placeholder | Words from the book, like Shama snake (built, #718; approved by Nikhil on Dec 5. At the default text size on an iPhone 17 with iOS 27, the bar at the bottom shows "Words from the book, like Shama sna…" until it's tapped) |
+| Search bar placeholder | Search the book (built, #718; approved by Nikhil on Dec 5, replacing "Words from the book, like Shama snake", which was cut off on iPhone and iPad) |
 | Search, when nothing matches | No sentences found (built, #718; approved by Nikhil on Dec 5) |
-| Search results | Matching chapters first, as the chapter rows above; then *the chapter line* · *the sentence*, up to four lines, as each favorite shows (built, #718) |
+| Search results | Chapters first, as the chapter rows above: one named by its number ("23", "xxiii"), then those whose titles match. Then every unit found, in book order: *the chapter line* · *the sentence*, up to four lines, as each favorite shows (built, #718; no cap since the search review) |
 
 ## Settings
 

@@ -46,7 +46,7 @@ struct ContentView: View {
                 if let index = dataService.index {
                     HomeView(index: index, dataService: dataService, themeManager: themeManager, settings: settings,
                              onRandomPassage: { openRandomPassage() }, randomNote: randomNote,
-                             navigate: { navigationPath.append($0) }, homeResets: homeResets)
+                             navigate: { navigate($0) }, homeResets: homeResets)
                 } else if let error = dataService.loadError {
                     VStack(spacing: 16) {
                         Image(systemName: "exclamationmark.triangle")
@@ -76,6 +76,7 @@ struct ContentView: View {
             navigationPath = NavigationPath()
             homeResets += 1
         })
+        .environment(\.navigateTo, { navigate($0) })
         .environment(settings)
         .tint(theme.accentColor)
         .preferredColorScheme(themeManager.isDarkTheme ? .dark : .light)
@@ -270,6 +271,15 @@ struct ContentView: View {
     }
     #endif
 
+    /// Every way off Home goes through here, and so do the toolbar's heart and gear on every screen: the keyboard goes
+    /// away first, then the screen is pushed. With search's keyboard still up at the push, iOS switched search back on after the house
+    /// (search review finding 1; AmritBani's navigation re-review, finding 1). Putting it away in the house's closure
+    /// or when Home disappears was too late.
+    private func navigate(_ route: Route) {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        navigationPath.append(route)
+    }
+
     @ViewBuilder
     private func destination(_ route: Route) -> some View {
         switch route {
@@ -324,7 +334,7 @@ struct ContentView: View {
             pickingPassage = false
             switch outcome {
             case .started(let start):
-                navigationPath.append(Route.passage(start.key, unit: start.unit))
+                navigate(.passage(start.key, unit: start.unit))
             case .nothingOnPhone:
                 // "iPhone" or "iPad", as DownloadsView words it (AmritBani breaker finding 12).
                 let note = String(localized: "No chapter is on this \(UIDevice.current.model) to play without the internet.")

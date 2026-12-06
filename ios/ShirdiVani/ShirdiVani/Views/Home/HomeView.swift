@@ -13,7 +13,8 @@ struct HomeView: View {
     /// Said in the Random passage row for a moment when nothing could play, such as without the internet and no
     /// chapter on the phone (parayan review finding 2).
     var randomNote: String? = nil
-    /// Opens a screen, for a search result.
+    /// Opens a screen after putting the keyboard away (ContentView.navigate). Every way off Home goes through it, so
+    /// search's keyboard is never up at a push (search review finding 1).
     let navigate: (Route) -> Void
     /// Bumped each time the house is tapped: going home also clears a search, as in AmritBani. Back keeps it.
     var homeResets = 0
@@ -49,12 +50,12 @@ struct HomeView: View {
                 // What's now: Continue, today's parayan and a random passage (spec 3.1).
                 Section {
                     if let place = settings.continuePlace, let summary = dataService.summary(key: place.chapter) {
-                        NavigationLink(value: Route.chapter(summary.key)) {
+                        rowButton(.chapter(summary.key)) {
                             nowRow(icon: "play.circle", caption: String(localized: "Continue"), headline: summary.chapterLine,
                                    footnote: continueWords(place) ?? summary.title, footnoteLines: 1)
                         }
                     }
-                    NavigationLink(value: Route.parayan) {
+                    rowButton(.parayan) {
                         nowRow(icon: "calendar", caption: String(localized: "Today's parayan"),
                                headline: parayanLines.headline, footnote: parayanLines.footnote)
                     }
@@ -72,9 +73,7 @@ struct HomeView: View {
 
                 Section {
                     ForEach(index.chapters) { chapter in
-                        NavigationLink(value: Route.chapter(chapter.key)) {
-                            chapterRow(chapter)
-                        }
+                        rowButton(.chapter(chapter.key)) { chapterRow(chapter) }
                     }
                 }
                 .listRowBackground(theme.cardBackgroundColor)
@@ -85,7 +84,7 @@ struct HomeView: View {
         .background(theme.backgroundColor)
         // Search on Home, as in AmritBani: the bar is at the bottom on iPhone with iOS 26 and later, at the top
         // elsewhere. One way to search, so no choices next to the field (#718).
-        .searchable(text: $query, isPresented: $searchPresented, prompt: Text("Words from the book, like Shama snake"))
+        .searchable(text: $query, isPresented: $searchPresented, prompt: Text("Search the book"))
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
         .task(id: searchKey) { await runSearch() }
@@ -109,7 +108,7 @@ struct HomeView: View {
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                NavigationLink(value: Route.help) {
+                Button { navigate(.help) } label: {
                     Image(systemName: "questionmark.circle")
                 }
                 .accessibilityLabel("Help")
@@ -129,7 +128,7 @@ struct HomeView: View {
             guard let j = args.firstIndex(of: "-SVQueryOpen"), j + 1 < args.count, let n = Int(args[j + 1]) else { return }
             for _ in 0..<100 where shownKey != searchKey && !Task.isCancelled { try? await Task.sleep(for: .milliseconds(100)) }
             print("SVTest search \(searchKey.debugDescription): chapters \(results.chapters.map(\.key)), units \(results.units.map(\.unit.id))")
-            if results.units.indices.contains(n - 1) { open(unitRoute(results.units[n - 1])) }
+            if results.units.indices.contains(n - 1) { navigate(unitRoute(results.units[n - 1])) }
         }
         #endif
     }
@@ -157,17 +156,18 @@ struct HomeView: View {
             if !results.chapters.isEmpty {
                 Section {
                     ForEach(results.chapters) { chapter in
-                        resultButton(.chapter(chapter.key)) { chapterRow(chapter) }
+                        rowButton(.chapter(chapter.key)) { chapterRow(chapter) }
                     }
                 }
                 .listRowBackground(theme.cardBackgroundColor)
             }
-            // Sentences in book order, as a favorite's row shows one. They open as a favorite does: at the sentence,
-            // marked, moving no place (spec 3.7).
+            // Every unit found, in book order, as a favorite's row shows one. They open as a favorite does: at the
+            // sentence, marked, moving no place (spec 3.7). There's no cap: a List builds only the rows on screen, 6 to
+            // 9 of "sai"'s 421 at a time on an iPhone 17 Simulator (search review nit 5).
             if !results.units.isEmpty {
                 Section {
                     ForEach(results.units, id: \.unit.id) { hit in
-                        resultButton(unitRoute(hit)) {
+                        rowButton(unitRoute(hit)) {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(verbatim: hit.chapterLine)
                                     .font(.caption.weight(.semibold))
@@ -190,11 +190,11 @@ struct HomeView: View {
     /// A result opens the book at its sentence the way a favorite does.
     private func unitRoute(_ hit: SearchLogic.UnitHit) -> Route { .favorite(hit.chapter, unit: hit.unit.id) }
 
-    /// A result's row: a button that puts the keyboard away before it opens the screen. With the keyboard still up,
-    /// iOS switched the search back on after the house (AmritBani's navigation re-review, finding 1).
-    private func resultButton<Label: View>(_ route: Route, @ViewBuilder label: () -> Label) -> some View {
+    /// A row that opens a screen: a button, not a link, so the keyboard goes away before the push (`navigate`), with
+    /// a link's chevron.
+    private func rowButton<Label: View>(_ route: Route, @ViewBuilder label: () -> Label) -> some View {
         Button {
-            open(route)
+            navigate(route)
         } label: {
             HStack {
                 label()
@@ -206,11 +206,6 @@ struct HomeView: View {
             }
             .contentShape(Rectangle())
         }
-    }
-
-    private func open(_ route: Route) {
-        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        navigate(route)
     }
 
     /// The book's words load once, off the main thread (DataService).

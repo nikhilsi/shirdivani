@@ -1,12 +1,18 @@
 import SwiftUI
 
-/// Going home from anywhere: ContentView sets it.
+/// Going home from anywhere, and opening a screen: ContentView sets both.
 private struct GoHomeKey: EnvironmentKey { static let defaultValue: () -> Void = {} }
+private struct NavigateKey: EnvironmentKey { static let defaultValue: (Route) -> Void = { _ in } }
 
 extension EnvironmentValues {
     var goHome: () -> Void {
         get { self[GoHomeKey.self] }
         set { self[GoHomeKey.self] = newValue }
+    }
+    /// Opens a screen after putting the keyboard away (ContentView.navigate; search review finding 1).
+    var navigateTo: (Route) -> Void {
+        get { self[NavigateKey.self] }
+        set { self[NavigateKey.self] = newValue }
     }
 }
 
@@ -18,6 +24,7 @@ struct AppToolbar: ViewModifier {
     var heart = true
     var gear = true
     @Environment(\.goHome) private var goHome
+    @Environment(\.navigateTo) private var navigateTo
     @Environment(AppSettings.self) private var settings: AppSettings?
 
     func body(content: Content) -> some View {
@@ -31,14 +38,15 @@ struct AppToolbar: ViewModifier {
             if heart || gear {
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: 16) {
+                        // Buttons, not links: on Home the keyboard has to go before the push (search review finding 1).
                         if heart {
-                            NavigationLink(value: Route.favorites) {
+                            Button { navigateTo(.favorites) } label: {
                                 Image(systemName: settings?.favoriteUnits.isEmpty == false ? "heart.fill" : "heart")
                             }
                             .accessibilityLabel("Favorites")
                         }
                         if gear {
-                            NavigationLink(value: Route.settings) { Image(systemName: "gearshape") }
+                            Button { navigateTo(.settings) } label: { Image(systemName: "gearshape") }
                                 .accessibilityLabel("Settings")
                         }
                     }

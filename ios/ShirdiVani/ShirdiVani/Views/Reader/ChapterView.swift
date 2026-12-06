@@ -24,10 +24,11 @@ import SwiftUI
 /// - While this chapter's recording plays, the screen stays awake (finding 3).
 /// - Touch and hold a paragraph to keep one of its sentences in Favorites or share it as a card (spec 3.7). A
 ///   paragraph runs to 120 words on average and some to 900, too long for a card, so the menu lists its sentences.
-/// - Opened at a favorite, the sentence is marked, and Follow holds still until this screen starts or taps a play
-///   (`startedHere`, like AmritBani's holdFollow), so a chapter playing elsewhere, or another favorite's or a random
-///   passage's play of this same chapter, doesn't pull the page away (AmritBani review finding 15; step 9 review
-///   finding 2). Its Play plays from the favorite's sentence (finding 3).
+/// - Opened at a favorite or a search result, the unit is marked: underlined, with a thin mark in the margin. Follow
+///   holds still until this screen starts or taps a play (`startedHere`, like AmritBani's holdFollow), so a chapter
+///   playing elsewhere, or another favorite's or a random passage's play of this same chapter, doesn't pull the page
+///   away (AmritBani review finding 15; step 9 review finding 2). Its Play plays from the favorite's sentence
+///   (finding 3).
 struct ChapterView: View {
     /// The chapter the screen was opened on. The screen moves on with the player (`followed`).
     let key: String
@@ -271,22 +272,22 @@ struct ChapterView: View {
         case .summary:
             // The page joins the summary's stories with "--"; each goes on its own line.
             VStack(alignment: .leading, spacing: 4) {
-                ForEach(Array(block.units.flatMap(\.parts).enumerated()), id: \.offset) { _, part in
-                    Text(verbatim: part)
+                ForEach(Array(lines(block).enumerated()), id: \.offset) { _, line in
+                    Text(markable(line.words, unit: line.unit))
                         .font(.system(size: size * 0.85, design: .serif).italic())
                         .foregroundStyle(lit.map(block.contains) == true ? theme.primaryTextColor : theme.secondaryTextColor)
                 }
             }
         case .heading:
-            Text(verbatim: block.units.map(\.text).joined(separator: " "))
+            Text(headingWords(block))
                 .font(.system(size: size * 1.05, weight: .semibold, design: .serif))
                 .foregroundStyle(theme.primaryTextColor)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 6)
         case .closing:
             VStack(spacing: 2) {
-                ForEach(Array(block.units.flatMap(\.parts).enumerated()), id: \.offset) { _, part in
-                    Text(verbatim: part)
+                ForEach(Array(lines(block).enumerated()), id: \.offset) { _, line in
+                    Text(markable(line.words, unit: line.unit))
                 }
             }
             .font(.system(size: size * 0.9, design: .serif).italic())
@@ -298,6 +299,30 @@ struct ChapterView: View {
         case .sentence:
             flowing(block, color: theme.primaryTextColor, fontSize: size, lineSpacing: size * 0.2)
         }
+    }
+
+    /// A summary's or closing line's parts, each on its own line, with its unit.
+    private func lines(_ block: ReaderBlock) -> [(unit: TextUnit, words: String)] {
+        block.units.flatMap { unit in unit.parts.map { (unit, $0) } }
+    }
+
+    /// A heading block's words, as they read.
+    private func headingWords(_ block: ReaderBlock) -> AttributedString {
+        block.units.enumerated().reduce(into: AttributedString()) { text, item in
+            if item.offset > 0 { text += AttributedString(" ") }
+            text += markable(item.element.text, unit: item.element)
+        }
+    }
+
+    /// A heading's, summary's or closing line's words. When they're the favorite or search result opened here, they
+    /// are underlined as a marked sentence is (FlowingPiece), not only marked in the margin (search review, item 10).
+    /// Being read, the block's highlight shows instead.
+    private func markable(_ words: String, unit: TextUnit) -> AttributedString {
+        var text = AttributedString(words)
+        if unit.id == marked, unit.id != lit {
+            text.underlineStyle = Text.LineStyle(pattern: .solid, color: theme.accentColor)
+        }
+        return text
     }
 
     /// A paragraph's sentences as flowing text. A long paragraph is cut into a few text views of whole
