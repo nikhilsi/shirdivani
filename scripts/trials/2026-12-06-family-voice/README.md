@@ -97,3 +97,15 @@ xcrun devicectl device uninstall app --device $PHONE $BID
 ```
 
 Optional, before step 4: a second run with the model already on the phone gives the time without the download. Set `OUT=data/raw/trials/family-voice/iphone-warm`, launch again (the second line of step 1), then steps 2 and 3 with `iphone-warm-compare.json` and `iphone-warm-run.json` as the result names.
+
+## Result on Nikhil's iPhone (Dec 6, 2026, 11:15 AM PT)
+
+iPhone 15 Pro, iOS 27.2.1. The trial app transcribed chapter XI (784.9 s of audio, Avani Pandya's m4a copy) in 10.9 s with SpeechTranscriber, on the device.
+
+- No speech recognition permission: the state was notDetermined before and after, and no prompt showed.
+- No download: the en-US model was already installed on the phone (it was "supported" before, "installed" after, in 0.07 s), with English for nine regions present.
+- Timing by the pipeline's rules (compare.py): 101 of 102 units lit (11.52, a heading, dark), against 102 committed. Starts: median 0.0 s, 90th percentile 0.06 s, max 0.96 s; 99.0% within 0.5 s, 100% within 1 s. Word times on 94 of 95 lit sentences, the same as committed; word starts median 0.0 s, 90th percentile 0.06 s.
+- The phone's numbers are identical to the Mac reading the same m4a (results/mac-m4a.json). The only gap from the committed timings comes from reading the m4a instead of the pipeline's 16 kHz WAV.
+- The trial app was uninstalled afterwards.
+
+What this settles: Apple's recognizer on the phone times a chapter as well as the Mac pipeline does, in seconds, with no permission and no download. Still to learn in the build: a recording made through the phone's microphone in a room, and a reader other than a podcast's.
