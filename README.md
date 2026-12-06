@@ -4,7 +4,7 @@ An iPhone app for reading Shri Sai Satcharitra while a recording plays.
 
 ## Status
 
-In design.
+Built. It runs on the developer's iPhone as a test build. TestFlight is next.
 
 ## Related
 
