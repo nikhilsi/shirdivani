@@ -61,3 +61,53 @@ extension View {
         modifier(AppToolbar(home: home, heart: heart, gear: gear))
     }
 }
+
+extension View {
+    /// A screen's title in the top bar, shrinking to fit instead of being cut off with "...". Between the back, home,
+    /// heart and gear buttons an iPhone has about 125 points, and "Chapters XLIII & XLIV" read "Chapters XLIII & X..."
+    /// at every text size (the sweep, Dec 5, #719). From AmritBani's AppToolbar (#714). The navigation title stays
+    /// set, for VoiceOver, the back button and its menu. The text stops growing at the largest standard size, as the
+    /// system's own does.
+    func screenTitle(_ key: LocalizedStringKey, theme: AppTheme) -> some View {
+        navigationTitle(key)
+            .navigationBarTitleDisplayMode(.inline)
+            .modifier(ScreenTitleBar(text: Text(key), theme: theme))
+    }
+
+    /// A title already in words (a chapter's line), shown as it is. Disfavored, as SwiftUI's own is, so a plain
+    /// "Settings" in code takes the localized version above.
+    @_disfavoredOverload
+    func screenTitle<S: StringProtocol>(_ title: S, theme: AppTheme) -> some View {
+        navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .modifier(ScreenTitleBar(text: Text(title), theme: theme))
+    }
+}
+
+/// Draws the title in the bar's middle. The system's title stays underneath, not drawn, for VoiceOver and the back
+/// button (which reads the screen's name), so this one is hidden from VoiceOver: with both read, AmritBani's said the
+/// title twice (its second sweep review, Dec 5). iOS 18's toolbar(removing: .title) took this one out of the bar too,
+/// so it isn't used.
+private struct ScreenTitleBar: ViewModifier {
+    let text: Text
+    let theme: AppTheme
+
+    func body(content: Content) -> some View {
+        content.toolbar { ToolbarItem(placement: .principal) { ScreenTitle(text: text, theme: theme) } }
+    }
+}
+
+private struct ScreenTitle: View {
+    let text: Text
+    let theme: AppTheme
+
+    var body: some View {
+        text
+            .font(.headline)
+            .foregroundStyle(theme.primaryTextColor)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .accessibilityHidden(true)
+    }
+}

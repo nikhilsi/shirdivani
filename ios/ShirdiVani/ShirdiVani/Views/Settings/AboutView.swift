@@ -60,8 +60,7 @@ struct AboutView: View {
             .padding()
         }
         .background(theme.backgroundColor)
-        .navigationTitle("About")
-        .navigationBarTitleDisplayMode(.inline)
+        .screenTitle("About", theme: theme)
         .toolbarBackground(theme.backgroundColor, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
     }

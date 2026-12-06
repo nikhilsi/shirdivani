@@ -61,8 +61,7 @@ struct DownloadsView: View {
         }
         .scrollContentBackground(.hidden)
         .background(theme.backgroundColor)
-        .navigationTitle("Downloads")
-        .navigationBarTitleDisplayMode(.inline)
+        .screenTitle("Downloads", theme: theme)
         .toolbarBackground(theme.backgroundColor, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .alert("Not enough space", isPresented: Binding(get: { shortOfSpace != nil }, set: { if !$0 { shortOfSpace = nil } })) {

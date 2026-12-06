@@ -143,8 +143,7 @@ struct SentenceChooser: View {
             }
             .scrollContentBackground(.hidden)
             .background(theme.backgroundColor)
-            .navigationTitle(Text(verbatim: chapterLine))
-            .navigationBarTitleDisplayMode(.inline)
+            .screenTitle(chapterLine, theme: theme)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }

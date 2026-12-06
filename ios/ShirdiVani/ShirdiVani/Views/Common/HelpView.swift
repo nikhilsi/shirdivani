@@ -114,8 +114,7 @@ struct HelpView: View {
             .padding()
         }
         .background(theme.backgroundColor)
-        .navigationTitle("Help")
-        .navigationBarTitleDisplayMode(.inline)
+        .screenTitle("Help", theme: theme)
         .toolbarBackground(theme.backgroundColor, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
     }

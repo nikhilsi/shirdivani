@@ -103,8 +103,7 @@ struct HomeView: View {
             }
         }
         // The title says you're home (AmritBani, phone test round 4).
-        .navigationTitle("ShirdiVani")
-        .navigationBarTitleDisplayMode(.inline)
+        .screenTitle("ShirdiVani", theme: theme)
         .toolbarBackground(theme.backgroundColor, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {

@@ -47,8 +47,7 @@ struct FavoritesView: View {
             }
         }
         .background(theme.backgroundColor)
-        .navigationTitle("Favorites")
-        .navigationBarTitleDisplayMode(.inline)
+        .screenTitle("Favorites", theme: theme)
         .toolbarBackground(theme.backgroundColor, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .sheet(item: $sharing) { ShareSheet(item: $0) }

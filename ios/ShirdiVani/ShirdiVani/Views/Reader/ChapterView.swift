@@ -124,7 +124,7 @@ struct ChapterView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(theme.backgroundColor)
-        .navigationTitle(dataService.summary(key: shown)?.chapterLine ?? "")
+        .screenTitle(dataService.summary(key: shown)?.chapterLine ?? "", theme: theme)    // shrinks to fit (#719)
         .onChange(of: playback.now?.key) { old, new in
             // This screen's play went on to the next chapter while this one was on screen: follow it. Another
             // play (Continue's, under a parayan day's screen) doesn't take this screen along (finding 1).
@@ -152,7 +152,6 @@ struct ChapterView: View {
         .onChange(of: keepAwake) { _, awake in ScreenAwake.set(awake, for: awakeHolder) }
         .onAppear { ScreenAwake.set(keepAwake, for: awakeHolder) }
         .onDisappear { ScreenAwake.set(false, for: awakeHolder) }
-        .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(theme.backgroundColor, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
     }

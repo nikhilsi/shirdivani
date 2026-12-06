@@ -31,8 +31,7 @@ struct SettingsView: View {
             .padding()
         }
         .background(theme.backgroundColor)
-        .navigationTitle("Settings")
-        .navigationBarTitleDisplayMode(.inline)
+        .screenTitle("Settings", theme: theme)
         .toolbarBackground(theme.backgroundColor, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
     }

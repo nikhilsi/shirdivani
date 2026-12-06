@@ -36,8 +36,7 @@ struct ParayanView: View {
         }
         .scrollContentBackground(.hidden)
         .background(theme.backgroundColor)
-        .navigationTitle("Parayan")
-        .navigationBarTitleDisplayMode(.inline)
+        .screenTitle("Parayan", theme: theme)
         .toolbarBackground(theme.backgroundColor, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
     }

@@ -34,8 +34,7 @@ struct VoicesView: View {
         }
         .scrollContentBackground(.hidden)
         .background(theme.backgroundColor)
-        .navigationTitle("Voice")
-        .navigationBarTitleDisplayMode(.inline)
+        .screenTitle("Voice", theme: theme)
         .toolbarBackground(theme.backgroundColor, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
     }
