@@ -72,15 +72,19 @@ struct OnboardingView: View {
             .padding(.bottom, 40)
 
             if currentPage < pages.count - 1 {
-                Button("Skip") {
-                    onComplete()
+                // A full-size tap area, and 70% of the text color: the sweep found Skip at 30 by 18 points, and the
+                // system's secondary gray at 3.43:1 (#719). 70% of the text color is about 8:1 in light and dark.
+                Button { onComplete() } label: {
+                    Text("Skip")
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .padding(.bottom, 20)
+                .foregroundStyle(Color.primary.opacity(0.7))
+                .padding(.bottom, 8)
             } else {
                 Spacer()
-                    .frame(height: 40)
+                    .frame(height: 52)              // Skip's height, so Get started stays where Next was
             }
         }
         .background(Color(.systemBackground))

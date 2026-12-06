@@ -49,11 +49,16 @@ struct PlayerBar: View {
             if isLoaded {
                 position
             } else if let continueLine {
-                HStack(spacing: 12) {
+                // The line is whole at every size: it's already the sentence's first eight words
+                // (ReaderLogic.firstWords), so it has no line limit. At the accessibility sizes Start over goes
+                // under it, so the words keep the width (the sweep found it cut to one line, #719).
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
+                layout {
                     Text("Continue from: \(continueLine)")
-                        .lineLimit(1)
                         .foregroundStyle(theme.secondaryTextColor)
-                    Spacer(minLength: 4)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
                     Button(action: onStartOver) {
                         Text("Start over")
                             .frame(minWidth: 44, minHeight: 44)      // a full touch target (player review finding 8)
@@ -69,6 +74,8 @@ struct PlayerBar: View {
                 Spacer(minLength: 8)
                 Button { playback.previousSentence() } label: {
                     Image(systemName: "backward.end.fill").font(.title2)
+                        .frame(minWidth: 44, minHeight: 44)     // a full-size tap area (the sweep found 25 by 21, #719)
+                        .contentShape(Rectangle())
                 }
                 .disabled(!isLoaded)
                 .opacity(isLoaded ? 1 : 0.35)       // disabled looks disabled (player review finding 8)
@@ -93,6 +100,8 @@ struct PlayerBar: View {
                 .accessibilityIdentifier("player.play")         // test names for the UI tests (#719)
                 Button { playback.nextSentence() } label: {
                     Image(systemName: "forward.end.fill").font(.title2)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .disabled(!isLoaded)
                 .opacity(isLoaded ? 1 : 0.35)
@@ -100,12 +109,15 @@ struct PlayerBar: View {
                 .accessibilityIdentifier("player.next")
                 Spacer(minLength: 8)
                 Button { follow.toggle() } label: {
-                    if typeSize.isAccessibilitySize {
-                        Image(systemName: follow ? "checkmark.circle.fill" : "circle")
-                    } else {
+                    // The word where it fits (the iPad at any size), else the icon alone (AmritBani, #714).
+                    ViewThatFits(in: .horizontal) {
                         Label("Follow", systemImage: follow ? "checkmark.circle.fill" : "circle")
                             .font(.caption)
+                            .fixedSize()
+                        Image(systemName: follow ? "checkmark.circle.fill" : "circle")
                     }
+                    .frame(minWidth: 44, minHeight: 44)         // a full-size tap area (the sweep found 58 by 15, #719)
+                    .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Follow along")
                 .accessibilityValue(follow ? "On" : "Off")
@@ -124,6 +136,9 @@ struct PlayerBar: View {
         .padding(.top, 10)
         .padding(.bottom, 6)
         .frame(maxWidth: .infinity)
+        // The player stops growing at the first accessibility text size, so the page keeps room to read; the
+        // reader's text above it grows on (AmritBani, #714; #719).
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityElement(children: .contain)   // the bar as a group, its buttons inside keep their names
         .accessibilityIdentifier("player.bar")
         .background(theme.cardBackgroundColor.ignoresSafeArea(edges: .bottom))
@@ -155,7 +170,8 @@ struct PlayerBar: View {
             Button { choosingVoice = true } label: {
                 HStack(spacing: 6) {
                     Text("Voice: \(voice)")
-                        .lineLimit(1)
+                        .lineLimit(2)               // wraps at large text sizes, not cut off (AmritBani, #714; #719)
+                        .multilineTextAlignment(.center)
                     Image(systemName: "chevron.up")
                         .font(.caption2.weight(.semibold))
                 }
@@ -225,6 +241,10 @@ struct PlayerBar: View {
         } label: {
             Text(speedLabel(playback.speed))
                 .font(.subheadline.weight(.semibold).monospacedDigit())
+                .lineLimit(1)
+                .fixedSize()                                // "1x" never breaks onto two lines (AmritBani, #714)
+                .frame(minWidth: 44, minHeight: 44, alignment: .leading)   // a full-size tap area (the sweep found 18 by 18, #719)
+                .contentShape(Rectangle())
         }
         .accessibilityLabel("Speed")
         .accessibilityValue(speedLabel(playback.speed))

@@ -149,19 +149,16 @@ struct DownloadsView: View {
             Spacer(minLength: 8)
             // Each button names its voice for VoiceOver, which otherwise hears six alike (voices review, finding 9).
             if waiting {
-                Button("Stop") { downloads.stop(voice: g.id) }
-                    .buttonStyle(.borderless)
+                rowButton("Stop") { downloads.stop(voice: g.id) }
                     .accessibilityLabel(String(localized: "Stop downloading \(g.reading)"))
             } else {
                 if stored < g.total {
-                    Button("Download") { start(g) }
-                        .buttonStyle(.borderless)
+                    rowButton("Download") { start(g) }
                         .accessibilityLabel(String(localized: "Download \(g.reading)"))
                 }
                 // Only when something would go: files another voice's book still needs stay (finding 1).
                 if !removable(g).isEmpty {
-                    Button("Remove") { removing = g }
-                        .buttonStyle(.borderless)
+                    rowButton("Remove") { removing = g }
                         .foregroundStyle(theme.secondaryTextColor)
                         .accessibilityLabel(String(localized: "Remove \(g.reading)"))
                 }
@@ -170,6 +167,17 @@ struct DownloadsView: View {
         .font(.subheadline.weight(.medium))
         .tint(theme.accentColor)
         .listRowBackground(theme.cardBackgroundColor)
+    }
+
+    /// A row's text button with a full-size tap area, at least 44 points (the sweep found Download at 70 by 18, #719;
+    /// AmritBani's rowButton).
+    private func rowButton(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
     }
 
     /// The free-space check, then the download. Counts what's already queued, and leaves 300 MB spare for the

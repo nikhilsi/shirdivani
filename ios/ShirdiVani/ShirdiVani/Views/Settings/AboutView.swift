@@ -115,6 +115,9 @@ struct AboutView: View {
                     .font(.caption)
                     .foregroundStyle(theme.accentColor)
             }
+            // The whole row is the tap area, at least 44 points tall (the sweep found 19, #719; as AmritBani's).
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .accessibilityLabel(title)
     }
