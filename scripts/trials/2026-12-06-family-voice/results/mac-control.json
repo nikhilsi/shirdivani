@@ -1,0 +1,45 @@
+{
+ "transcript": "data/raw/transcripts-copies/avani/11.txt",
+ "committed": "data/timings/avani/11.json",
+ "units": 102,
+ "identical_to_committed": true,
+ "lit": {
+  "this": 102,
+  "committed": 102
+ },
+ "lit_only_here": [],
+ "lit_only_committed": [],
+ "start_difference_s": {
+  "units_lit_on_both": 102,
+  "median": 0.0,
+  "p90": 0.0,
+  "within_0_5": 1.0,
+  "within_1": 1.0,
+  "median_signed": 0.0,
+  "max": 0.0
+ },
+ "word_times": {
+  "this": {
+   "with_word_times": 94,
+   "lit_sentences": 95,
+   "share": 0.9895
+  },
+  "committed": {
+   "with_word_times": 94,
+   "lit_sentences": 95,
+   "share": 0.9895
+  }
+ },
+ "word_start_difference_s": {
+  "units_with_word_times_on_both": 94,
+  "words": 1636,
+  "median": 0.0,
+  "p90": 0.0
+ },
+ "transcript_agreement": {
+  "mac_words": 1759,
+  "words": 1759,
+  "mac_words_found_in_order": 1759,
+  "share": 1.0
+ }
+}

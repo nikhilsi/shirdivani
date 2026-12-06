@@ -1,0 +1,40 @@
+{
+  "asset_error" : "Error Domain=SFSpeechErrorDomain Code=4 \"Some modules are configured with an unsupported configuration.\" UserInfo={NSLocalizedDescription=Some modules are configured with an unsupported configuration.}",
+  "asset_reserved" : false,
+  "asset_retry_error" : "Error Domain=SFSpeechErrorDomain Code=4 \"Some modules are configured with an unsupported configuration.\" UserInfo={NSLocalizedDescription=Some modules are configured with an unsupported configuration.}",
+  "asset_seconds" : 0.0067587089999999999,
+  "asset_status_after" : "unsupported",
+  "asset_status_before" : "unsupported",
+  "audio_channels" : 1,
+  "audio_file" : "11.m4a",
+  "audio_sample_rate" : 44100,
+  "audio_seconds" : 784.8794557823129,
+  "device" : {
+    "low_power_mode" : false,
+    "memory_bytes" : 51539607552,
+    "model" : "iPhone",
+    "model_identifier" : "iPhone16,1",
+    "os_build" : "Version 27.2 (Build 24B8117)",
+    "processors" : 18,
+    "simulator" : true,
+    "system" : "iOS",
+    "system_version" : "27.2",
+    "thermal_state" : 0
+  },
+  "error" : "Error Domain=SFSpeechErrorDomain Code=3 \"Audio format is not supported\" UserInfo={NSLocalizedDescription=Audio format is not supported}",
+  "finished" : "2026-12-06T19:10:26Z",
+  "free_bytes_after_asset" : 141803008000,
+  "free_bytes_before_asset" : 141803008000,
+  "installed_locales_after" : [
+
+  ],
+  "installed_locales_before" : [
+
+  ],
+  "locale" : "en-US",
+  "speech_authorization_after" : "notDetermined",
+  "speech_authorization_before" : "notDetermined",
+  "started" : "2026-12-06T19:10:26Z",
+  "supported_locale_equivalent" : null,
+  "transcriber_is_available" : false
+}
