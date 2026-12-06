@@ -68,8 +68,8 @@ The Help screen shows them in AmritBani's order, the reading first: H4, H12, H7,
 | Continue row, once the reader sets a place | Continue · *the chapter line, such as Chapter XI* · *the chapter's title* |
 | Chapter rows | *the number* · *the draft title from data/text/titles.json* |
 | Search bar placeholder | Search the book (built, #718; approved by Nikhil on Dec 5, replacing "Words from the book, like Shama snake", which was cut off on iPhone and iPad) |
-| Search, when nothing matches | No sentences found (built, #718; approved by Nikhil on Dec 5). VoiceOver says it too when it appears (#719, search review finding 9) |
-| Search results | Chapters first, as the chapter rows above: one named by its number ("23", "xxiii"), then those whose titles match. Then every unit found, in book order: *the chapter line* · *the sentence*, up to four lines, as each favorite shows (built, #718; no cap since the search review). When the first result changes, VoiceOver moves to it and reads that row; no new words (#719, search review finding 9) |
+| Search, when nothing matches | No sentences found (built, #718; approved by Nikhil on Dec 5). VoiceOver says it too: quietly when it first appears while typing, and when the search is submitted (#719, search review finding 9) |
+| Search results | Chapters first, as the chapter rows above: one named by its number ("23", "xxiii"), then those whose titles match. Then every unit found, in book order: *the chapter line* · *the sentence*, up to four lines, as each favorite shows (built, #718; no cap since the search review). When the search is submitted (the keyboard's Search key), VoiceOver moves to the first result and reads that row; while typing it stays in the field. No new words (#719, search review finding 9) |
 
 ## Settings
 

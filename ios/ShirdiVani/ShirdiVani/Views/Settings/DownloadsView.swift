@@ -152,27 +152,35 @@ struct DownloadsView: View {
             }
             if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
             // Each button names its voice for VoiceOver, which otherwise hears six alike (voices review, finding 9).
-            HStack(spacing: 12) {
-                if waiting {
-                    rowButton("Stop") { downloads.stop(voice: g.id) }
-                        .accessibilityLabel(String(localized: "Stop downloading \(g.reading)"))
-                } else {
-                    if stored < g.total {
-                        rowButton("Download") { start(g) }
-                            .accessibilityLabel(String(localized: "Download \(g.reading)"))
-                    }
-                    // Only when something would go: files another voice's book still needs stay (finding 1).
-                    if !removable(g).isEmpty {
-                        rowButton("Remove") { removing = g }
-                            .foregroundStyle(theme.secondaryTextColor)
-                            .accessibilityLabel(String(localized: "Remove \(g.reading)"))
-                    }
-                }
+            // Side by side where they fit; at the largest sizes Download and Remove go one under the other (#719 review).
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { buttons(g, stored: stored, waiting: waiting) }
+                VStack(alignment: .leading, spacing: 0) { buttons(g, stored: stored, waiting: waiting) }
             }
         }
         .font(.subheadline.weight(.medium))
         .tint(theme.accentColor)
         .listRowBackground(theme.cardBackgroundColor)
+    }
+
+    /// A row's Stop, or its Download and Remove.
+    @ViewBuilder
+    private func buttons(_ g: Group, stored: Int, waiting: Bool) -> some View {
+        if waiting {
+            rowButton("Stop") { downloads.stop(voice: g.id) }
+                .accessibilityLabel(String(localized: "Stop downloading \(g.reading)"))
+        } else {
+            if stored < g.total {
+                rowButton("Download") { start(g) }
+                    .accessibilityLabel(String(localized: "Download \(g.reading)"))
+            }
+            // Only when something would go: files another voice's book still needs stay (finding 1).
+            if !removable(g).isEmpty {
+                rowButton("Remove") { removing = g }
+                    .foregroundStyle(theme.secondaryTextColor)
+                    .accessibilityLabel(String(localized: "Remove \(g.reading)"))
+            }
+        }
     }
 
     /// A row's text button with a full-size tap area, at least 44 points (the sweep found Download at 70 by 18, #719;

@@ -25,10 +25,12 @@ struct HomeView: View {
     @State private var results = SearchLogic.Results()
     /// The words whose results are in `results`.
     @State private var shownKey = ""
-    /// The result VoiceOver is moved to when results arrive (search review finding 9), by its test name.
+    /// The result VoiceOver is moved to when a search is submitted (search review finding 9), by its test name.
     @AccessibilityFocusState private var focusedResult: String?
-    /// What VoiceOver was last told about the results, so typing on stays quiet until that changes.
-    @State private var toldVoiceOver: Told?
+    /// The search was submitted before its results were in: VoiceOver moves once they are.
+    @State private var submitted = false
+    /// "No sentences found" was said for the words as they are, so typing on stays quiet until something matches.
+    @State private var saidNothingFound = false
     #if DEBUG
     @State private var debugQueryDone = false
     #endif
@@ -93,6 +95,9 @@ struct HomeView: View {
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
         .task(id: searchKey) { await runSearch() }
+        .onSubmit(of: .search) {
+            if shownKey == searchKey { submit(results) } else { submitted = true }
+        }
         // The book's words are gathered when the search bar is tapped, not on the first letter.
         .task(id: searchPresented) { if searchPresented { await loadSearch() } }
         .onChange(of: homeResets) {
@@ -104,7 +109,8 @@ struct HomeView: View {
             if !searching {
                 results = SearchLogic.Results()
                 shownKey = ""
-                toldVoiceOver = nil
+                submitted = false
+                saidNothingFound = false
             }
         }
         // The title says you're home (AmritBani, phone test round 4).
@@ -242,29 +248,36 @@ struct HomeView: View {
         // A moment for the list to build the new rows before VoiceOver is moved to one.
         try? await Task.sleep(for: .milliseconds(100))
         guard !Task.isCancelled else { return }
-        tellVoiceOver(found)
+        if submitted {
+            submitted = false
+            submit(found)
+        } else if found.isEmpty {
+            if !saidNothingFound { sayNothingFound(quietly: true) }
+        } else {
+            saidNothingFound = false
+        }
     }
 
-    /// What VoiceOver was last told: the first result it moved to, or that nothing was found.
-    private enum Told: Equatable {
-        case first(String)
-        case nothingFound
-    }
+    // VoiceOver hears the results in the screen's own words, no new ones (search review finding 9). While the person
+    // types, VoiceOver stays in the field: moving it to a result after each letter talked over the letters and took
+    // the person off the keyboard (#719 review M1). Only "No sentences found" is said then, once, at low priority, so
+    // the letter's echo isn't cut off. When the search is submitted (the keyboard's Search key), VoiceOver moves to the
+    // first result, as a layout change, and reads that row, or says "No sentences found".
 
-    /// VoiceOver hears the results arrive (search review finding 9), in the screen's own words, no new ones. When the
-    /// first result changes, VoiceOver moves to it, as a layout change, and reads that row. When nothing matches, it
-    /// says the screen's "No sentences found". While typing on leaves the first result, or nothing found, as it was,
-    /// VoiceOver stays where the person is.
-    private func tellVoiceOver(_ found: SearchLogic.Results) {
-        let first = found.chapters.first.map { "search.chapter.\($0.key)" } ?? found.units.first.map { "search.result.\($0.unit.id)" }
-        let told: Told = first.map(Told.first) ?? .nothingFound
-        guard told != toldVoiceOver else { return }
-        toldVoiceOver = told
-        if let first {
+    /// The search was submitted with these results on screen.
+    private func submit(_ found: SearchLogic.Results) {
+        if let first = found.chapters.first.map({ "search.chapter.\($0.key)" }) ?? found.units.first.map({ "search.result.\($0.unit.id)" }) {
             focusedResult = first
         } else {
-            AccessibilityNotification.Announcement(String(localized: "No sentences found")).post()
+            sayNothingFound(quietly: false)
         }
+    }
+
+    private func sayNothingFound(quietly: Bool) {
+        var words = AttributedString(String(localized: "No sentences found"))
+        if quietly { words.accessibilitySpeechAnnouncementPriority = .low }
+        AccessibilityNotification.Announcement(words).post()
+        saidNothingFound = true
     }
 
     private var header: some View {
