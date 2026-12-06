@@ -50,7 +50,9 @@ struct ShareCardView: View {
                 .foregroundStyle(theme.secondaryTextColor)
             Text(verbatim: "ShirdiVani")
                 .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(theme.accentColor.opacity(0.7))
+                // The full accent: at 70% it was about 2.9:1 on Parchment's page; the accent on the page passes
+                // 4.5:1 in every theme (check_theme_contrast.py, accent on page; #719 phase 2 report).
+                .foregroundStyle(theme.accentColor)
         }
         .padding(32)
         .frame(width: 480)
