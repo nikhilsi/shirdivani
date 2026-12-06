@@ -49,9 +49,14 @@ final class DownloadStore {
 
     static let sessionIdentifier = "app.shirdivani.downloads"
 
-    init() {
-        root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+    /// Where the recordings on the phone are kept.
+    static var folder: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Audio", isDirectory: true)
+    }
+
+    init() {
+        root = Self.folder
         requests = ((UserDefaults.standard.dictionary(forKey: "downloadRequests") as? [String: [String]]) ?? [:]).mapValues(Set.init)
         // The same identifier every launch, so downloads started before the app closed report back here.
         let config = URLSessionConfiguration.background(withIdentifier: Self.sessionIdentifier)

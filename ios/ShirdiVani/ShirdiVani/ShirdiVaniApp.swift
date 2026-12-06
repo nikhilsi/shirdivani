@@ -11,10 +11,13 @@ struct ShirdiVaniApp: App {
 
     init() {
         #if DEBUG
-        // Test aid: "-SVFresh YES" starts from a clean slate, with no place, parayan, favorites or settings left by
-        // an earlier UI test (#719). Launch arguments such as "-selectedTheme dusk" still apply.
+        // Test aid: "-SVFresh YES" starts from a clean slate, with no place, parayan, favorites, settings or recordings
+        // on the phone left by an earlier UI test (#719; test code review nit: a chapter that played is kept, and
+        // the next one fetched, which changed what a later test's random passage could pick offline). Launch
+        // arguments such as "-selectedTheme dusk" still apply.
         if UserDefaults.standard.bool(forKey: "SVFresh"), let id = Bundle.main.bundleIdentifier {
             UserDefaults.standard.removePersistentDomain(forName: id)
+            try? FileManager.default.removeItem(at: DownloadStore.folder)
         }
         #endif
         _themeManager = State(initialValue: ThemeManager())

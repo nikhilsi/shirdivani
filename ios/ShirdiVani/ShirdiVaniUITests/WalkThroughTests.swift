@@ -57,26 +57,83 @@ final class WalkThroughTests: XCTestCase {
 
     // MARK: 1. Follow (#717, from AmritBani #712)
 
-    /// Follow on lights the sentence being read; off lights nothing; on again lights it and brings it into view.
+    /// Follow on lights the sentence being read; off lights nothing, and stays so; on again lights the sentence being
+    /// read and brings it back into view after the page was moved away from it. "Lit" is checked both ways: by the
+    /// lit block's trait and by the drawn tint in the screenshot (test code review S6).
     func testFollowOffStopsTheHighlight() throws {
-        launch(["-SVPlay", "11", "-SVSeek", "60"] + TestAids.localAudio)
+        launch(["-selectedTheme", "parchment", "-SVPlay", "11", "-SVSeek", "60"] + TestAids.localAudio)
         let follow = app.buttons["player.follow"]
         XCTAssertTrue(follow.waitForExistence(timeout: 20), "the player shows Follow")
         if (follow.value as? String) == "Off" { follow.tap() }
         let lit = app.litBlocks.firstMatch
         XCTAssertTrue(lit.waitForExistence(timeout: 30), "a sentence is lit while chapter XI plays")
-        XCTAssertTrue((lit.value as? String)?.hasPrefix("lit 11.") == true, "the lit unit is in chapter XI, not: \(lit.value ?? "-")")
+        let before = litUnit(lit)
+        XCTAssertTrue(before?.hasPrefix("11.") == true, "the lit unit is in chapter XI, not: \(before ?? "-")")
+        XCTAssertTrue(sawTint(tries: 12), "with Follow on, the highlight is drawn (the method sees it)")
         keep("1 Follow on")
 
         follow.tap()
         XCTAssertEqual(follow.value as? String, "Off")
         XCTAssertTrue(waitUntilGone(app.litBlocks, timeout: 5), "with Follow off, nothing is lit")
+        // It stays off, for three seconds of play, by the trait and by the pixels.
+        for _ in 0..<6 {
+            XCTAssertEqual(app.litBlocks.count, 0, "nothing is lit again while Follow is off")
+            XCTAssertFalse(hasTint(in: app.screenshot()), "no highlight is drawn while Follow is off")
+            usleep(500_000)
+        }
         keep("2 Follow off")
+
+        // Move the page on, away from the sentence being read (it's near the chapter's top at 1:00), so Follow on
+        // has something to do.
+        for _ in 0..<5 { app.swipeUp() }
+        if let before { XCTAssertFalse(unitLink(before).isHittable, "the page has moved away from \(before)") }
+        keep("3 Moved away")
 
         follow.tap()
         XCTAssertTrue(lit.waitForExistence(timeout: 10), "with Follow on again, a sentence is lit")
-        XCTAssertTrue(lit.isHittable, "turning Follow on brings the sentence being read into view")
-        keep("3 Follow on again")
+        // The sentence being read can move on while this looks, so it's read again each time.
+        let deadline = Date().addingTimeInterval(8)
+        var inView = false
+        var now = "-"
+        while Date() < deadline && !inView {
+            now = litUnit(app.litBlocks.firstMatch) ?? "-"
+            inView = unitLink(now).exists && unitLink(now).isHittable
+            if !inView { usleep(300_000) }
+        }
+        XCTAssertTrue(inView, "turning Follow on brings the sentence being read (\(now)) into view")
+        keep("4 Follow on again")
+    }
+
+    /// The unit a lit block is reading, from its debug value "lit <unit>".
+    private func litUnit(_ block: XCUIElement) -> String? {
+        guard block.exists, let value = block.value as? String, value.hasPrefix("lit ") else { return nil }
+        return String(value.dropFirst(4))
+    }
+
+    /// A sentence's own link in the reader: each sentence links to itself (ReaderLogic.unitURL), and the link's
+    /// identifier is that address.
+    private func unitLink(_ unit: String) -> XCUIElement {
+        app.links["shirdivani-unit://unit?id=\(unit)"]
+    }
+
+    /// Parchment's highlight, highlightColor (0.943, 0.762, 0.476), in 0 to 255.
+    private let parchmentHighlight = (r: 240, g: 194, b: 121)
+
+    /// Whether the reading area (between the top bar and the player) shows the highlight: a filled box of its color
+    /// at least 20 points wide and 8 tall.
+    private func hasTint(in shot: XCUIScreenshot) -> Bool {
+        let top = app.navigationBars.firstMatch.frame.maxY
+        let bottom = app.descendants(matching: .any)["player.bar"].frame.minY
+        let area = CGRect(x: 0, y: top, width: app.windows.firstMatch.frame.width, height: max(0, bottom - top))
+        return hasBox(of: parchmentHighlight, in: area, of: shot, wide: 20, tall: 8)
+    }
+
+    private func sawTint(tries: Int) -> Bool {
+        for _ in 0..<tries {
+            if hasTint(in: app.screenshot()) { return true }
+            usleep(250_000)
+        }
+        return false
     }
 
     // MARK: 2. Leaving Home with search open (#718, from AmritBani)
@@ -103,8 +160,11 @@ final class WalkThroughTests: XCTestCase {
         XCTAssertTrue(homeButton.waitForExistence(timeout: 10), "the parayan screen opened")
         homeButton.tap()
         XCTAssertTrue(app.buttons["home.parayan"].waitForExistence(timeout: 10), "back home")
-        sleep(1)
-        XCTAssertFalse(hasFocus(app.searchFields.firstMatch), "after the parayan screen and the house, search stays closed")
+        // Over three seconds, not once: iOS turned search back on a moment after the house (test code review nit).
+        for _ in 0..<15 {
+            XCTAssertFalse(hasFocus(app.searchFields.firstMatch), "after the parayan screen and the house, search stays closed")
+            usleep(200_000)
+        }
         keep("2 Home after the house")
     }
 
@@ -145,7 +205,8 @@ final class WalkThroughTests: XCTestCase {
         let marked = app.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier == 'reader.block' AND value == 'marked 23.32'")).firstMatch
         XCTAssertTrue(marked.waitForExistence(timeout: 10), "23.32 is marked")
-        XCTAssertTrue(marked.isHittable, "the marked sentence is in view")
+        // The sentence's own link, not its paragraph, which can be in view by a corner (test code review S6).
+        XCTAssertTrue(unitLink("23.32").waitForExistence(timeout: 5) && unitLink("23.32").isHittable, "the marked sentence is in view")
         keep("2 Chapter XXIII at 23.32")
     }
 
@@ -310,29 +371,37 @@ final class WalkThroughTests: XCTestCase {
     private func sawLitWord(tries: Int) -> Bool {
         for _ in 0..<tries {
             let shot = app.screenshot()
-            let frames = app.litBlocks.allElementsBoundByIndex.map(\.frame)
+            // Only the part of each block in the clear reading area: a tall paragraph's frame runs on under the
+            // player, whose Play button is the accent, within 16 of the bar color in Parchment since Dec 5 (#719).
+            let frames = app.litBlocks.allElementsBoundByIndex.map { app.clearPart(of: $0.frame) }.filter { !$0.isNull }
             if frames.contains(where: { hasWordBox($0, in: shot) }) { return true }
             usleep(250_000)
         }
         return false
     }
 
-    /// A filled box of the bar color in the frame, leaving out its first 10 points (the margin bar): rows with at
-    /// least 6 points of the color, at least 8 points of them in a row.
+    /// A filled box of the bar color in the frame, leaving out its first 10 points (the margin bar): at least 6 points
+    /// wide and 8 tall.
     private func hasWordBox(_ frame: CGRect, in shot: XCUIScreenshot) -> Bool {
         let inner = CGRect(x: frame.minX + 10, y: frame.minY, width: max(0, frame.width - 10), height: frame.height)
-        guard let crop = Pixels(inner, in: shot) else { return false }
-        let wide = Int(6 * crop.scale), tall = Int(8 * crop.scale)
+        return hasBox(of: parchmentBar, in: inner, of: shot, wide: 6, tall: 8)
+    }
+
+    /// A filled box of a color (within 16 a channel) in a frame of the screenshot: rows with at least `wide` points
+    /// of the color, at least `tall` points of them in a row.
+    private func hasBox(of color: (r: Int, g: Int, b: Int), in frame: CGRect, of shot: XCUIScreenshot, wide: CGFloat, tall: CGFloat) -> Bool {
+        guard let crop = Pixels(frame, in: shot) else { return false }
+        let minWide = Int(wide * crop.scale), minTall = Int(tall * crop.scale)
         var run = 0
         for y in 0..<crop.height {
             var count = 0
             for x in 0..<crop.width {
                 let i = (y * crop.width + x) * 4
-                if abs(Int(crop.rgba[i]) - parchmentBar.r) <= 16 && abs(Int(crop.rgba[i + 1]) - parchmentBar.g) <= 16
-                    && abs(Int(crop.rgba[i + 2]) - parchmentBar.b) <= 16 { count += 1 }
+                if abs(Int(crop.rgba[i]) - color.r) <= 16 && abs(Int(crop.rgba[i + 1]) - color.g) <= 16
+                    && abs(Int(crop.rgba[i + 2]) - color.b) <= 16 { count += 1 }
             }
-            run = count >= wide ? run + 1 : 0
-            if run >= tall { return true }
+            run = count >= minWide ? run + 1 : 0
+            if run >= minTall { return true }
         }
         return false
     }
@@ -340,22 +409,48 @@ final class WalkThroughTests: XCTestCase {
     // MARK: 8. The pixel contrast check, both ways
 
     /// The screenshot's pixels overrule Apple's contrast audit (AuditRules.contrastOnScreen), so the method is
-    /// checked both ways on real text in Parchment's Downloads: a voice's name (the primary text on the card,
-    /// 10.8:1 by the theme's colors) must pass, and a Download button (the accent on the card, 2.86:1) must fail.
+    /// checked against text at known contrasts that stay put: a debug-only screen in fixed colors
+    /// ("-SVOpen contrastCheck", ContrastCheckView). Each must measure within 0.3 of its number: a known pass
+    /// (10.78:1), a known failure (2.86:1), a row read as one whose faint line decides (2.86:1), and a wide button whose
+    /// short word decides, not the page at its card's corners (4.59:1) (test code review B1 and S3). Downloads' Download
+    /// button was the known failure until the accents were deepened (#719), so it's now checked as the app's own text,
+    /// in Parchment, with a voice's name: both must pass.
     func testPixelContrastMethod() throws {
+        launch(["-SVOpen", "contrastCheck"])
+        let wide = app.buttons["check.wide"]
+        XCTAssertTrue(wide.waitForExistence(timeout: 20), "the contrast check screen opened")
+        sleep(1)
+        var shot = app.screenshot()
+        let known: [(String, XCUIElement, Double)] = [
+            ("known pass", app.staticTexts["check.pass"], 10.78),
+            ("known failure", app.staticTexts["check.fail"], 2.86),
+            ("a row read as one", app.descendants(matching: .any)["check.row"], 2.86),
+            ("a wide button", wide, 4.59),
+        ]
+        func number(_ ratio: Double?) -> String { ratio.map { String(format: "%.2f", $0) } ?? "-" }
+        var measured: [String] = []
+        for (name, element, expected) in known {
+            let ratio = app.contrastOnScreen(of: element, in: shot)
+            measured.append("\(name): \(number(ratio)):1, expected \(number(expected)):1")
+            XCTAssertEqual(ratio ?? 0, expected, accuracy: 0.3, "\(name) measures as it's drawn")
+        }
+        keep("Contrast check")
+        app.terminate()
+
         launch(["-selectedTheme", "parchment", "-SVOpen", "downloads"])
         let download = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Download '")).firstMatch
         XCTAssertTrue(download.waitForExistence(timeout: 20), "Downloads lists the voices")
         sleep(1)
         let name = app.staticTexts["Avani Pandya"].firstMatch
-        let shot = app.screenshot()
+        shot = app.screenshot()
         let pass = app.contrastOnScreen(of: name, in: shot)
-        let fail = app.contrastOnScreen(of: download, in: shot)
-        keepList(["\"\(name.label)\": \(pass.map { String(format: "%.2f", $0) } ?? "-"):1",
-                  "\"\(download.label)\": \(fail.map { String(format: "%.2f", $0) } ?? "-"):1"], "Measured")
+        let accent = app.contrastOnScreen(of: download, in: shot)
+        measured += ["\"\(name.label)\" in Parchment's Downloads: \(number(pass)):1",
+                     "\"\(download.label)\" in Parchment's Downloads: \(number(accent)):1"]
         keep("Parchment Downloads")
+        keepList(measured, "Measured")
         XCTAssertGreaterThanOrEqual(pass ?? 0, 4.5, "a voice's name passes")
-        XCTAssertLessThan(fail ?? 99, 4.5, "the accent on the card fails")
+        XCTAssertGreaterThanOrEqual(accent ?? 0, 4.5, "the accent on the card passes")
     }
 
     // MARK: 9. Apple's accessibility audit
@@ -371,10 +466,17 @@ final class WalkThroughTests: XCTestCase {
                      "Favorites", "Parayan, choosing", "Parayan, day 3", "Search results", "Search results, keyboard away"]
         for theme in ["sattva", "parchment", "dusk", "lotus"] {
             for name in names {
-                app = open(TestAids.screen(name), extra: ["-selectedTheme", theme])
+                // At the default text size, as its flags are filed (test code review nit).
+                app = open(TestAids.screen(name), extra: ["-selectedTheme", theme, "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL"])
                 let label = "\(TestAids.device) \(theme) \(name)"
                 keep("Audit \(label)")
-                try audit(app, label, findings: findings) { self.app.expectedReason($0, screen: name, size: "default") }
+                // Contrast in a pass of its own: in one full pass the audit lost the element of contrast flags on
+                // Home's rows under the search field (no element, so no rule or measure could apply), while a
+                // contrast-only pass names them (#719, Dec 5). Everything else in the second pass.
+                try audit(app, label, for: .contrast, findings: findings) { self.app.expectedReason($0, screen: name, size: "default") }
+                try audit(app, label, for: XCUIAccessibilityAuditType.all.subtracting(.contrast), findings: findings) {
+                    self.app.expectedReason($0, screen: name, size: "default")
+                }
                 app.terminate()
             }
         }

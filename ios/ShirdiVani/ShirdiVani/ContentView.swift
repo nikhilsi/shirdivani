@@ -36,6 +36,8 @@ struct ContentView: View {
     #if DEBUG
     /// Test aid: the share card for a unit, shown as the image a share sends ("-SVCard <unit>").
     @State private var debugCard: String?
+    /// Test aid: text at known contrasts for the UI tests' pixel check ("-SVOpen contrastCheck", ContrastCheckView).
+    @State private var debugContrast = false
     #endif
 
     var theme: AppTheme { themeManager.currentTheme }
@@ -70,6 +72,9 @@ struct ContentView: View {
                 destination(route)
             }
         }
+        #if DEBUG
+        .fullScreenCover(isPresented: $debugContrast) { ContrastCheckView() }
+        #endif
         // Every screen's toolbar can go home (AmritBani, phone test round 4), and its heart shows whether there are
         // favorites.
         .environment(\.goHome, {
@@ -121,7 +126,8 @@ struct ContentView: View {
             // Test aid for debug builds: launch with "-SVOpen <screen>" to open a screen, for screenshots and UI tests.
             // Screens: home, settings, help, about, voices, downloads, parayan, favorites, onboarding, chapter:<key>,
             // parayanChapter:<key>, favorite:<unit>, search:<words> (HomeView), voiceSheet:<key> (the voice picker over
-            // a chapter, PlayerBar) and card:<unit> (a share card). "-hasSeenOnboarding YES" skips onboarding and
+            // a chapter, PlayerBar), card:<unit> (a share card) and contrastCheck (text at known contrasts for the UI
+            // tests' pixel check, ContrastCheckView). "-hasSeenOnboarding YES" skips onboarding and
             // "-selectedTheme dusk" picks a theme, through UserDefaults' launch arguments. The UI tests' other aids
             // (#719): "-SVFresh YES" (ShirdiVaniApp), "-SVBaseURL" (DataService), "-SVToday" (ParayanView) and
             // "-SVSeed" (PlaybackService).
@@ -225,6 +231,7 @@ struct ContentView: View {
             guard loaded, let i = args.firstIndex(of: "-SVOpen"), i + 1 < args.count else { return }
             let screen = args[i + 1]
             if screen == "onboarding" { showOnboarding = true }
+            if screen == "contrastCheck" { debugContrast = true }
             if screen.hasPrefix("card:") { debugCard = String(screen.dropFirst("card:".count)) }
             if let route = testRoute(screen) { navigationPath.append(route) }
         }

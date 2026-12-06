@@ -30,13 +30,16 @@ enum TestAids {
     /// "iPhone" or "iPad", for the names of what a test keeps.
     static var device: String { UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone" }
 
-    /// A screen to visit: its name, its launch arguments, whether it plays (then the test waits for the lit
-    /// sentence before looking), and a step to take once it's open.
+    /// A screen to visit: its name, its launch arguments, the element that shows it has arrived and is ready (the
+    /// lit sentence for a playing chapter), and a step to take once it's open, which says whether it worked. A
+    /// screen that doesn't arrive fails the test (test code review S5: open() only slept, so a screen that never
+    /// came was audited as whatever was there).
     struct Screen {
         let name: String
         let arguments: [String]
+        let ready: (XCUIApplication) -> XCUIElement
         var plays = false
-        var then: ((XCUIApplication) -> Void)? = nil
+        var then: ((XCUIApplication) -> Bool)? = nil
     }
 
     /// A running parayan on day 3 with its date fixed, so the screens show today, a day done and Mark unread.
@@ -44,31 +47,42 @@ enum TestAids {
 
     /// Every screen and sheet in the app (spec 3), for the sweeps. The audit walk-through uses some of them.
     static var screens: [Screen] {
-        [
-            Screen(name: "Home", arguments: ["-SVPlace", "11.20"] + parayanDay3),
+        func bar(_ title: String) -> (XCUIApplication) -> XCUIElement { { $0.navigationBars[title] } }
+        func button(_ id: String) -> (XCUIApplication) -> XCUIElement { { $0.buttons[id] } }
+        return [
+            Screen(name: "Home", arguments: ["-SVPlace", "11.20"] + parayanDay3, ready: button("home.continue")),
             // With no place and no parayan the chapter rows start higher, in the clear above the search field.
-            Screen(name: "Home, first launch", arguments: []),
-            Screen(name: "Chapter XI", arguments: ["-SVPlace", "11.20", "-SVOpen", "chapter:11"]),
-            Screen(name: "Chapters XLIII & XLIV", arguments: ["-SVOpen", "chapter:43-44"]),
-            Screen(name: "Chapter XI playing", arguments: ["-SVPlay", "11", "-SVSeek", "60"] + localAudio, plays: true),
-            Screen(name: "Voice sheet", arguments: ["-SVOpen", "voiceSheet:11"]),
-            Screen(name: "Settings", arguments: ["-SVOpen", "settings"]),
-            Screen(name: "Voices", arguments: ["-SVOpen", "voices"]),
-            Screen(name: "Downloads", arguments: ["-SVOpen", "downloads"]),
-            Screen(name: "About", arguments: ["-SVOpen", "about"]),
-            Screen(name: "Help", arguments: ["-SVOpen", "help"]),
-            Screen(name: "Favorites", arguments: ["-SVFavorites", "11.42,23.32", "-SVOpen", "favorites"]),
-            Screen(name: "Parayan, choosing", arguments: ["-SVToday", "2026-12-05", "-SVOpen", "parayan"]),
-            Screen(name: "Parayan, day 3", arguments: parayanDay3 + ["-SVOpen", "parayan"]),
-            Screen(name: "Onboarding", arguments: ["-SVOpen", "onboarding"]),
-            Screen(name: "Search results", arguments: ["-SVOpen", "search:Shama snake"]),
+            Screen(name: "Home, first launch", arguments: [], ready: button("home.parayan")),
+            Screen(name: "Chapter XI", arguments: ["-SVPlace", "11.20", "-SVOpen", "chapter:11"], ready: bar("Chapter XI")),
+            Screen(name: "Chapters XLIII & XLIV", arguments: ["-SVOpen", "chapter:43-44"], ready: bar("Chapters XLIII & XLIV")),
+            Screen(name: "Chapter XI playing", arguments: ["-SVPlay", "11", "-SVSeek", "60"] + localAudio,
+                   ready: { $0.litBlocks.firstMatch }, plays: true),
+            Screen(name: "Voice sheet", arguments: ["-SVOpen", "voiceSheet:11"], ready: bar("Voice")),
+            Screen(name: "Settings", arguments: ["-SVOpen", "settings"], ready: bar("Settings")),
+            Screen(name: "Voices", arguments: ["-SVOpen", "voices"], ready: bar("Voice")),
+            Screen(name: "Downloads", arguments: ["-SVOpen", "downloads"], ready: bar("Downloads")),
+            Screen(name: "About", arguments: ["-SVOpen", "about"], ready: bar("About")),
+            Screen(name: "Help", arguments: ["-SVOpen", "help"], ready: bar("Help")),
+            Screen(name: "Favorites", arguments: ["-SVFavorites", "11.42,23.32", "-SVOpen", "favorites"], ready: button("favorites.row")),
+            // Markers near the top: a List builds only the rows on screen, and at the larger sizes Start and Mark read
+            // are below it (first sweep, Dec 6).
+            Screen(name: "Parayan, choosing", arguments: ["-SVToday", "2026-12-05", "-SVOpen", "parayan"],
+                   ready: button("parayan.schedule.saptah")),
+            Screen(name: "Parayan, day 3", arguments: parayanDay3 + ["-SVOpen", "parayan"],
+                   ready: { $0.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Day 3 of 7'")).firstMatch }),
+            Screen(name: "Onboarding", arguments: ["-SVOpen", "onboarding"], ready: button("Skip")),
+            Screen(name: "Search results", arguments: ["-SVOpen", "search:Shama snake"], ready: button("search.result.23.32"),
+                   then: { app in app.keyboards.firstMatch.waitForExistence(timeout: 5) }),
             // Apple's audit flagged nothing in the results' rows with the keyboard up (first run, Dec 5), so they're
             // looked at with it put away too: the keyboard's Search key, as a person would.
-            Screen(name: "Search results, keyboard away", arguments: ["-SVOpen", "search:Shama snake"], then: { app in
-                let key = app.keyboards.buttons.matching(NSPredicate(format: "label ==[c] 'search'")).firstMatch
-                if key.waitForExistence(timeout: 5) { key.tap() }
-            }),
-            Screen(name: "Share card", arguments: ["-SVOpen", "card:11.42"]),
+            Screen(name: "Search results, keyboard away", arguments: ["-SVOpen", "search:Shama snake"], ready: button("search.result.23.32"),
+                   then: { app in
+                       let key = app.keyboards.buttons.matching(NSPredicate(format: "label ==[c] 'search'")).firstMatch
+                       guard key.waitForExistence(timeout: 5) else { return false }
+                       key.tap()
+                       return app.keyboards.firstMatch.waitForNonExistence(timeout: 5)
+                   }),
+            Screen(name: "Share card", arguments: ["-SVOpen", "card:11.42"], ready: { $0.images["Share card for 11.42"] }),
         ]
     }
 
@@ -94,18 +108,17 @@ extension XCTestCase {
         add(list)
     }
 
-    /// Opens a screen and waits until it's ready to look at: a playing chapter until a sentence is lit.
+    /// Opens a screen and waits until it's ready to look at: its marker element is there (a playing chapter's lit
+    /// sentence, within 30 seconds), then its step has worked. Either missing fails the test.
     func open(_ screen: TestAids.Screen, extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = TestAids.base + extra + screen.arguments
         app.launch()
-        if screen.plays {
-            _ = app.litBlocks.firstMatch.waitForExistence(timeout: 30)
-        } else {
-            sleep(4)
-        }
+        let arrived = screen.ready(app).waitForExistence(timeout: screen.plays ? 30 : 20)
+        XCTAssertTrue(arrived, "\(screen.name) arrived (its marker is there)")
+        sleep(2)                                    // the screen settles: sheets and lists finish moving
         if let then = screen.then {
-            then(app)
+            XCTAssertTrue(then(app), "\(screen.name): its step worked")
             sleep(2)
         }
         return app

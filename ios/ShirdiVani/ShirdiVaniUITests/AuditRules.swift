@@ -4,50 +4,73 @@ import UIKit
 /// Rules the accessibility audits share (WalkThroughTests and SweepTests), from AmritBani's AuditRules.swift
 /// (Dec 5, #714), adapted for ShirdiVani (#719).
 extension XCUIApplication {
-    /// Whether the element is page content passing under a bar or off the screen, which the audit measures
-    /// against the bar. At the top: reaching up under the top bar. At the bottom: reaching into the player or
-    /// the search field, or the 16 points above them where iOS fades the page out. Only a bar that can be
-    /// tapped counts, so the page's player behind an open sheet doesn't hide the sheet's own rows (AmritBani
-    /// review, Dec 5). An element in a bar's own accessibility tree is never skipped.
-    ///
-    /// ShirdiVani's change: a lower bar counts only when it sits in the lower half of the window. On the iPad
-    /// the search field is in the top bar, and counting it as a lower bar would skip everything below it.
-    func isUnderABar(_ element: XCUIElement) -> Bool {
-        let frame = element.frame
+    /// The bars page content can pass under: the top bar, and the player and the search field when they sit in the
+    /// window's lower half (on the iPad the search field is in the top bar). Only a bar that can be tapped counts, so
+    /// the page's player behind an open sheet doesn't hide the sheet's own rows (AmritBani review, Dec 5).
+    private var bars: (top: XCUIElement, lower: [XCUIElement]) {
         let window = windows.firstMatch.frame
-        let topBar = navigationBars.firstMatch
-        let lowerBars = [descendants(matching: .any)["player.bar"], searchFields.firstMatch]
+        let lower = [descendants(matching: .any)["player.bar"], searchFields.firstMatch]
             .filter { $0.exists && $0.frame.minY > window.midY }
-        // On a bar means inside its accessibility tree, not just within its frame: a page sentence scrolled under
-        // the player lies within the player's frame but isn't part of it.
-        let onABar = ([topBar] + lowerBars).contains { bar in
+        return (navigationBars.firstMatch, lower)
+    }
+
+    /// Whether the element is in a bar's own accessibility tree, not just within its frame: a page sentence scrolled
+    /// under the player lies within the player's frame but isn't part of it.
+    func isOnABar(_ element: XCUIElement) -> Bool {
+        let (top, lower) = bars
+        return ([top] + lower).contains { bar in
             bar.exists && (element.label.isEmpty
-                ? bar.frame.contains(frame)
+                ? bar.frame.contains(element.frame)
                 : bar.descendants(matching: .any).matching(NSPredicate(format: "label == %@", element.label)).firstMatch.exists)
         }
-        if onABar { return false }
-        if frame.minY < window.minY || frame.maxY > window.maxY { return true }
-        if topBar.exists && topBar.isHittable && frame.minY < topBar.frame.maxY { return true }
-        return lowerBars.contains { bar in
-            bar.isHittable && frame.maxY > bar.frame.minY - 16
-        }
+    }
+
+    /// The part of a frame in the clear reading area: on the screen, below the top bar and above the player or the
+    /// search field.
+    func clearPart(of frame: CGRect) -> CGRect {
+        let window = windows.firstMatch.frame
+        let (top, lower) = bars
+        var minY = window.minY, maxY = window.maxY
+        if top.exists && top.isHittable { minY = max(minY, top.frame.maxY) }
+        for bar in lower where bar.isHittable { maxY = min(maxY, bar.frame.minY) }
+        guard maxY > minY else { return .null }
+        return frame.intersection(CGRect(x: window.minX, y: minY, width: window.width, height: maxY - minY))
+    }
+
+    /// The part of an element's frame its contrast is measured in: all of it on the screen for anything in a bar's own
+    /// tree, only the clear part for page content (a tall paragraph runs on under the bars, test code review S2).
+    func measuredFrame(_ element: XCUIElement) -> CGRect {
+        isOnABar(element) ? element.frame.intersection(windows.firstMatch.frame) : clearPart(of: element.frame)
+    }
+
+    /// Whether the element is page content under a bar or off the screen, which the audit measures against the bar,
+    /// with too little of it in the clear to measure: less than 8 points tall. Anything with more in the clear is
+    /// measured there (measuredFrame): a tall paragraph running past the edges (test code review S2), a line half
+    /// under the top bar, and text drawn just above the search field (S1: a 16-point margin there, for iOS's
+    /// scroll-edge fade, had hidden Home's chapter number "1" at 2.86:1). An element in a bar's own tree is never
+    /// skipped.
+    func isUnderABar(_ element: XCUIElement) -> Bool {
+        if isOnABar(element) { return false }
+        let clear = clearPart(of: element.frame)
+        return clear.isNull || clear.height < 8
     }
 
     /// The contrast of the element's text as drawn, from the screenshot, or nil when it can't be measured.
     /// Apple's audit misreads text on iOS 26 see-through glass (AmritBani's Options panel, Dec 5: flagged at what
     /// the pixels show as 5:1 to 14:1), so a contrast issue counts only when this agrees. On the strict side:
-    /// only text is measured, never a whole row; for a button or row it's the faintest of the texts inside it.
-    /// In each text's frame, the largest group of colors is what's behind the text, and the text's contrast is
-    /// what the most different 0.5% of the pixels reach.
+    /// only text is measured, never a whole row; for a button, a row or a text read as one with texts inside it,
+    /// it's the faintest of the texts inside (test code review S3: Home's combined Continue row was measured whole,
+    /// so its dark headline decided). Each is measured in its measuredFrame.
     func contrastOnScreen(of element: XCUIElement, in screenshot: XCUIScreenshot) -> Double? {
-        var texts = element.elementType == .staticText ? [element] : element.staticTexts.allElementsBoundByIndex
+        var texts = element.staticTexts.allElementsBoundByIndex.filter { !$0.label.isEmpty }
+        if texts.isEmpty && element.elementType == .staticText { texts = [element] }
         // A button whose label is one text has no text inside it to measure: measure the button. A row whose texts
         // are joined into one label (SwiftUI joins them with ", ") isn't one text: measured whole, its darkest text
         // would speak for its faintest, so it can't be measured and the issue stands (ShirdiVani, #719).
         if texts.isEmpty && element.elementType == .button && !element.label.isEmpty && !element.label.contains(", ") {
             texts = [element]
         }
-        let ratios = texts.map { textContrast($0.frame, in: screenshot) }
+        let ratios = texts.map { textContrast(measuredFrame($0), in: screenshot) }
         guard !ratios.isEmpty, !ratios.contains(where: { $0 == nil }) else { return nil }
         return ratios.compactMap { $0 }.min()
     }
@@ -69,8 +92,10 @@ extension XCUIApplication {
         let n = Double(background.count)
         let behind = Pixels.luminance(Double(background.r) / n, Double(background.g) / n, Double(background.b) / n)
         // The text: the pixels that differ most from it. Take the contrast that the most different 0.5% of the
-        // frame reach (at least 20 pixels), so the text's own core decides and a stray pixel doesn't. Grouping
-        // the text's colors too misread glass and wide headings (AmritBani's second review and the run after).
+        // pixels that aren't the background reach (at least 20 pixels), so the text's own core decides and a stray
+        // pixel doesn't. Counted against the whole frame, a wide button's short word was outnumbered by the page at
+        // its card's corners: the iPad's Parayan Start measured 1.09:1, its text 4.39:1 (test code review S3).
+        // Grouping the text's colors too misread glass and wide headings (AmritBani's second review and the run after).
         var ratios: [Double] = []
         ratios.reserveCapacity(crop.width * crop.height)
         for i in stride(from: 0, to: pixels.count, by: 4) {
@@ -78,14 +103,16 @@ extension XCUIApplication {
             ratios.append((max(l, behind) + 0.05) / (min(l, behind) + 0.05))
         }
         ratios.sort(by: >)
-        let k = min(ratios.count - 1, max(20, ratios.count / 200))
+        let notBackground = ratios.count - background.count
+        let k = min(ratios.count - 1, max(20, notBackground / 200))
         return ratios[k]
     }
 
-    /// Whether the element is the system's own screen title. AmritBani draws its title itself, shrinking to fit
-    /// (screenTitle), and leaves the system's in place, not drawn, for VoiceOver and the back button, so the audit
-    /// measures one no one sees. ShirdiVani still draws the system's title, cut off with "..." when long (such
-    /// as "Chapters XLIII & XLIV"), so no test skips it yet. Kept for when screenTitle comes over.
+    /// Whether the element is the system's own screen title. The app draws its title itself, shrinking to fit
+    /// (AppToolbar's screenTitle, from AmritBani), and leaves the system's in place, not drawn, for VoiceOver and the
+    /// back button. The audit still measures that one, as cut off or not growing with the text size, though no one
+    /// sees it. Narrow: text in a top bar whose label is that bar's own title (any top bar, since a sheet has its
+    /// own over the page's).
     func isSystemTitle(_ element: XCUIElement) -> Bool {
         guard element.elementType == .staticText, !element.label.isEmpty else { return false }
         return navigationBars.allElementsBoundByIndex.contains { bar in
@@ -93,53 +120,101 @@ extension XCUIApplication {
         }
     }
 
+    /// Whether a looked-at list (SweepReviewed.swift) has this flag. An entry ending in "*" matches by its start, for
+    /// a label with a number in it that changes from run to run (Downloads' free space). Not "…", which ends real
+    /// labels such as Home's Continue line.
+    func isReviewed(_ list: Set<String>, _ key: String) -> Bool {
+        list.contains(key) || list.contains { $0.hasSuffix("*") && key.hasPrefix(String($0.dropLast())) }
+    }
+
+    /// The height of a line of a favorite's or search result's sentence (the body text style in the serif design) at
+    /// a sweep's text size, from the same fonts the app uses on this device.
+    static func sentenceLineHeight(_ size: String) -> CGFloat {
+        let category: UIContentSizeCategory = ["XXXL": .extraExtraExtraLarge, "AX-XL": .accessibilityExtraLarge][size] ?? .large
+        let body = UIFont.preferredFont(forTextStyle: .body, compatibleWith: UITraitCollection(preferredContentSizeCategory: category))
+        let serif = body.fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: 0) } ?? body
+        return serif.lineHeight
+    }
+
     /// Whether the element is in the container's accessibility tree. Not by frame, as AmritBani's isInside went: a
     /// tall paragraph's frame reaches down under the player, so by frame the player's own labels counted as the
     /// reader's (first audit run, Dec 5).
-    func isInTree(_ element: XCUIElement, of container: XCUIElement) -> Bool {
+    /// `sameLabel: false` matches by frame alone, for the player's times, whose labels change every second while the
+    /// audit looks (a time's flag at "-12:27" was no longer found by its label, Dec 6).
+    func isInTree(_ element: XCUIElement, of container: XCUIElement, sameLabel: Bool = true) -> Bool {
         container.exists && container.descendants(matching: element.elementType).allElementsBoundByIndex
-            .contains { $0.frame == element.frame && $0.label == element.label }
+            .contains { $0.frame == element.frame && (!sameLabel || $0.label == element.label) }
+    }
+
+    /// Whether a label is a clock, as the player's times are: "1:07", "-12:27", "1:02:03".
+    func isClock(_ label: String) -> Bool {
+        label.range(of: #"^-?\d+(:\d\d)+$"#, options: .regularExpression) != nil
     }
 
     /// The issues expected on any screen, each with its reason (#719), or nil. Narrow on purpose: each names its
     /// element or its area. Never widen one to turn a run green; find the cause first. `screen` and `size` name the
     /// screen for the looked-at list (SweepReviewed.swift).
-    /// - Contrast on page content passing under the top bar, the search field or the player, or off the screen,
-    ///   which the audit measures against the bar or iOS's scroll-edge fade (isUnderABar). Text in the clear
-    ///   reading area, and anything in a bar's own tree, is always checked.
+    /// - Contrast on page content under the top bar, the search field or the player, or off the screen, with less
+    ///   than 8 points of it in the clear (isUnderABar), which the audit measures against the bar. Any text with more
+    ///   in the clear is measured there, and anything in a bar's own tree is always checked.
     /// - The reader's text (test name "reader.block") grows with the iPhone's text size through the app's own
     ///   scale (ContentView's dynamicTypeScale), up to 48 points so the largest sizes still draw (reader review
-    ///   finding 1). The audit can't see that scale.
-    /// - The theme samples ("Aa") and the small and large letters at the ends of the text size slider ("A") are
-    ///   pictures of a setting, drawn at a fixed size.
+    ///   finding 1). The audit can't see that scale. SweepTests.testSweep checks that it grows.
+    /// - The player stops growing at the first accessibility text size, on purpose, so the page keeps room to read
+    ///   (as AmritBani's, #714): "partially unsupported" in the player's own tree.
+    /// - In Settings, the theme samples ("Aa") and the small and large letters at the ends of the text size slider
+    ///   ("A") are pictures of a setting, drawn at a fixed size.
     /// - Home's Continue line shows the first words of the sentence on one line, on purpose (spec 3.1).
-    /// - A favorite's or a search result's row shows up to four lines of its sentence, on purpose; the whole
-    ///   sentence is a tap away (step 9 review finding 5).
+    /// - A favorite's or a search result's sentence stops at four lines, on purpose; the whole sentence is a tap
+    ///   away (step 9 review finding 5). Only a sentence that really reaches four lines, by its height in lines of
+    ///   its font at that text size (test code review S4: the rule let whole two-line sentences through).
     /// - The voice sheet cuts its rows off at its lower edge until they're scrolled up; the audit flags them without
-    ///   naming one (as AmritBani's Options panel, Dec 5).
+    ///   naming one (as AmritBani's Options panel, Dec 5). Only while a row of the sheet's list does cross the
+    ///   screen's lower edge.
     /// - Cut-off flags a person has looked at in the screenshot and found whole (SweepReviewed.swift).
+    /// - "Partially unsupported" Dynamic Type flags on a list's rows and notes that a person has looked at in the
+    ///   sweep's screenshots and found grown (SweepReviewed.swift). The audit raises the text size in the running app
+    ///   and loses track of a List's lower rows as they move (#719, Dec 6).
     /// - The system's own controls, which the app neither draws nor sizes: the search field's Clear text button,
     ///   and the keyboard's empty typing-prediction slots.
+    /// - The system's screen title, kept in place but not drawn, under the app's own (isSystemTitle).
     func expectedReason(_ issue: XCUIAccessibilityAuditIssue, screen: String, size: String) -> String? {
         guard let element = issue.element else {
-            return issue.auditType == .textClipped && screen == "Voice sheet" ? "rows cut at the sheet's lower edge until scrolled" : nil
+            guard issue.auditType == .textClipped, screen == "Voice sheet" else { return nil }
+            let edge = windows.firstMatch.frame.maxY
+            let cut = collectionViews.cells.allElementsBoundByIndex.contains { $0.frame.minY < edge - 1 && $0.frame.maxY > edge + 1 }
+            return cut ? "rows cut at the sheet's lower edge until scrolled (a row crosses it)" : nil
         }
         switch issue.auditType {
         case .contrast:
             return isUnderABar(element) ? "page content under a bar or off the screen" : nil
         case .dynamicType:
+            if isSystemTitle(element) { return "the system's title, kept but not drawn under the app's own (screenTitle)" }
             if element.identifier == "reader.block" { return "the reader's own scale, up to 48 pt (reader review 1)" }
-            if element.elementType == .staticText && ["Aa", "A"].contains(element.label) { return "a fixed-size picture of a setting" }
+            if issue.compactDescription.contains("partially")
+                && isInTree(element, of: descendants(matching: .any)["player.bar"], sameLabel: !isClock(element.label)) {
+                return "the player stops growing at the first accessibility size, on purpose (AmritBani #714)"
+            }
+            if issue.compactDescription.contains("partially") && isReviewed(reviewedDynamicType, "\(TestAids.device) \(screen): \(element.label)") {
+                return "a list's text looked at in the sweep's screenshots and grown at XXXL and AX-XL (SweepReviewed.swift)"
+            }
+            if screen == "Settings" && element.elementType == .staticText && ["Aa", "A"].contains(element.label) {
+                return "a fixed-size picture of a setting"
+            }
             return nil
         case .textClipped:
+            if isSystemTitle(element) { return "the system's title, kept but not drawn under the app's own (screenTitle)" }
             if element.label.hasSuffix("…") && isInTree(element, of: buttons["home.continue"]) {
                 return "Home's Continue line, one line on purpose (spec 3.1)"
             }
             let rows = buttons.matching(NSPredicate(format: "identifier == 'favorites.row' OR identifier BEGINSWITH 'search.result.'"))
             if rows.allElementsBoundByIndex.contains(where: { isInTree(element, of: $0) }) {
-                return "a favorite's or search result's row, up to four lines on purpose (step 9 review 5)"
+                let lines = element.frame.height / Self.sentenceLineHeight(size)
+                if lines >= 3.5 {
+                    return "a favorite's or search result's sentence at four lines (\(String(format: "%.1f", lines)) by height), on purpose (step 9 review 5)"
+                }
             }
-            if reviewedClipping.contains("\(TestAids.device) \(size) \(screen): \(element.label)") {
+            if isReviewed(reviewedClipping, "\(TestAids.device) \(size) \(screen): \(element.label)") {
                 return "looked at in the screenshot and whole (SweepReviewed.swift)"
             }
             return nil

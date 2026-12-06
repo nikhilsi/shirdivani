@@ -277,7 +277,13 @@ final class PlaybackService {
     /// and the parayan's place stay put. The chapters and timings it reads are decoded off the main thread, the
     /// first time only (DataService.preload; finding 7).
     func playRandomPassage() async -> PassageOutcome {
-        let isOnline = online
+        var isOnline = online
+        #if DEBUG
+        // Test aid: with "-SVBaseURL file:///...", the recordings are on this Mac, as reachable as the internet, so the
+        // random passage picks from every chapter offline too (#719, test code review S7). "-SVOffline YES" still
+        // acts as if there were no internet.
+        if data.voices?.baseUrl.hasPrefix("file:") == true && !UserDefaults.standard.bool(forKey: "SVOffline") { isOnline = true }
+        #endif
         let readings = ParayanLogic.passageReadings(bookOrder, online: isOnline) { key in
             guard let file = playlistVoice(for: key)?.readings[key] else { return false }
             return downloads.localURL(for: file) != nil
