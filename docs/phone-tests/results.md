@@ -17,7 +17,14 @@ Dec 5, 2026: the same page is also a private claude.ai artifact, so it opens on 
 - T5 Start, T6 Day 1 by play, T8 Mark read, T9 Mark unread, T10 Locked phone: work. T7: still Day 2, as it should be.
 - T11 Favorite, T12 Share card: work.
 - T13 Download: works. Nikhil: "the text update under download seems to be at 59mb for a long time." Cause: the row counts only files that have finished, and the background session fetches all 48 files at once, so few finish until near the end. Fix: count the bytes already received for files still downloading (#719 follow-up, below once fixed).
-- T14 to T22: waiting.
+- T14 Airplane mode: works.
+- T15 Word by word (Sai Anand): in step.
+- T16 Word by word in another voice: not answered.
+- T17 Highlight each word: works.
+- T18 Long paragraph: smooth. This answers the word highlight review's finding 1 on the device: chapter XXVI's longest paragraph scrolls smoothly on the iPhone 15 Pro while the word moves, at 1x, so the iOS 18 TextRenderer path isn't needed.
+- T19 Follow, T21 More search: work.
+- T20 Search: works. Nikhil: "the underline was very hard to figure out though." A sentence opened from search (or a favorite) is marked only by a thin underline and a thin margin mark, which is hard to find inside a long paragraph. Fix below.
+- T22 Looks: looks right.
 
 ## CarPlay (Dec 5, 2026)
 
