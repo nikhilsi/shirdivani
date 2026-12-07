@@ -63,11 +63,11 @@ extension View {
 }
 
 extension View {
-    /// A screen's title in the top bar, shrinking to fit instead of being cut off with "...". Between the back, home,
-    /// heart and gear buttons an iPhone has about 125 points, and "Chapters XLIII & XLIV" read "Chapters XLIII & X..."
-    /// at every text size (the sweep, Dec 5, #719). From AmritBani's AppToolbar (#714). The navigation title stays
-    /// set, for VoiceOver, the back button and its menu. The text stops growing at the largest standard size, as the
-    /// system's own does.
+    /// A screen's title in the top bar, on one line or two smaller ones instead of being cut off with "...". Between
+    /// the back, home, heart and gear buttons an iPhone has about 125 points, and "Chapters XLIII & XLIV" read
+    /// "Chapters XLIII & X..." at every text size (the sweep, Dec 5, #719). From AmritBani's AppToolbar (#714). The
+    /// navigation title stays set, for VoiceOver, the back button and its menu. The text stops growing at the largest
+    /// standard size, as the system's own does.
     func screenTitle(_ key: LocalizedStringKey, theme: AppTheme) -> some View {
         navigationTitle(key)
             .navigationBarTitleDisplayMode(.inline)
@@ -102,11 +102,24 @@ private struct ScreenTitle: View {
     let theme: AppTheme
 
     var body: some View {
-        text
-            .font(.headline)
+        // One line at the bar's usual size when it fits; else two smaller lines, which the bar's height holds (from
+        // AmritBani's 80384e9 and its review). One line shrunk to 60% cut the long chapter lines off ("Chapters XLIII
+        // &...") at XXL and up on a 375-point iPhone (Dec 6, on an iPhone SE Simulator). The two lines stay at the
+        // standard size: grown with the text, AmritBani's long names were still cut off there. lineLimit(2) alone did
+        // nothing, as the bar gives the title one line's height.
+        ViewThatFits(in: .horizontal) {
+            text
+                .font(.headline)
+                .lineLimit(1)
+            text
+                .font(.footnote.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.large)
+        }
             .foregroundStyle(theme.primaryTextColor)
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .accessibilityHidden(true)
     }

@@ -45,6 +45,20 @@ final class SweepTests: XCTestCase {
                 }
                 app.terminate()
             }
+            // The book's other long chapter lines, for the title check alone, with a screenshot of each. The longest,
+            // "Chapters XLIII & XLIV", is a screen above (Dec 6: AmritBani's long titles were cut off on narrow
+            // iPhones, where no audit can see the drawn title).
+            for (key, title) in Self.longTitles {
+                app = XCUIApplication()
+                app.launchArguments = TestAids.base + ["-UIPreferredContentSizeCategoryName", size.category, "-selectedTheme", "parchment",
+                                                       "-SVOpen", "chapter:\(key)"]
+                app.launch()
+                XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 20), "\(title) arrived")
+                sleep(1)
+                keep(app, "\(TestAids.device) \(size.name) Title \(title)")
+                checkTitleFits("\(TestAids.device) \(size.name) \(title)", size: size.name, findings: findings)
+                app.terminate()
+            }
         }
         findings.report(to: self, title: "Sweep")
         // The audit's Dynamic Type flags on the reader's text are expected by test name (its own scale, AuditRules), so
@@ -87,23 +101,38 @@ final class SweepTests: XCTestCase {
         XCTAssertTrue(findings.issues.isEmpty, "\(findings.issues.count) theme issues:\n" + findings.issues.joined(separator: "\n"))
     }
 
+    /// The book's longest chapter lines after "Chapters XLIII & XLIV" (a screen in TestAids), by their keys: the
+    /// title check runs on them too.
+    private static let longTitles = [("18-19", "Chapters XVIII & XIX"), ("16-17", "Chapters XVI & XVII"),
+                                     ("39", "Chapter XXXIX & L"), ("38", "Chapter XXXVIII")]
+
     /// The screen's title is drawn by screenTitle and hidden from VoiceOver, so the audit can't see it cut off (the
-    /// system's title under it is expected, AuditRules.isSystemTitle). So it's checked by size: at its smallest, 60% of
-    /// the headline style at this text size (it stops growing at XXXL), with 8 points to spare on each side, it must fit
-    /// between the top bar's buttons (#719 review S2).
+    /// system's title under it is expected, AuditRules.isSystemTitle). So it's checked by size, as AppToolbar's
+    /// ScreenTitle draws it: on one line in the headline style at this text size (it stops growing at XXXL), or else on
+    /// two lines in the footnote style at the standard size, shrunk to 60% at most. The bar leaves the title 17 points
+    /// short of its buttons on each side, measured from the drawn titles on 393- and 375-point Simulators (Dec 6); this
+    /// check had allowed 8 (#719 review S2).
     private func checkTitleFits(_ label: String, size: String, findings: AuditFindings) {
         let bar = app.navigationBars.firstMatch
         guard bar.exists, !bar.identifier.isEmpty else { return }
         let buttons = bar.buttons.allElementsBoundByIndex.map(\.frame).filter { !$0.isEmpty }
         let leading = buttons.filter { $0.midX < bar.frame.midX }.map(\.maxX).max() ?? bar.frame.minX
         let trailing = buttons.filter { $0.midX >= bar.frame.midX }.map(\.minX).min() ?? bar.frame.maxX
+        let room = trailing - leading - 34
+        let title = bar.identifier
+        func width(_ text: String, _ font: UIFont) -> CGFloat { (text as NSString).size(withAttributes: [.font: font]).width }
         let category: UIContentSizeCategory = size == "default" ? .large : .extraExtraExtraLarge
-        let font = UIFont.preferredFont(forTextStyle: .headline, compatibleWith: UITraitCollection(preferredContentSizeCategory: category))
-        let needed = (bar.identifier as NSString).size(withAttributes: [.font: font]).width * 0.6 + 16
-        let room = trailing - leading
-        if needed > room {
-            findings.issues.append("\(label): textClipped: the title \"\(bar.identifier)\" needs \(Int(needed)) points at its smallest; "
-                                   + "the top bar has \(Int(room)) between its buttons.")
+        let headline = UIFont.preferredFont(forTextStyle: .headline, compatibleWith: UITraitCollection(preferredContentSizeCategory: category))
+        let footnoteSize = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: UITraitCollection(preferredContentSizeCategory: .large)).pointSize
+        let footnote = UIFont.systemFont(ofSize: footnoteSize, weight: .semibold)
+        // Two lines: the break between words that leaves the longer line shortest (none, if it fits on one).
+        let words = title.split(separator: " ").map(String.init)
+        let twoLines = (0..<words.count).map { i in
+            max(width(words[..<i].joined(separator: " "), footnote), width(words[i...].joined(separator: " "), footnote))
+        }.min() ?? width(title, footnote)
+        if width(title, headline) > room && twoLines * 0.6 > room {
+            findings.issues.append("\(label): textClipped: the title \"\(title)\" needs \(Int(twoLines * 0.6)) points on two lines at its smallest; "
+                                   + "the top bar leaves it \(Int(room)).")
         }
     }
 
