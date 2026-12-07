@@ -71,6 +71,9 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(theme.secondaryTextColor)
             }
+            // The whole row takes a tap, its blank middle too: with the plain style only the words and the chevron did,
+            // and a tap at the row's middle did nothing (found by the family voices walk-through, #694).
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
