@@ -26,15 +26,42 @@ extension XCUIApplication {
     }
 
     /// The part of a frame in the clear reading area: on the screen, below the top bar and above the player or the
-    /// search field.
+    /// search field's glass (searchGlassTop).
     func clearPart(of frame: CGRect) -> CGRect {
         let window = windows.firstMatch.frame
         let (top, lower) = bars
         var minY = window.minY, maxY = window.maxY
         if top.exists && top.isHittable { minY = max(minY, top.frame.maxY) }
-        for bar in lower where bar.isHittable { maxY = min(maxY, bar.frame.minY) }
+        for bar in lower where bar.isHittable {
+            maxY = min(maxY, bar.elementType == .searchField ? searchGlassTop(bar.frame) : bar.frame.minY)
+        }
         guard maxY > minY else { return .null }
         return frame.intersection(CGRect(x: window.minX, y: minY, width: window.width, height: maxY - minY))
+    }
+
+    /// The top of the search field's glass as drawn. iOS draws the field's glass pill a few points above and below the
+    /// field's own frame (10 at the default text size, 7.7 at XXXL and AX-XL), and the tree has it as the field's
+    /// container: (28, 776, 337, 48) around the field's (28, 786, 337, 28) on a 393-by-852-point Simulator, and
+    /// (8, 468, 317, 48) around (8, 478, 317, 28) with the keyboard up (Dec 7). Measured from the field's frame, Home's
+    /// chapter number "1" at (36, 772.5, 9.7, 18) had 13.5 points in the clear, but its digit starts at 776.3: only its
+    /// tip showed, beside the glass's corner, and the rest of what was measured was the card above it and the glass
+    /// (4.14:1 in Dusk, where the digit's own color measures 6.5:1). Only the search field: the player is measured by
+    /// its frame. The glass is a container as wide as the field, centered on it and at most 12 points taller on each
+    /// side, so nothing larger can stand in for it. Without one, the field's own frame, the strict side: so it is with
+    /// the keyboard up at AX-XL, where the field's frame, (8, 455, 317, 61), is its glass.
+    private func searchGlassTop(_ field: CGRect) -> CGFloat {
+        func path(_ node: XCUIElementSnapshot) -> [XCUIElementSnapshot]? {
+            if node.elementType == .searchField && node.frame == field { return [node] }
+            for child in node.children { if let rest = path(child) { return [node] + rest } }
+            return nil
+        }
+        guard let window = try? windows.firstMatch.snapshot(), let chain = path(window) else { return field.minY }
+        let glass = chain.dropLast().reversed().first { container in
+            let frame = container.frame, padding = field.minY - frame.minY
+            return abs(frame.minX - field.minX) <= 1 && abs(frame.maxX - field.maxX) <= 1
+                && abs(frame.midY - field.midY) <= 1 && padding > 0 && padding <= 12
+        }
+        return glass?.frame.minY ?? field.minY
     }
 
     /// The part of an element's frame its contrast is measured in: all of it on the screen for anything in a bar's own
@@ -47,8 +74,8 @@ extension XCUIApplication {
     /// with too little of it in the clear to measure: less than 8 points tall. Anything with more in the clear is
     /// measured there (measuredFrame): a tall paragraph running past the edges (test code review S2), a line half
     /// under the top bar, and text drawn just above the search field (S1: a 16-point margin there, for iOS's
-    /// scroll-edge fade, had hidden Home's chapter number "1" at 2.86:1). An element in a bar's own tree is never
-    /// skipped.
+    /// scroll-edge fade, had hidden Home's chapter number "1" at 2.86:1). The search field's edge is its glass as drawn,
+    /// found in the tree, not a margin (searchGlassTop). An element in a bar's own tree is never skipped.
     func isUnderABar(_ element: XCUIElement) -> Bool {
         if isOnABar(element) { return false }
         let clear = clearPart(of: element.frame)
@@ -181,9 +208,9 @@ extension XCUIApplication {
     /// element or its area. Never widen one to turn a run green; find the cause first. `screen` and `size` name the
     /// screen for the looked-at list (SweepReviewed.swift); the sweep's second look after a swipe up is
     /// "<screen> (scrolled)".
-    /// - Contrast on page content under the top bar, the search field or the player, or off the screen, with less
-    ///   than 8 points of it in the clear (isUnderABar), which the audit measures against the bar. Any text with more
-    ///   in the clear is measured there, and anything in a bar's own tree is always checked.
+    /// - Contrast on page content under the top bar, the search field's glass or the player, or off the screen, with
+    ///   less than 8 points of it in the clear (isUnderABar), which the audit measures against the bar. Any text with
+    ///   more in the clear is measured there, and anything in a bar's own tree is always checked.
     /// - The reader's text (test name "reader.block") grows with the iPhone's text size through the app's own
     ///   scale (ContentView's dynamicTypeScale), up to 48 points so the largest sizes still draw (reader review
     ///   finding 1). The audit can't see that scale. SweepTests.testSweep checks that it grows.
