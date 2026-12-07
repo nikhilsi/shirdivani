@@ -172,6 +172,79 @@ final class FamilyVoiceLogicTests: XCTestCase {
                        "a voice not yet timed starts at the top")
     }
 
+    func testAReplacedOrRemovedRecordingsPlacesPickUpByUnit() {
+        // Mataji's chapter XI was at 703.8 s; a shorter recording replaced it. Kept, the seconds sought past its end
+        // (family voices review, S1).
+        var places = PlaybackLogic.Places(
+            continuePlace: ContinuePlace(chapter: "11", unit: "11.92", seconds: 703.8, voice: "family-1"),
+            parayanPlaces: ["p": ContinuePlace(chapter: "11", unit: "11.40", seconds: 300, voice: "family-1"),
+                            "q": ContinuePlace(chapter: "12", unit: "12.3", seconds: 30, voice: "family-1"),
+                            "r": ContinuePlace(chapter: "11", unit: "11.5", seconds: 40, voice: "saianand")])
+        places.forgetSeconds(voice: "family-1", chapter: "11")
+        XCTAssertEqual(places.continuePlace, ContinuePlace(chapter: "11", unit: "11.92", seconds: nil, voice: "family-1"))
+        XCTAssertNil(places.parayanPlaces["p"]?.seconds)
+        XCTAssertEqual(places.parayanPlaces["p"]?.unit, "11.40", "the unit stays")
+        XCTAssertEqual(places.parayanPlaces["q"]?.seconds, 30, "her other chapter keeps its seconds")
+        XCTAssertEqual(places.parayanPlaces["r"]?.seconds, 40, "another voice's place keeps its seconds")
+        let entries = [TimingEntry(id: "11.92", start: 500, end: 510, passed: true)]
+        XCTAssertEqual(PlaybackLogic.resumeTime(place: places.continuePlace!, entries: entries, voice: "family-1"), 500,
+                       "in her new recording, by unit")
+    }
+
+    // MARK: An index lost (review, S2)
+
+    private let lines = ["11": "Chapter XI", "1": "Chapter I", "16-17": "Chapters XVI & XVII", "E": "Epilogue"]
+
+    func testAFileNameGivesItsNameAndChapter() {
+        XCTAssertEqual(FamilyVoiceLogic.nameAndChapter(fileName: "Mataji, Chapter XI.m4a", lines: lines)?.name, "Mataji")
+        XCTAssertEqual(FamilyVoiceLogic.nameAndChapter(fileName: "Mataji, Chapter XI.m4a", lines: lines)?.chapter, "11")
+        XCTAssertEqual(FamilyVoiceLogic.nameAndChapter(fileName: "Mataji, Chapter I.m4a", lines: lines)?.chapter, "1")
+        XCTAssertEqual(FamilyVoiceLogic.nameAndChapter(fileName: "Ma, ji, Chapters XVI & XVII.m4a", lines: lines)?.name, "Ma, ji",
+                       "a comma in the name stays")
+        XCTAssertEqual(FamilyVoiceLogic.nameAndChapter(fileName: "Papaji, Epilogue.m4a", lines: lines)?.chapter, "E")
+        XCTAssertNil(FamilyVoiceLogic.nameAndChapter(fileName: "Mataji, Chapter XCIX.m4a", lines: lines), "no such chapter")
+        XCTAssertNil(FamilyVoiceLogic.nameAndChapter(fileName: ", Chapter XI.m4a", lines: lines), "no name")
+        XCTAssertNil(FamilyVoiceLogic.nameAndChapter(fileName: "timing.json", lines: lines))
+        let name = FamilyVoiceLogic.fileName(name: "Ma/ta:ji", chapterLine: "Chapter XI")
+        XCTAssertEqual(FamilyVoiceLogic.nameAndChapter(fileName: name, lines: lines)?.name, "Ma-ta-ji", "a file the app named reads back")
+    }
+
+    func testALostIndexIsRebuiltFromTheFoldersWithNewVoiceNumbers() {
+        let found = [
+            FamilyVoiceLogic.Found(number: 2, fileName: "Mataji, Chapter XI.m4a", timedChapter: "11", lit: 101, total: 102,
+                                   seconds: 785, bytes: 6_300_000, added: day),
+            FamilyVoiceLogic.Found(number: 5, fileName: "mataji, Epilogue.m4a", seconds: 600, bytes: 4_800_000, added: day),
+            FamilyVoiceLogic.Found(number: 4, fileName: "Papaji, Chapter I.m4a", seconds: 300, bytes: 2_400_000, added: day),
+            FamilyVoiceLogic.Found(number: 7, fileName: "something.m4a", seconds: 1, bytes: 1, added: day),
+        ]
+        // The index was lost; voice numbers up to 3 were used before (kept outside the index).
+        var start = FamilyIndex()
+        start.nextVoice = 4
+        let rebuilt = FamilyVoiceLogic.recovered(found, into: start, lines: lines)
+        XCTAssertEqual(rebuilt.voices, [FamilyVoiceName(number: 4, name: "Mataji"), FamilyVoiceName(number: 5, name: "Papaji")],
+                       "one person, one voice, numbered past every one used before")
+        XCTAssertEqual(rebuilt.recordings.map(\.number), [2, 4, 5], "a file whose name can't be read stays unlisted")
+        XCTAssertEqual(rebuilt.recordings.map(\.voice), [4, 5, 4])
+        XCTAssertEqual(rebuilt.recordings[0].timing, .timed, "a timed one comes back timed")
+        XCTAssertEqual(rebuilt.recordings[0].lit, 101)
+        XCTAssertEqual(rebuilt.recordings[0].file, "2/Mataji, Chapter XI.m4a")
+        XCTAssertEqual(rebuilt.recordings[2].timing, .saved, "the rest are timed at launch")
+        XCTAssertEqual(rebuilt.recordings[2].chapter, "E")
+        XCTAssertEqual(rebuilt.nextRecording, 6)
+        XCTAssertEqual(rebuilt.nextVoice, 6)
+        XCTAssertEqual(FamilyVoiceLogic.toTime(rebuilt).map(\.number), [4, 5])
+    }
+
+    func testRecordingsAlreadyListedArentAddedTwice() throws {
+        let a = try add(FamilyIndex(), "Mataji", "11")
+        let found = [FamilyVoiceLogic.Found(number: 1, fileName: "Mataji, Chapter XI.m4a", seconds: 785, bytes: 1, added: day),
+                     FamilyVoiceLogic.Found(number: 3, fileName: "Mataji, Epilogue.m4a", seconds: 600, bytes: 1, added: day)]
+        let rebuilt = FamilyVoiceLogic.recovered(found, into: a.index, lines: lines)
+        XCTAssertEqual(rebuilt.recordings.map(\.number), [1, 3])
+        XCTAssertEqual(rebuilt.recordings.map(\.voice), [1, 1], "her new-found chapter joins her voice")
+        XCTAssertEqual(rebuilt.voices.count, 1)
+    }
+
     // MARK: The timing state machine (F3)
 
     func testATimingGoesFromSavedToTimed() throws {

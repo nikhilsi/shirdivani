@@ -36,17 +36,15 @@ nonisolated enum FamilyTranscriber {
     static func runs(of audio: URL, progress: @escaping @Sendable (Double) -> Void) async throws -> [FamilyTiming.Run] {
         guard #available(iOS 26, *) else { throw CocoaError(.featureUnsupported) }
         var base = 0.0
-        if let request = try await AssetInventory.assetInstallationRequest(supporting: [makeTranscriber()]) {
-            base = 0.2
-            let share = request.progress
-            let watcher = Task {
-                while !Task.isCancelled {
-                    progress(0.2 * share.fractionCompleted)
-                    try? await Task.sleep(for: .milliseconds(250))
-                }
-            }
-            defer { watcher.cancel() }
-            try await withTaskCancellationHandler { try await request.downloadAndInstall() } onCancel: { share.cancel() }
+        do {
+            base = try await install(progress: progress) ? 0.2 : 0
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            // As the trial did: if iOS wants the locale reserved first, reserve it and try once more (family voices
+            // review, S5). Neither path has run on a phone yet: the trial's had the model.
+            _ = try? await AssetInventory.reserve(locale: Locale(identifier: localeID))
+            base = try await install(progress: progress) ? 0.2 : 0
         }
         try Task.checkCancellation()
         let file = try AVAudioFile(forReading: audio)
@@ -74,5 +72,22 @@ nonisolated enum FamilyTranscriber {
         } onCancel: {
             Task { await analyzer.cancelAndFinishNow() }
         }
+    }
+
+    /// Downloads and installs the en-US model when it isn't on the phone, its progress the bar's first fifth. Whether
+    /// it had to.
+    @available(iOS 26, *)
+    private static func install(progress: @escaping @Sendable (Double) -> Void) async throws -> Bool {
+        guard let request = try await AssetInventory.assetInstallationRequest(supporting: [makeTranscriber()]) else { return false }
+        let share = request.progress
+        let watcher = Task {
+            while !Task.isCancelled {
+                progress(0.2 * share.fractionCompleted)
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+        }
+        defer { watcher.cancel() }
+        try await withTaskCancellationHandler { try await request.downloadAndInstall() } onCancel: { share.cancel() }
+        return true
     }
 }

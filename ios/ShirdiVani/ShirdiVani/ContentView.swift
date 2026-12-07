@@ -122,11 +122,13 @@ struct ContentView: View {
             // Saved recordings this build no longer lists go (a voice dropped, a copy made again under a new
             // folder), as AmritBani does at launch. Family recordings are in their own folder, which this never reads.
             if loaded, let catalog = dataService.voices { playback.downloads.removeUnlisted(keeping: catalog.allFiles) }
-            // Family voices (#694): whether this phone can time a recording, then any timing a closed app, a closed
-            // sheet or a failure left undone (F3), one at a time.
+            // Family voices (#694): the index read again if it couldn't be read yet, or rebuilt from the recordings if it
+            // was lost; then whether this phone can time a recording, then any timing a closed app, a closed sheet or a
+            // failure left undone (F3), one at a time.
             guard loaded else { return }
             Task {
                 let family = playback.family
+                await family.reopen(chapters: dataService.index?.chapters ?? [])
                 await family.checkOffered()
                 #if DEBUG
                 await FamilyVoiceDebug.addIfAsked(family: family, data: dataService, playback: playback)

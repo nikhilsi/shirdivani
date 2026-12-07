@@ -156,7 +156,7 @@ struct ChapterView: View {
         }
         .sheet(item: $sharing) { ShareSheet(item: $0) }
         .sheet(isPresented: $addingFamilyVoice) {
-            AddFamilyVoiceView(key: shown, dataService: dataService, playback: playback, settings: settings, theme: theme)
+            AddFamilyVoiceView(key: shown, dataService: dataService, playback: playback, theme: theme)
         }
         #if DEBUG
         .onAppear {

@@ -150,6 +150,11 @@ enum TestAids {
             Screen(name: "Add a family voice", arguments: familyVoice + ["-SVOpen", "addFamilyVoice:11"], ready: bar("Add a family voice"),
                    then: { app in app.buttons["family.chip"].waitForExistence(timeout: 20) }),
             Screen(name: "Add a family voice, recording", arguments: familyAids + ["-SVOpen", "familyRecord:11"], ready: button("family.start")),
+            // While recording and paused, 12:34 in ("-SVFamilyRecorder"; no Simulator test can use the microphone).
+            Screen(name: "Add a family voice, recording on", arguments: familyAids + ["-SVOpen", "familyRecord:11", "-SVFamilyRecorder", "recording"],
+                   ready: button("family.pause")),
+            Screen(name: "Add a family voice, paused", arguments: familyAids + ["-SVOpen", "familyRecord:11", "-SVFamilyRecorder", "paused"],
+                   ready: button("family.resume")),
             // The whole path after the recognizer: a name, Choose a recording (the aid's file), then Ready.
             Screen(name: "Add a family voice, ready", arguments: familyAids + ["-SVOpen", "addFamilyVoice:11"], ready: bar("Add a family voice"),
                    then: { app in

@@ -14,6 +14,8 @@ import UIKit
 final class FamilyRecorder {
     enum Phase: Equatable {
         case idle
+        /// Start was tapped and the microphone is being asked for: a second tap does nothing (review, nit 2).
+        case starting
         case recording
         case paused
         case finished(URL)
@@ -39,6 +41,7 @@ final class FamilyRecorder {
 
     func start(playback: PlaybackService) async {
         guard phase == .idle || phase == .denied || phase == .failed else { return }
+        phase = .starting
         // iOS asks once, with the spec's words (NSMicrophoneUsageDescription).
         guard await AVAudioApplication.requestRecordPermission() else {
             phase = .denied
@@ -46,6 +49,9 @@ final class FamilyRecorder {
         }
         self.playback = playback
         if playback.isPlaying { playback.pause() }
+        // The lock screen's and headphones' Play wait until the recording ends, so the chapter can't start under it
+        // and play on aloud after Finish (review, nit 3).
+        playback.recordingFamilyVoice = true
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".m4a")
         do {
             let session = AVAudioSession.sharedInstance()
@@ -74,6 +80,7 @@ final class FamilyRecorder {
             }
         } catch {
             try? FileManager.default.removeItem(at: url)
+            playback.recordingFamilyVoice = false
             restoreSession()
             phase = .failed
         }
@@ -107,6 +114,21 @@ final class FamilyRecorder {
         phase = .finished(url)
     }
 
+    #if DEBUG
+    /// Test aid: the recording step as it looks while recording or paused, with no microphone ("-SVFamilyRecorder").
+    func showForTests(_ phase: Phase, elapsed: Double) {
+        self.phase = phase
+        self.elapsed = elapsed
+    }
+    #endif
+
+    /// Ready to Start again after a finished recording couldn't be saved (review, S6). Its file stays where it is.
+    func reset() {
+        guard case .finished = phase else { return }
+        phase = .idle
+        elapsed = 0
+    }
+
     /// Stops and throws the recording away: only after "Delete this recording?" (AmritBani review, finding 2).
     func cancel() {
         if let recorder {
@@ -119,6 +141,7 @@ final class FamilyRecorder {
     }
 
     private func tearDown() {
+        playback?.recordingFamilyVoice = false
         ticker?.cancel()
         ticker = nil
         if let observer { NotificationCenter.default.removeObserver(observer) }

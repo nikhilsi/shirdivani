@@ -700,8 +700,9 @@ final class WalkThroughTests: XCTestCase {
     /// Add a family voice from a file, the whole path after the recognizer (no Simulator has SpeechTranscriber):
     /// Avani Pandya's chapter XI copy stands in for a family recording and its Mac transcript for what the recognizer
     /// heard (TestAids.familyAids). From chapter XI's voice list, Add a family voice; a name; Choose a recording. Ready
-    /// says how many sentences light (the Mac transcript times all 102 units, as the committed timing does). Done chooses
-    /// the voice, and it plays from the phone with a sentence lit, by the trait and the drawn highlight. Paused, the
+    /// says how many sentences light (the Mac transcript times all 102 units, as the committed timing does). The voice
+    /// is chosen as the timing ends, and after Done it plays from the phone with a sentence lit, by the trait and the
+    /// drawn highlight. Paused, the
     /// place is kept: after the app is closed and opened again it still has her voice, and Continue plays from the same
     /// sentence. With another voice chosen, Continue plays from that sentence too: by unit, since her seconds mean
     /// nothing in another recording (spec 3.4).
@@ -778,8 +779,8 @@ final class WalkThroughTests: XCTestCase {
     /// Remove asks first, and a removed recording stops the player that held it (AmritBani review, finding 4). Mataji's
     /// chapter XI is added and timed at launch ("-SVFamilyAdd") and plays; Settings' Family voices lists it, with Share
     /// and Remove and, in a debug build, no Send to Nikhil (F5). Remove asks with the spec's words; Cancel keeps it.
-    /// Remove removes it: the list is empty, and back on chapter XI nothing plays or is lit, and the voice is the default
-    /// again.
+    /// Remove removes it: the screen goes back to Settings, which has no Family voices row now, and back on chapter XI
+    /// nothing plays or is lit, and the voice is the default again.
     func testFamilyVoiceRemoveAsksFirst() throws {
         guard !TestAids.familyAids.isEmpty else { throw XCTSkip("Needs the Simulator and data/raw (TestAids.familyAids).") }
         launch(TestAids.familyVoice + ["-SVOpen", "chapter:11"] + TestAids.localAudio)
@@ -819,11 +820,10 @@ final class WalkThroughTests: XCTestCase {
         XCTAssertTrue(question.waitForExistence(timeout: 5))
         app.sheets.buttons["Remove"].firstMatch.tap()      // the question's, not the menu's
         XCTAssertTrue(waitUntilGone(app.buttons.matching(identifier: "familyVoices.menu"), timeout: 5), "Remove removes it")
-        keep("4 Removed")
-
-        app.navigationBars.buttons.element(boundBy: 0).tap()        // back to Settings
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        // The last one gone, the screen goes back to Settings by itself (review, nit 6), where the row is gone too.
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "back on Settings")
         XCTAssertFalse(app.buttons["settings.familyVoices"].exists, "no family voice left, so no row")
+        keep("4 Removed")
         app.navigationBars.buttons.element(boundBy: 0).tap()        // back to chapter XI
         let play = app.buttons["player.play"]
         XCTAssertTrue(play.waitForExistence(timeout: 5))
@@ -850,6 +850,120 @@ final class WalkThroughTests: XCTestCase {
         XCTAssertTrue(litUnit(lit)?.hasPrefix("12.") == true, "in chapter XII, not \(litUnit(lit) ?? "-")")
         app.buttons["player.play"].tap()
         keep("Chapter XII in the default voice")
+    }
+
+    /// The sheet keeps the chapter it opened for while the player moves on underneath (family voices review, B1).
+    /// Chapter XI plays from 14 seconds before its end with Follow on; Add a family voice opens over it, and the play
+    /// goes on into chapter XII while the sheet waits for a name. The sheet still says Chapter XI, the recording is
+    /// timed against chapter XI's text (102 of 102), and Family voices files it under Chapter XI. Before the fix it
+    /// said Chapter XII, followed 4 of 120 and was filed under Chapter XII.
+    func testFamilyVoiceSheetKeepsItsChapter() throws {
+        guard !TestAids.familyAids.isEmpty else { throw XCTSkip("Needs the Simulator and data/raw (TestAids.familyAids).") }
+        launch(TestAids.familyAids + ["-SVPlay", "11", "-SVSeek", "818"] + TestAids.localAudio)
+        let voice = app.buttons["player.voice"]
+        XCTAssertTrue(voice.waitForExistence(timeout: 20))
+        XCTAssertTrue(app.litBlocks.firstMatch.waitForExistence(timeout: 30), "chapter XI plays")
+        voice.tap()
+        let add = app.buttons["voices.addFamily"]
+        XCTAssertTrue(app.navigationBars["Voice"].waitForExistence(timeout: 10))
+        for _ in 0..<4 where !(add.exists && add.isHittable) { app.collectionViews.firstMatch.swipeUp() }
+        add.tap()
+        XCTAssertTrue(app.navigationBars["Add a family voice"].waitForExistence(timeout: 10))
+        let intro = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Record someone in your family reading'")).firstMatch
+        XCTAssertTrue(intro.label.contains("reading Chapter XI,"), "the sheet is for chapter XI, not: \(intro.label)")
+        sleep(20)                                   // the play goes on into chapter XII underneath
+        XCTAssertTrue(intro.label.contains("reading Chapter XI,"), "still chapter XI after the play moved on, not: \(intro.label)")
+        let field = app.textFields["family.name"]
+        field.tap()
+        field.typeText("Probe")
+        app.buttons["family.choose"].tap()
+        let result = app.staticTexts["family.result"]
+        XCTAssertTrue(result.waitForExistence(timeout: 60))
+        XCTAssertEqual(result.label, "Ready. 102 of 102 sentences will be highlighted as Probe reads.", "timed against chapter XI's text")
+        keep("Ready, still chapter XI")
+        app.buttons["family.done"].tap()
+        app.navigationBars.buttons["Settings"].firstMatch.tap()
+        let row = app.buttons["settings.familyVoices"]
+        XCTAssertTrue(scrollTo(row))
+        row.tap()
+        let menu = app.buttons["familyVoices.menu"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 10))
+        XCTAssertEqual(menu.label, "Probe, Chapter XI", "filed under chapter XI")
+    }
+
+    /// Replacing asks first (F2): Mataji has chapter XI (added at launch); choosing her name and a recording of XI asks
+    /// with the spec's words. Cancel goes back with nothing brought in; Replace brings the new one in, and Family voices
+    /// lists one recording of chapter XI for her, not two.
+    func testFamilyVoiceReplaceAsksFirst() throws {
+        guard !TestAids.familyAids.isEmpty else { throw XCTSkip("Needs the Simulator and data/raw (TestAids.familyAids).") }
+        launch(TestAids.familyVoice + ["-SVOpen", "voiceSheet:11"] + TestAids.localAudio)
+        XCTAssertTrue(app.navigationBars["Voice"].waitForExistence(timeout: 20))
+        let add = app.buttons["voices.addFamily"], mataji = app.buttons["Mataji"]
+        let deadline = Date().addingTimeInterval(20)
+        while Date() < deadline && !(add.exists && add.isHittable && mataji.exists) { app.collectionViews.firstMatch.swipeUp() }
+        XCTAssertTrue(mataji.exists, "Mataji is in the voice list")
+        add.tap()
+        let chip = app.buttons["family.chip"]
+        XCTAssertTrue(chip.waitForExistence(timeout: 10), "the names already added")
+        XCTAssertEqual(chip.label, "Mataji")
+        chip.tap()
+        XCTAssertTrue(waitFor(chip, "selected == true"), "her name is chosen")
+        app.buttons["family.choose"].tap()
+        let question = app.staticTexts["Mataji already has a recording of Chapter XI. Replace it?"]
+        XCTAssertTrue(question.waitForExistence(timeout: 5), "Replace asks first")
+        keep("1 Replace asks")
+        app.buttons["Cancel"].tap()
+        XCTAssertFalse(app.staticTexts["family.result"].waitForExistence(timeout: 3), "Cancel brings nothing in")
+        XCTAssertTrue(app.buttons["family.choose"].exists, "back on the first step")
+        app.buttons["family.choose"].tap()
+        XCTAssertTrue(question.waitForExistence(timeout: 5))
+        app.buttons["Replace"].tap()
+        let result = app.staticTexts["family.result"]
+        XCTAssertTrue(result.waitForExistence(timeout: 60))
+        XCTAssertEqual(result.label, "Ready. 102 of 102 sentences will be highlighted as Mataji reads.")
+        app.buttons["family.done"].tap()
+        app.navigationBars.buttons["Settings"].firstMatch.tap()
+        let row = app.buttons["settings.familyVoices"]
+        XCTAssertTrue(scrollTo(row))
+        row.tap()
+        XCTAssertTrue(app.buttons["familyVoices.menu"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.buttons.matching(identifier: "familyVoices.menu").count, 1, "one recording of chapter XI, not two")
+        keep("2 One recording")
+    }
+
+    /// A recording is saved before its timing (F3; AmritBani review, finding 2). Closed mid-timing ("-SVFamilySlow"
+    /// makes the stand-in transcript take 8 seconds), the sheet goes, the voice isn't chosen and the recording stays.
+    /// Opened again, the app times it at launch, and it plays lit.
+    func testFamilyVoiceClosedMidTimingIsTimedAtTheNextLaunch() throws {
+        guard !TestAids.familyAids.isEmpty else { throw XCTSkip("Needs the Simulator and data/raw (TestAids.familyAids).") }
+        launch(TestAids.familyAids + ["-SVFamilySlow", "8", "-SVOpen", "voiceSheet:11"] + TestAids.localAudio)
+        XCTAssertTrue(app.navigationBars["Voice"].waitForExistence(timeout: 20))
+        let add = app.buttons["voices.addFamily"]
+        for _ in 0..<4 where !(add.exists && add.isHittable) { app.collectionViews.firstMatch.swipeUp() }
+        add.tap()
+        let field = app.textFields["family.name"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Papaji")
+        app.buttons["family.choose"].tap()
+        XCTAssertTrue(app.staticTexts["Getting the sentences ready. This can take a minute."].waitForExistence(timeout: 20), "timing")
+        keep("1 Timing")
+        app.buttons["family.close"].tap()
+        XCTAssertTrue(app.navigationBars["Add a family voice"].waitForNonExistence(timeout: 5), "the sheet closes")
+        XCTAssertEqual(app.buttons["player.voice"].value as? String, "Sai Anand Foundation", "a voice closed on isn't chosen")
+        app.terminate()
+
+        relaunch(TestAids.familyAids + ["-SVOpen", "voiceSheet:11"] + TestAids.localAudio)
+        XCTAssertTrue(app.navigationBars["Voice"].waitForExistence(timeout: 20))
+        let papaji = app.buttons["Papaji"]
+        for _ in 0..<4 where !(papaji.exists && papaji.isHittable) { app.collectionViews.firstMatch.swipeUp() }
+        XCTAssertTrue(papaji.isHittable, "the recording stayed, as his voice")
+        papaji.tap()
+        XCTAssertTrue(waitFor(app.buttons["player.voice"], "value == 'Papaji'"))
+        app.buttons["player.play"].tap()
+        XCTAssertTrue(app.litBlocks.firstMatch.waitForExistence(timeout: 30), "timed at launch, it plays lit")
+        app.buttons["player.play"].tap()
+        keep("2 Timed at the next launch")
     }
 
     /// Launches again, keeping what the last launch left (no "-SVFresh"): silent and past onboarding.

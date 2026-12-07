@@ -16,12 +16,22 @@ import UniformTypeIdentifiers
 /// A timing that fails shows the few-sentences line with none followed: the recording is saved and plays without the
 /// highlight, and its timing is tried again at the next launch. The spec has no other words for it.
 struct AddFamilyVoiceView: View {
-    /// The chapter being read.
-    let key: String
     let dataService: DataService
     let playback: PlaybackService
-    let settings: AppSettings
     let theme: AppTheme
+
+    /// The chapter the sheet opened for, kept for as long as it's open. The chapter screen under it moves on with the
+    /// player (Follow, or Next on the lock screen), and the player plays on through the name, Files and the timing; a
+    /// recording was filed under the next chapter, timed against its text, and could replace that chapter's recording
+    /// without asking (family voices review, finding B1).
+    @State private var key: String
+
+    init(key: String, dataService: DataService, playback: PlaybackService, theme: AppTheme) {
+        _key = State(initialValue: key)
+        self.dataService = dataService
+        self.playback = playback
+        self.theme = theme
+    }
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -118,7 +128,9 @@ struct AddFamilyVoiceView: View {
             Button("Replace", role: .destructive) { go(source) }
             Button("Cancel", role: .cancel) {}
         }
-        .confirmationDialog("Delete this recording?", isPresented: $confirmDelete, titleVisibility: .visible) {
+        // An alert, so Keep recording always shows: iOS 27 shows a confirmation dialog from a bar button as a popover
+        // without its cancel button (family voices review, nit 10).
+        .alert("Delete this recording?", isPresented: $confirmDelete) {
             Button("Delete", role: .destructive) {
                 recorder.cancel()
                 close()
@@ -129,7 +141,15 @@ struct AddFamilyVoiceView: View {
         .onAppear {
             // Test aid: "-SVOpen familyRecord:<key>" opens at the recording step, for the sweeps.
             let args = ProcessInfo.processInfo.arguments
-            if let i = args.firstIndex(of: "-SVOpen"), i + 1 < args.count, args[i + 1].hasPrefix("familyRecord:") { step = .recording }
+            if let i = args.firstIndex(of: "-SVOpen"), i + 1 < args.count, args[i + 1].hasPrefix("familyRecord:") {
+                step = .recording
+                // "-SVFamilyRecorder recording|paused": as it looks then (FamilyVoiceDebug).
+                switch FamilyVoiceDebug.recorderPhase {
+                case "recording": recorder.showForTests(.recording, elapsed: 754)
+                case "paused": recorder.showForTests(.paused, elapsed: 754)
+                default: break
+                }
+            }
         }
         #endif
     }
@@ -169,6 +189,10 @@ struct AddFamilyVoiceView: View {
                         .foregroundStyle(theme.primaryTextColor)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("family.cantOpen")
+                        .onAppear {
+                            // VoiceOver hears it as it appears (review, nit 5).
+                            AccessibilityNotification.Announcement(String(localized: "ShirdiVani can't open this recording. Try one from Voice Memos.")).post()
+                        }
                 }
             }
             .padding(20)
@@ -295,7 +319,10 @@ struct AddFamilyVoiceView: View {
             }
             buttonLayout(alignment: .center) {
                 clockText
-                HStack(spacing: 12) { recordingButtons }
+                // The pair stacks at the accessibility sizes, where two side by side don't fit (review, S3).
+                let pair = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+                pair { recordingButtons }
             }
         }
         // VoiceOver hears the microphone line as it appears.
@@ -311,32 +338,29 @@ struct AddFamilyVoiceView: View {
         RecordingClock(recorder: recorder, theme: theme)
     }
 
+    /// Start, then Pause and Finish, then Resume and Finish, each at least 44 points tall (review, S3).
     @ViewBuilder
     private var recordingButtons: some View {
         switch recorder.phase {
         case .recording:
-            Button("Pause") { recorder.pause() }
-                .buttonStyle(.bordered)
-                .borderedLabel(theme)
-                .accessibilityIdentifier("family.pause")
-            Button("Finish") { recorder.finish() }
-                .buttonStyle(.borderedProminent)
-                .filledLabel(theme)
-                .accessibilityIdentifier("family.finish")
+            recordingButton("Pause", id: "family.pause", filled: false) { recorder.pause() }
+            recordingButton("Finish", id: "family.finish", filled: true) { recorder.finish() }
         case .paused:
-            Button("Resume") { recorder.resume() }
-                .buttonStyle(.borderedProminent)
-                .filledLabel(theme)
-                .accessibilityIdentifier("family.resume")
-            Button("Finish") { recorder.finish() }
-                .buttonStyle(.bordered)
-                .borderedLabel(theme)
-                .accessibilityIdentifier("family.finish")
+            recordingButton("Resume", id: "family.resume", filled: true) { recorder.resume() }
+            recordingButton("Finish", id: "family.finish", filled: false) { recorder.finish() }
         default:
-            Button("Start") { Task { await recorder.start(playback: playback) } }
-                .buttonStyle(.borderedProminent)
-                .filledLabel(theme)
-                .accessibilityIdentifier("family.start")
+            recordingButton("Start", id: "family.start", filled: true) { Task { await recorder.start(playback: playback) } }
+                .disabled(recorder.phase == .starting)
+        }
+    }
+
+    @ViewBuilder
+    private func recordingButton(_ title: LocalizedStringKey, id: String, filled: Bool, action: @escaping () -> Void) -> some View {
+        let button = Button(action: action) { Text(title).frame(minWidth: 60, minHeight: 32) }
+        if filled {
+            button.buttonStyle(.borderedProminent).filledLabel(theme).accessibilityIdentifier(id)
+        } else {
+            button.buttonStyle(.bordered).borderedLabel(theme).accessibilityIdentifier(id)
         }
     }
 
@@ -345,15 +369,15 @@ struct AddFamilyVoiceView: View {
     /// A finished or chosen recording, saved at once as this person's recording of the chapter, then timed. The
     /// recording it replaces stops first if the player holds it (AmritBani review, finding 4).
     private func save(_ audio: URL, recorded: Bool) {
-        if let old = family.recording(named: name, chapter: key), playback.holds(file: FamilyVoiceLogic.filePrefix + old.file) {
-            playback.stop()
-        }
+        if let old = family.recording(named: name, chapter: key) { playback.release(old) }
         do {
             let saved = try family.add(audio: audio, name: name, chapter: key, chapterLine: chapterLine)
             startTiming(saved.number)
         } catch {
-            // A chosen recording's copy goes; a recording stays in the temporary folder rather than be deleted here.
-            if !recorded { try? FileManager.default.removeItem(at: audio) }
+            // Rare: a full phone. A chosen recording's copy goes; a recording stays in the temporary folder rather than be
+            // deleted here, and the recorder is ready to Start again (review, S6). The spec has no words for a recording
+            // that couldn't be saved, so the can't-open line says it didn't work.
+            if recorded { recorder.reset() } else { try? FileManager.default.removeItem(at: audio) }
             cantOpen = true
             step = .who
         }
@@ -370,10 +394,15 @@ struct AddFamilyVoiceView: View {
                 let converted = try await FamilyVoiceStore.detached {
                     try FamilyVoiceStore.importAudio(from: source) { share in Task { @MainActor in box.share = max(box.share, share) } }
                 }
+                // Closed as it finished: nothing is saved (review, nit 1).
+                guard !Task.isCancelled else {
+                    try? FileManager.default.removeItem(at: converted)
+                    return
+                }
                 save(converted, recorded: false)
-            } catch is CancellationError {
-                // Closed while bringing it in: nothing was saved.
             } catch {
+                // Closed while bringing it in: nothing was saved.
+                guard !Task.isCancelled, !(error is CancellationError) else { return }
                 cantOpen = true
                 step = .who
             }
@@ -392,10 +421,13 @@ struct AddFamilyVoiceView: View {
         work = Task {
             defer { ScreenAwake.set(false, for: awake) }
             do {
-                finished(try await task.value)
-            } catch is CancellationError {
-                // Closed: the recording stays, saved, to be timed at the next launch.
+                let r = try await task.value
+                // Closed as it finished: the recording is timed, but a voice closed on isn't chosen (review, nit 1).
+                guard !Task.isCancelled else { return }
+                finished(r)
             } catch {
+                // Closed: the recording stays, saved, to be timed at the next launch.
+                guard !Task.isCancelled, !(error is CancellationError) else { return }
                 if let r = family.recording(number) { finished(r) }
             }
         }

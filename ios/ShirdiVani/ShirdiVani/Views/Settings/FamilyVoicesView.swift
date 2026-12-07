@@ -13,6 +13,7 @@ struct FamilyVoicesView: View {
     let theme: AppTheme
 
     @State private var removing: FamilyRecording?
+    @Environment(\.dismiss) private var dismiss
 
     private var family: FamilyVoiceStore { playback.family }
     private var device: String { UIDevice.current.model }
@@ -33,6 +34,10 @@ struct FamilyVoicesView: View {
         .screenTitle("Family voices", theme: theme)
         .toolbarBackground(theme.backgroundColor, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
+        // The last recording removed: back to Settings, where the row is gone too (review, nit 6).
+        .onChange(of: family.recordings.isEmpty) { _, empty in
+            if empty { dismiss() }
+        }
         .confirmationDialog(removing.map { String(localized: "Remove \(family.name(of: $0))'s recording of \(chapterLine($0))? It's deleted from this \(device).") } ?? "",
                             isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
                             titleVisibility: .visible, presenting: removing) { r in
@@ -114,9 +119,10 @@ struct FamilyVoicesView: View {
     }
 
     /// A recording the player holds stops first, so the player never reads a deleted file (AmritBani review,
-    /// finding 4). A voice chosen and gone with its last recording leaves the choice at the default.
+    /// finding 4), and its places pick up by unit (PlaybackService.release). A voice chosen and gone with its last
+    /// recording leaves the choice at the default.
     private func remove(_ r: FamilyRecording) {
-        if playback.holds(file: FamilyVoiceLogic.filePrefix + r.file) { playback.stop() }
+        playback.release(r)
         family.remove(r.number)
         playback.forgetRemovedVoice()
     }

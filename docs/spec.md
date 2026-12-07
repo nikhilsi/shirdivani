@@ -230,7 +230,7 @@ No reader skips or adds a passage of 12 words or more in either chapter, except 
 ## 5. How it's built
 
 - **Platform:** iPhone first, iOS 17 or later, SwiftUI with `@Observable` and UserDefaults, as AmritBani. Android later.
-- **No external packages.** SwiftUI, Foundation, AVFoundation, MediaPlayer and UIKit only, and Apple's Speech for family voices (#694).
+- **No external packages.** SwiftUI, Foundation, AVFoundation, MediaPlayer and UIKit only, and Apple's Speech and UniformTypeIdentifiers for family voices (#694).
 - **Starting point:** a new Xcode project that copies AmritBani's player, voices and fallback, places, downloads, following reader, theme system, settings, onboarding, help and about screens. It then adapts them. The code is copied rather than shared. Each app stays simple on its own.
 - **New code:**
   - the prose reader, with units in place of lines;

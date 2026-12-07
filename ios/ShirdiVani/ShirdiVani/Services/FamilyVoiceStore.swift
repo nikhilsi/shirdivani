@@ -32,6 +32,23 @@ final class FamilyVoiceStore {
     @ObservationIgnored private var timingCache: [Int: [TimingEntry]] = [:]
     @ObservationIgnored private let root: URL
 
+    /// Whether the index on the phone has been read (family voices review, S2).
+    private enum IndexState {
+        /// Read, or there's none and no recording: the store can write.
+        case ready
+        /// It's there but couldn't be read yet (as before the phone's first unlock, when iOS may start the app early):
+        /// nothing is written over it, and it's read again at launch (reopen).
+        case locked
+        /// It couldn't be decoded (set aside, never written over) or it's gone while recordings are on the phone: at
+        /// launch the recordings' folders are read back into it (reopen).
+        case lost
+    }
+    @ObservationIgnored private var state = IndexState.ready
+
+    /// The next voice number is kept here too, outside the index, so a lost index can't make an old number name
+    /// someone else.
+    private static let nextVoiceKey = "familyNextVoice"
+
     /// Application Support/FamilyVoices.
     static var folder: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -42,21 +59,70 @@ final class FamilyVoiceStore {
 
     init() {
         root = Self.folder
+        load()
+    }
+
+    /// Reads the index. One there but unreadable locks the store; one that can't be decoded is set aside, and one gone
+    /// while recordings are on the phone leaves them to be read back at launch (reopen).
+    private func load() {
         let fm = FileManager.default
         var loaded = FamilyIndex()
-        if let data = try? Data(contentsOf: indexURL) {
+        state = .ready
+        if fm.fileExists(atPath: indexURL.path) {
+            guard let data = try? Data(contentsOf: indexURL) else {
+                state = .locked
+                return
+            }
             if let decoded = try? JSONDecoder().decode(FamilyIndex.self, from: data) {
                 loaded = decoded
             } else {
-                // Unreadable: kept aside, never written over, and its folders' numbers aren't used again (settled).
                 let aside = root.appendingPathComponent("index-unreadable-\(Int(Date().timeIntervalSince1970)).json")
                 try? fm.moveItem(at: indexURL, to: aside)
+                state = .lost
             }
+        } else if !folders().isEmpty {
+            state = .lost
         }
         // A recording whose file has gone (it can't be played) isn't listed.
         loaded.recordings = loaded.recordings.filter { fm.fileExists(atPath: root.appendingPathComponent($0.file).path) }
-        index = FamilyVoiceLogic.settled(FamilyVoiceLogic.atLaunch(loaded), folders: folders())
-        voices = FamilyVoiceLogic.voices(index)
+        loaded.nextVoice = max(loaded.nextVoice, UserDefaults.standard.integer(forKey: Self.nextVoiceKey))
+        apply(FamilyVoiceLogic.settled(FamilyVoiceLogic.atLaunch(loaded), folders: folders()))
+    }
+
+    /// At launch, once the book is loaded: an index that couldn't be read is read again, and recordings whose index was
+    /// lost are read back from their folders, named by their files, so none stays unlisted (family voices review, S2).
+    func reopen(chapters: [ChapterSummary]) async {
+        if state == .locked { load() }
+        guard state == .lost else { return }
+        let lines = Dictionary(chapters.map { ($0.key, $0.chapterLine) }, uniquingKeysWith: { first, _ in first })
+        let listed = Set(index.recordings.map(\.number))
+        let root = root
+        let numbers = folders().subtracting(listed)
+        let found = (try? await Self.detached { numbers.compactMap { Self.found($0, in: root) } }) ?? []
+        let next = FamilyVoiceLogic.recovered(found, into: index, lines: lines)
+        guard (try? write(next)) != nil else { return }
+        apply(next)
+        state = .ready
+    }
+
+    /// What a numbered folder holds: its recording, and its timing when it was timed.
+    nonisolated private static func found(_ number: Int, in root: URL) -> FamilyVoiceLogic.Found? {
+        let fm = FileManager.default
+        let folder = root.appendingPathComponent("\(number)", isDirectory: true)
+        guard let name = (try? fm.contentsOfDirectory(atPath: folder.path))?.first(where: { $0.hasSuffix(".m4a") }) else { return nil }
+        let file = folder.appendingPathComponent(name)
+        guard let audio = try? AVAudioFile(forReading: file) else { return nil }
+        let attributes = try? fm.attributesOfItem(atPath: file.path)
+        var f = FamilyVoiceLogic.Found(number: number, fileName: name, seconds: Double(audio.length) / audio.processingFormat.sampleRate,
+                                       bytes: attributes?[.size] as? Int ?? 0,
+                                       added: attributes?[.creationDate] as? Date ?? Date())
+        if let timing = try? DataFile.decode(ChapterTimings.self, at: folder.appendingPathComponent("timing.json")) {
+            let summary = FamilyVoiceLogic.summary(timing.entries)
+            f.timedChapter = timing.chapter
+            f.lit = summary.lit
+            f.total = summary.total
+        }
+        return f
     }
 
     /// The numbered folders on the phone.
@@ -130,6 +196,7 @@ final class FamilyVoiceStore {
     /// stops and its files go, after the index no longer lists it. The caller stops the player first if it holds that
     /// recording (AmritBani review, finding 4).
     func add(audio: URL, name: String, chapter: String, chapterLine: String) throws -> FamilyRecording {
+        guard state == .ready else { throw CocoaError(.fileWriteNoPermission) }
         let fm = FileManager.default
         let file = try AVAudioFile(forReading: audio)
         let seconds = Double(file.length) / file.processingFormat.sampleRate
@@ -158,7 +225,7 @@ final class FamilyVoiceStore {
     /// Removes a recording: the index first, then its files. Its timing stops if it's under way. The caller stops
     /// the player first if it holds it (AmritBani review, finding 4).
     func remove(_ number: Int) {
-        guard let r = recording(number), let next = FamilyVoiceLogic.removing(index, recording: number) else { return }
+        guard state == .ready, let r = recording(number), let next = FamilyVoiceLogic.removing(index, recording: number) else { return }
         guard (try? write(next)) != nil else { return }
         apply(next)
         deleteFiles(r)
@@ -177,6 +244,8 @@ final class FamilyVoiceStore {
         encoder.outputFormatting = [.sortedKeys]
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         try encoder.encode(index).write(to: indexURL, options: .atomic)
+        let kept = UserDefaults.standard.integer(forKey: Self.nextVoiceKey)
+        if index.nextVoice > kept { UserDefaults.standard.set(index.nextVoice, forKey: Self.nextVoiceKey) }
     }
 
     private func apply(_ next: FamilyIndex) {
@@ -193,7 +262,7 @@ final class FamilyVoiceStore {
     @discardableResult
     func startTiming(_ number: Int, data: DataService) -> Task<FamilyRecording, Error>? {
         if let task = tasks[number] { return task }
-        guard let r = recording(number), let units = data.chapter(key: r.chapter)?.units,
+        guard state == .ready, let r = recording(number), let units = data.chapter(key: r.chapter)?.units,
               let started = FamilyVoiceLogic.startTiming(index, recording: number), (try? write(started)) != nil else { return nil }
         apply(started)
         progress[number] = 0
@@ -212,7 +281,8 @@ final class FamilyVoiceStore {
                 try Task.checkCancellation()
                 return try finish(number, chapter: r.chapter, entries: entries)
             } catch {
-                let stopped = error is CancellationError
+                // Stopped, whatever the recognizer threw as it was stopped (review, nit 1): saved again, not failed.
+                let stopped = error is CancellationError || Task.isCancelled
                 let next = stopped ? FamilyVoiceLogic.stopTiming(index, recording: number) : FamilyVoiceLogic.failTiming(index, recording: number)
                 if let next, (try? write(next)) != nil { apply(next) }
                 throw error

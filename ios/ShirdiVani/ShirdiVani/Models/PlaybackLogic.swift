@@ -224,6 +224,18 @@ nonisolated enum PlaybackLogic {
             }
         }
 
+        /// A family recording replaced or removed (#694): every place in that voice and chapter keeps its unit and
+        /// loses its seconds, which were a moment in the old recording, so it picks up by unit (resumeTime). Kept, a
+        /// shorter new recording was sought past its end and the next chapter played (family voices review, S1).
+        mutating func forgetSeconds(voice: String, chapter: String) {
+            func forget(_ place: ContinuePlace?) -> ContinuePlace? {
+                guard let place, place.voice == voice, place.chapter == chapter else { return place }
+                return ContinuePlace(chapter: place.chapter, unit: place.unit, seconds: nil, voice: place.voice)
+            }
+            continuePlace = forget(continuePlace)
+            parayanPlaces = parayanPlaces.mapValues { forget($0) ?? $0 }
+        }
+
         /// Only the target's place moves. A random passage (nowhere) moves none (spec 3.6).
         mutating func set(_ place: ContinuePlace?, for target: PlaceTarget) {
             switch target {

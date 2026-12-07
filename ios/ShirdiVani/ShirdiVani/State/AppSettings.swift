@@ -69,6 +69,14 @@ class AppSettings {
         if changed.parayanPlaces != parayanPlaces { parayanPlaces = changed.parayanPlaces }
     }
 
+    /// A family recording replaced or removed: its places pick up by unit (PlaybackLogic.Places.forgetSeconds).
+    func forgetSeconds(voice: String, chapter: String) {
+        var changed = places
+        changed.forgetSeconds(voice: voice, chapter: chapter)
+        if changed.continuePlace != continuePlace { continuePlace = changed.continuePlace }
+        if changed.parayanPlaces != parayanPlaces { parayanPlaces = changed.parayanPlaces }
+    }
+
     /// Start a parayan (spec 3.5). It replaces any parayan running, and the old one's place goes with it.
     func startParayan(_ schedule: ParayanSchedule, start: Date) {
         parayanPlaces = [:]

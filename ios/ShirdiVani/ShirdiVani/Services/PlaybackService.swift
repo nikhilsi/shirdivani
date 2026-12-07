@@ -447,6 +447,14 @@ final class PlaybackService {
         updateNowPlaying()
     }
 
+    /// A family recording is about to be replaced or removed. The play stops if it holds it (AmritBani review,
+    /// finding 4), writing its place first, and every place in that recording picks up by unit from now on, since its
+    /// seconds meant a moment in the old recording (family voices review, S1).
+    func release(_ r: FamilyRecording) {
+        if holds(file: FamilyVoiceLogic.filePrefix + r.file) { stop() }
+        settings.forgetSeconds(voice: FamilyVoiceLogic.voiceID(r.voice), chapter: r.chapter)
+    }
+
     /// A family recording's timing is done: a chapter of it in the play lights from now on.
     func familyRecordingTimed(_ r: FamilyRecording) {
         let id = FamilyVoiceLogic.voiceID(r.voice)
@@ -592,8 +600,13 @@ final class PlaybackService {
 
     // MARK: Controls
 
+    /// A family voice is being recorded (FamilyRecorder): Play from the lock screen, Control Center or headphones does
+    /// nothing until it ends, so the chapter can't start under the recording and play on aloud after Finish (family
+    /// voices review, nit 3).
+    @ObservationIgnored var recordingFamilyVoice = false
+
     func play() {
-        guard now != nil else { return }
+        guard now != nil, !recordingFamilyVoice else { return }
         // Play after a random passage stopped carries on from the next paragraph, as any play (spec 3.6).
         if passage?.stopped == true { passage = nil }
         if problem != nil || player.currentItem?.status == .failed || player.currentItem == nil {

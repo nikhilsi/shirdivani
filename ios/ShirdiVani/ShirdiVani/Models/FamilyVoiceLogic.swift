@@ -8,7 +8,8 @@ import Foundation
 ///   first given that name.
 /// - The same person recording the same chapter again replaces the first recording (F2; the screen asks first).
 /// - Voice and recording numbers are never reused: the index keeps the next of each, so a saved voice choice or place
-///   can't come to point at someone else (AmritBani review, finding 5).
+///   can't come to point at someone else (AmritBani review, finding 5). A lost index is rebuilt from the recordings'
+///   folders (recovered), with new voice numbers past every one used before.
 /// - A recording is saved before its timing. Its timing state: saved, timing, then timed or failed (F3). One saved,
 ///   failed, or cut off by the app closing (timing, read back at launch) is timed again at the next launch.
 /// - As voices, family voices come after the catalog's six, so the voice picker, the fallback, Continue and the
@@ -169,6 +170,64 @@ nonisolated enum FamilyVoiceLogic {
         var next = index
         next.nextRecording = max(index.nextRecording, (index.recordings.map(\.number) + folders).max().map { $0 + 1 } ?? 1)
         next.nextVoice = max(index.nextVoice, (index.voices.map(\.number) + index.recordings.map(\.voice)).max().map { $0 + 1 } ?? 1)
+        return next
+    }
+
+    // MARK: An index lost (family voices review, S2)
+
+    /// What a numbered folder holds, read back when the index is lost or can't be decoded.
+    struct Found: Equatable, Sendable {
+        let number: Int
+        /// The recording's file name, "Mataji, Chapter XI.m4a".
+        let fileName: String
+        /// From its timing.json, when it was timed: the chapter and how many units light.
+        var timedChapter: String? = nil
+        var lit: Int? = nil
+        var total: Int? = nil
+        let seconds: Double
+        let bytes: Int
+        let added: Date
+    }
+
+    /// The name and chapter a recording's file name gives: "Mataji, Chapter XI.m4a" is Mataji's chapter XI. The chapter
+    /// is the chapter line the name ends with, so a name with a comma in it still reads back whole. `lines` are the
+    /// book's chapter lines by key.
+    static func nameAndChapter(fileName: String, lines: [String: String]) -> (name: String, chapter: String)? {
+        guard fileName.hasSuffix(".m4a") else { return nil }
+        let base = String(fileName.dropLast(".m4a".count))
+        for (key, line) in lines.sorted(by: { $0.value.count > $1.value.count }) where base.hasSuffix(", " + line) {
+            let name = cleanName(String(base.dropLast(line.count + 2)))
+            if !name.isEmpty { return (name, key) }
+        }
+        return nil
+    }
+
+    /// The recordings found in numbered folders, added to `index` (the index read at launch, or an empty one) with the
+    /// names their files give, so none is left unlisted. One person is one voice again by name; new voice numbers start
+    /// at `index.nextVoice`, which the caller raises past every number used before (FamilyVoiceStore keeps it outside
+    /// the index too), so a saved choice of an old number can't come to name someone else. One timed comes back
+    /// timed; the rest are saved, to be timed at launch. A file whose name can't be read is left where it is.
+    static func recovered(_ found: [Found], into index: FamilyIndex, lines: [String: String]) -> FamilyIndex {
+        var next = index
+        let listed = Set(index.recordings.map(\.number))
+        for f in found.sorted(by: { $0.number < $1.number }) where !listed.contains(f.number) {
+            guard let parsed = nameAndChapter(fileName: f.fileName, lines: lines) else { continue }
+            let voice: FamilyVoiceName
+            if let existing = Self.voice(named: parsed.name, in: next) {
+                voice = existing
+            } else {
+                voice = FamilyVoiceName(number: next.nextVoice, name: parsed.name)
+                next.voices.append(voice)
+                next.nextVoice += 1
+            }
+            let timed = f.lit != nil && f.total != nil
+            next.recordings.append(FamilyRecording(number: f.number, voice: voice.number, chapter: f.timedChapter ?? parsed.chapter,
+                                                   file: "\(f.number)/\(f.fileName)", seconds: f.seconds, bytes: f.bytes,
+                                                   timing: timed ? .timed : .saved, lit: f.lit ?? 0, total: f.total ?? 0,
+                                                   added: f.added))
+            next.nextRecording = max(next.nextRecording, f.number + 1)
+        }
+        next.recordings.sort { $0.number < $1.number }
         return next
     }
 
