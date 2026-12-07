@@ -1,6 +1,6 @@
 # Family voices: ShirdiVani's spec section
 
-**Status:** Plan agreed by Nikhil on Dec 6, 2026 ("yes go ahead with the trial"). The trial passed the same day (below). The screen text was approved by Nikhil the same day ("yes ok to all"). Task #694. It follows AmritBani's family voices (its docs/family-voice-spec.md, task #667), changed for a book read chapter by chapter.
+**Status:** Plan agreed by Nikhil on Dec 6, 2026 ("yes go ahead with the trial"). The trial passed the same day (below). The screen text was approved by Nikhil the same day ("yes ok to all"). Built Dec 6 in two parts: the timing rules in Swift (part 1, [review](reviews/2026-12-06-family-timing-review.md)) and the feature (part 2, [review](reviews/2026-12-06-family-voices-review.md)). Checked on the Simulators; the phone checks are below. Task #694. It follows AmritBani's family voices (its docs/family-voice-spec.md, task #667), changed for a book read chapter by chapter.
 
 **Why:** Nikhil began recording an English reading of the book years ago, to share it with everyone, and stopped halfway. This lets him, or anyone's family, record chapters in the app and have them play as a voice with the sentence highlighted. His own recordings can then become a seventh voice for everyone.
 
@@ -26,6 +26,59 @@
 | F5 | **Send to Nikhil shows only in TestFlight builds.** | It's for the beta. The App Store version has Share. |
 | F6 | **Playback is the catalog's:** a family voice is one more voice in the list the voice picker, the fallback, Continue and parayan read. Its files and timings come from the phone instead of the bundle and R2; downloads skip it. | One player, one set of rules. |
 | F7 | **Nikhil's own reading for everyone:** recordings he sends go through the same pipeline as the six voices (copies, timings, R2) and become a seventh catalog voice. | #694's first goal. |
+
+## What was built (Dec 6, 2026)
+
+**Where it shows.** Add a family voice is the last entry of the voice list opened from Voice under a chapter's player, for that chapter. Settings' voice list has no chapter, so it lists the family voices without the entry. It shows only where the phone can time a recording: iOS 26 or later, `SpeechTranscriber.isAvailable`, and the en-US model not "unsupported" by AssetInventory (`FamilyTranscriber.isOffered`, checked once at launch). Elsewhere neither the entry nor Help's Family voices entry shows; recordings already made still play.
+
+**The sheet** (`AddFamilyVoiceView`), in the approved words:
+1. Who is reading: the names already added as buttons, or a new name. "mataji" joins Mataji, under the name first given. Record now and Choose a recording wait for a name. If this person already has this chapter, the replace question comes first.
+2. Record now: the chapter's text to read from (the title and headings in bold, long paragraphs in pieces so they always draw), with Start, then Pause and Finish, then Resume. The screen stays on while recording. A call or Siri pauses it and it waits for Resume. Closing while recording asks "Delete this recording?". Microphone turned off shows the approved line; Start tries again once it's turned on.
+3. Choose a recording opens Files for m4a, mp3, wav, aac and caf. The file is brought in as AAC, mono, 64 kbps, stereo mixed to mono. One that can't be opened shows the approved line under the buttons.
+4. The recording is saved at once, then timed: "Getting the sentences ready. This can take a minute." with a bar. The screen stays on. Closing stops the timing; the recording stays and is timed at the next launch.
+5. Ready, or the few-sentences line under half, with Done. The voice is chosen as the timing ends.
+
+**Timing** (`FamilyTranscriber`, `FamilyVoiceStore`): SpeechAnalyzer and SpeechTranscriber, en-US, on the device, with each word's audio time, as transcribe.swift and the trial set them up. If the en-US model isn't on the phone, AssetInventory installs it first. The runs go to `FamilyTiming` (part 1), which gives the chapter's timing entries and word times in the bundle's form. The bar follows the model's download (to 20%), then the audio heard (to 95%). "n of total" counts every unit the chapter lights: the title, the summary, headings, sentences, notes and the closing line, as the pipeline counts lit units.
+
+**Storage** (F3): Application Support/FamilyVoices, in iCloud backup (nothing marks it otherwise), apart from downloads in Application Support/Audio, which the launch clean-up reads. `index.json` keeps the voices (number, name), the recordings (number, voice, chapter, file, length, size, timing state, units lit and total) and the next numbers. Each recording has a numbered folder with the recording, named for sharing ("Mataji, Chapter XI.m4a"), and its `timing.json` beside it once timed. The rules are `FamilyVoiceLogic`'s, with logic tests:
+- The index is written before the list in memory changes, and before any file is deleted. A numbered folder already on the phone is never written over or reused, so a lost index can't lead to one.
+- Voice and recording numbers are never reused, after Remove or Replace.
+- Timing states: saved, timing, timed, failed. At launch, one left in timing (the app closed) is saved again, and every saved or failed one is timed again, one at a time, oldest first.
+- A recording timed with nothing lit plays as one not yet timed: without the highlight.
+
+**Playing** (F6): the family voices join the catalog's six as voices after them (`VoiceCatalog.adding`), so the voice picker, the fallback, Continue, parayan and random passage read one list. A family recording plays only from the phone; downloads skip it. A chapter the voice lacks plays in the default voice, or the backup, with the existing line ("Chapter XII in the Sai Anand Foundation's reading"). Not yet timed, it plays without the highlight, and a tap on a sentence says it can't play on its own. When its timing ends while it's loaded, it lights from then on.
+
+**Settings, Family voices**: shown once there's a recording. Rows by voice, in the order added, then chapter in book order, each with the chapter and its length. Each row's menu (VoiceOver reads its name and chapter) has Share, Send to Nikhil in TestFlight builds, and Remove, which asks first. Remove and Replace stop the player first when it holds that recording. A voice whose last recording goes leaves the list, and if it was chosen the choice goes back to the default.
+
+**Send to Nikhil, TestFlight only** (F5): a TestFlight build has the sandbox receipt and no provisioning profile in the app. App Store distribution strips the profile, so TestFlight is the only build with both: a build from Xcode on a device keeps the profile, and the App Store's receipt is "receipt". Debug builds never show it (the sweeps' `-SVTestFlight` aside), and neither does the Simulator.
+
+**Help and About:** Help's Family voices entry sits right after Following along, before Highlight each word and Voices, where AmritBani's sits. About's A5 is the new text.
+
+**Words the spec doesn't have, and what was done instead:**
+- A timing that fails (the recognizer or its model couldn't run) shows the few-sentences line with none followed, then Done. That's true of it: the recording is saved and plays without the highlight, and its timing is tried again at the next launch. AmritBani shows "This couldn't start. Try again." with Try again; ShirdiVani has no approved words for that.
+- A recording that can't start (another app holding the microphone) shows Start again, with no message.
+- The sheet's close button is an X that VoiceOver reads as "Close", as iOS's own sheets do.
+- The microphone line has no Open Settings button: no approved words.
+
+**Test aids** (debug builds only; FamilyVoiceDebug): no Simulator has SpeechTranscriber, so `-SVFamilyTranscript <file>` stands in for the recognizer with a Mac transcript and offers family voices; `-SVFamilyFile <file>` stands in for Files; `-SVFamilyAdd <name>:<key>` adds, times and chooses a voice at launch; `-SVTestFlight YES` shows Send to Nikhil; `-SVOpen familyVoices`, `addFamilyVoice:<key>` and `familyRecord:<key>` open the new screens; `-SVFresh` clears FamilyVoices too.
+
+## Checked so far
+
+- **Logic tests** (`FamilyVoiceLogicTests`, 22): the index (one person one voice in any capitals, replace, remove, numbers never reused after either, a folder already on the phone never taken, safe file names, saving and loading), the fallback with a family voice (after the six, the default and backup kept, a chapter it lacks in the default then the backup, a place resumed by unit in another voice), and the timing states (saved to timing to timed, failed and cut-off timings tried again at launch, a stopped timing saved again, a timing ending after its recording was replaced changing nothing, nothing lit playing without the highlight, the half bar).
+- **On the Simulator** (iPhone 17, iOS 27.2), Avani Pandya's chapter XI copy brought in through Choose a recording, with her Mac transcript standing in for the recognizer: stored as AAC, mono, 44.1 kHz, 63 kbps (6.4 MB for 13 minutes), not excluded from backup. Timed as 102 of 102 units, and its timing.json equals the committed `data/timings/avani/11.json` entry for entry, word times included. Brought in, saved and timed in under 4 seconds with the app's launch.
+- **Walk-throughs:** add from a file, see "Ready. 102 of 102 sentences will be highlighted as Avani reads.", play it lit, Continue after the app is closed and opened again in her voice and then by unit in another voice (testFamilyVoiceFromAFile); Remove asks first, Cancel keeps it, Remove stops the player that held it and the voice goes back to the default (testFamilyVoiceRemoveAsksFirst); chapter XII, which she hasn't recorded, plays in the default voice with the existing line (testFamilyVoiceFallsBackToTheDefault).
+- **Sweeps:** the voice sheet with a family voice, the sheet's first step, its recording step and its Ready step, Settings with the Family voices row, Family voices, and its Remove question, at three text sizes, the second look and four themes, on an iPhone 17, an iPhone 15 Pro (393 by 852 points, the size of Nikhil's phone) and an iPad Air Simulator. Every new screen's drawn title fits at all three sizes on the iPhone 15 Pro. Apple's audit runs on the sheet and Family voices in four themes too. What the runs found and how it was fixed is in docs/testing/test-plan.md, "Family voices".
+- **The rest of the UI suite** passes on the iPhone 17, and the walk-throughs above pass on all three Simulators.
+
+**Still to check on Nikhil's iPhone** (the Simulators can't): recording through the microphone in a room, real transcription and its time on the phone (and whether any permission is asked; the trial saw none on iOS 27.2.1, and the app carries no speech recognition usage text), the model's download where it's missing, an interruption while recording, Share and Send to Nikhil, the lock screen with a family voice, and timing a poor recording in a Release build.
+
+## The website's privacy page
+
+It changes before a build with family voices goes to testers, in words for Nikhil's OK. Proposed, from AmritBani's approved page (Dec 5) with ShirdiVani's names:
+- "What stays on your phone" gains two sentences after "Recordings you download stay there too.": "So do family voices you record. If you use iCloud backup, they are in it too."
+- A new section, **Microphone**, before Photos: "Your iPhone asks you first. ShirdiVani listens only while you record a family voice. Nothing it hears leaves your phone. A family voice you record stays on your phone unless you share it."
+- Under "When the app uses the internet", after the recordings paragraph: "The first time you add a family voice, your iPhone may download Apple's English speech model from Apple."
+- The date at the top changes.
 
 ## The trial (Dec 6, 2026)
 

@@ -73,6 +73,7 @@ The whole English book in six voices with everything below. Hindi and Marathi fo
 - **It keeps playing with the phone locked.** The lock screen, Control Center and headphones show the chapter, with the photograph of Baba as its artwork (3.1). They can play, pause and skip back or forward 15 seconds. A phone call or Siri pauses it. All of this is AmritBani's player.
 - **CarPlay:** open question 6.
 - **Speed:** 0.25x, 0.5x, 0.75x, 1x, 1.25x, 1.5x and 2x. The voice keeps its natural pitch at every speed. The choice is remembered. This is AmritBani's player too.
+- **Family voices** (Nikhil, Dec 6; #694; [docs/family-voice-spec.md](family-voice-spec.md)): someone in the family records a chapter in the app, reading from its text, or brings in a recording from Files. The phone times it with Apple's recognizer and the pipeline's rules, and it plays as a voice after the six, with the sentence and the word lit. One person is one voice across their chapters; a chapter they haven't recorded plays in the default voice by the rule above, with the same line under the player. Until its timing is done it plays without the highlight. It's offered on iOS 26 or later, where the phone has Apple's English recognizer: the voice list from a chapter's player ends with Add a family voice. Settings, Family voices lists the recordings, with Share, Send to Nikhil (TestFlight builds) and Remove.
 
 ### 3.4 Continue where you stopped
 
@@ -198,6 +199,8 @@ Saai Lakshmi's reading is abridged and isn't a voice.
 
 **On the phone:** as AmritBani. The first Play streams and keeps a copy. A Downloads setting keeps a voice's whole book for offline listening, over Wi-Fi only.
 
+**Family recordings** (#694, [docs/family-voice-spec.md](family-voice-spec.md) F3): made or brought in on the phone and kept there, in Application Support/FamilyVoices, apart from the downloads in Application Support/Audio. Unlike downloads they stay in iCloud backup, since they can't be downloaded again, and no clean-up touches them. They're AAC, mono, 64 kbps: about 30 MB an hour. Each is saved the moment it's finished or chosen, before its timing, which sits beside it once done. Downloads skip them, and they never stream.
+
 ### 4.3 Timings
 
 AmritBani's tool does three things. Apple's on-device recognizer gives word times. A word-level alignment matches them to the text. A per-line check confirms each line. Here the line is a unit: mostly a sentence.
@@ -227,7 +230,7 @@ No reader skips or adds a passage of 12 words or more in either chapter, except 
 ## 5. How it's built
 
 - **Platform:** iPhone first, iOS 17 or later, SwiftUI with `@Observable` and UserDefaults, as AmritBani. Android later.
-- **No external packages.** SwiftUI, Foundation, AVFoundation, MediaPlayer and UIKit only.
+- **No external packages.** SwiftUI, Foundation, AVFoundation, MediaPlayer and UIKit only, and Apple's Speech for family voices (#694).
 - **Starting point:** a new Xcode project that copies AmritBani's player, voices and fallback, places, downloads, following reader, theme system, settings, onboarding, help and about screens. It then adapts them. The code is copied rather than shared. Each app stays simple on its own.
 - **New code:**
   - the prose reader, with units in place of lines;

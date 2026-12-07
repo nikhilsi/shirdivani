@@ -26,7 +26,7 @@ O1 follows AmritBani's approved first page. The pages show in order O1, O2, O3 (
 | A2 | built | The book | Govind Raghunath Dabholkar wrote Shri Sai Satcharitra in Marathi verse. Shri Sai Baba gave him the name Hemadpant. The book was published in 1930. N.V. Gunaji's English came out in 1944. |
 | A3 | built | The text | The English text comes from saibaba.org, the site of the Shirdi Sai Baba Sanstha, USA. ShirdiVani fixes typing slips and follows the wording the readers use. Every change is listed in ShirdiVani's public code. |
 | A4 | built | Readers | Each voice in the catalog, its name and where its recording comes from (the credit lines under "Voices and downloads" below). Built from the catalog, so it never names a reader or a count the app doesn't have (voices review, finding 8). |
-| A5 | built | Privacy | ShirdiVani does not collect anything about you. Your settings, your favorites and your place in the book stay on your phone. The app uses the internet only for recordings. |
+| A5 | built | Privacy | ShirdiVani does not collect anything about you. Your settings, your favorites, your family's recordings and your place in the book stay on your phone. The app uses the internet only for recordings. |
 | A6 | built | (link) | Write to us: support@shirdivani.app |
 | A7 | built | The photograph | The photograph of Shri Sai Baba was taken in Shirdi around 1915. It is in the public domain. Link: The photograph on Wikimedia Commons |
 
@@ -49,6 +49,9 @@ Below A3, a link row: saibaba.org. VoiceOver reads it as "saibaba.org, the site 
 | H11 | built | Favorites and sharing | Touch and hold a paragraph. Choose a sentence to keep in Favorites or to share as a picture. The heart at the top right opens your Favorites. To remove one, swipe it left there, or choose it again under Favorites. |
 | H12 | built | Highlight each word | While a chapter plays, the word being read is highlighted inside its sentence. You can turn this off in Settings. |
 | H13 | built | Search | Tap the search bar on the home screen. Type words from the book, like Shama snake. A result opens the book at its sentence. Search works without the internet. |
+| H14 | built | Family voices | In a chapter, tap the voice name and choose Add a family voice. Record someone in your family, or choose a recording you have. ShirdiVani highlights each sentence as they read. |
+
+A5 names the family's recordings and H14 is new with family voices (#694); both approved by Nikhil on Dec 6 ("yes ok to all"). H14 shows only where the phone can time a recording (iOS 26 or later), as Add a family voice does.
 
 H9 changed on Dec 6, when a random passage began to stop at the end of its paragraph (spec 3.6): "and plays from there" became "and reads it". Approved by Nikhil on Dec 6, with the home row's line.
 
@@ -56,7 +59,7 @@ H4's last two sentences changed on Dec 5 with #717 (Follow off stops the highlig
 
 H1 to H3 follow AmritBani's approved entries, with the names changed; H5 is AmritBani's Speed entry word for word. H11 is AmritBani's "Favorites and sharing" with a paragraph and a sentence in place of a line. H8 says in step 9 that a day counts only when its last chapter plays to the end from the parayan screen, and that Mark unread takes the latest day back (parayan review finding 3, Nikhil's option b; step 9 review finding 9). H11 says how to remove a favorite, and A5 names favorites among what stays on the phone (finding 9). O2 names Thursday to Thursday's 8 days, so it doesn't read as one 7-day saptah run Thursday to Thursday (finding 4).
 
-The Help screen shows them in AmritBani's order, the reading first: H4, H12, H7, H5, H8, H9, H13, H11, H10, H6, H1, H2, H3. H13 (#718) sits just before Favorites and sharing, where AmritBani's Help has its Search entry. Approved by Nikhil on Dec 5 (#718). H12 (#716) is AmritBani's approved Highlight each word entry with a chapter and a sentence in place of the paath and a line. Approved by Nikhil on Dec 5 ("Yes ok to these 3"). Its heading is "How ShirdiVani works" (AmritBani's, with the name changed).
+The Help screen shows them in AmritBani's order, the reading first: H4, H14, H12, H7, H5, H8, H9, H13, H11, H10, H6, H1, H2, H3. H14 sits right after Following along and before Highlight each word and Voices, where AmritBani's Help has its Family voices entry (#694). H13 (#718) sits just before Favorites and sharing, where AmritBani's Help has its Search entry. Approved by Nikhil on Dec 5 (#718). H12 (#716) is AmritBani's approved Highlight each word entry with a chapter and a sentence in place of the paath and a line. Approved by Nikhil on Dec 5 ("Yes ok to these 3"). Its heading is "How ShirdiVani works" (AmritBani's, with the name changed).
 
 ## On the home screen
 
@@ -161,6 +164,35 @@ Help (H8, H9) and the onboarding page about parayan (O2) above are built in step
 The download states are AmritBani's: Download, Stop, Remove, Downloading: *x* of *y*, Waiting for Wi-Fi: *x* of *y*, *x* of *y* on this iPhone, On this iPhone, Not enough space, OK.
 
 VoiceOver also announces the problem messages and "Waiting for the internet." as they appear (finding 8). The player's other words are AmritBani's, unchanged: Continue from: *the sentence's first words*, Start over, Play, Pause, Speed, Follow, Follow along, Position, Waiting for the internet., This recording is missing from the app., The recording couldn't play. Check your internet connection. Then tap Play to try again.
+
+## Family voices (#694)
+
+Approved by Nikhil on Dec 6, 2026 ("yes ok to all"), as written in [family-voice-spec.md](family-voice-spec.md). Built Dec 6. "this iPhone" is the device's own name, as Downloads says it ("this iPad" on an iPad).
+
+| Where | Text | State |
+|---|---|---|
+| The voice list from a chapter's player, its last entry, and the sheet's title | Add a family voice | built, approved |
+| The sheet's first words | Record someone in your family reading *the chapter line*, or choose a recording you already have. ShirdiVani highlights each sentence as they read it. The recording stays on this iPhone and in its iCloud backup. | built, approved |
+| The name | Who is reading? · the field's hint: Name, like Mataji | built, approved |
+| Buttons | Record now · Choose a recording | built, approved |
+| Recording | Tap Start, then read from the text below. Tap Finish at the end. · Start, Pause, Resume, Finish | built, approved |
+| Closing while recording | Delete this recording? · Delete, Keep recording | built, approved |
+| Replacing | *Name* already has a recording of *the chapter line*. Replace it? · Replace, Cancel | built, approved |
+| Working | Getting the sentences ready. This can take a minute. | built, approved |
+| Ready | Ready. *n* of *total* sentences will be highlighted as *name* reads. · Done | built, approved; Done is the voice sheet's own word |
+| Few sentences (under half) | ShirdiVani could follow *n* of *total* sentences. The others won't be highlighted, but the whole recording plays. | built, approved. Also shown, with none followed, when a timing fails |
+| Can't open | ShirdiVani can't open this recording. Try one from Voice Memos. | built, approved |
+| iOS asks once | ShirdiVani uses the microphone to record someone reading the book. | built, approved |
+| Microphone turned off | ShirdiVani can't use the microphone. Turn it on in Settings, ShirdiVani. | built, approved |
+| Settings row and the screen's title | Family voices · Recordings your family made | built, approved |
+| Each row | *name* · *the chapter line* · *its length* ("13m 4s", the system's short form) | built |
+| Each row's actions | Share, Send to Nikhil (TestFlight builds), Remove. VoiceOver reads the menu as *name*, *the chapter line* | built, approved |
+| Remove | Remove *name*'s recording of *the chapter line*? It's deleted from this iPhone. · Remove, Cancel | built, approved |
+| Under the list | Family voices stay on this iPhone and in its iCloud backup. | built, approved |
+| The Send to Nikhil note | ShirdiVani family voice: *the chapter line*, *name*, *minutes* min. *n* of *total* sentences highlighted. App *version (build)*, iOS *version*. | built, approved |
+| The sheet's X, for VoiceOver | Close | built; iOS's own word for a sheet's X. Not in the spec's list |
+
+"Sentences" counts every unit the chapter lights, as the pipeline counts them: the title, the summary, headings, sentences, notes and the closing line.
 
 ## Favorites and sharing (step 9)
 
