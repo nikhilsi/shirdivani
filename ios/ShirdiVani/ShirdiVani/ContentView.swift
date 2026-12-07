@@ -132,7 +132,8 @@ struct ContentView: View {
             // (#719): "-SVFresh YES" (ShirdiVaniApp), "-SVBaseURL" (DataService), "-SVToday" (ParayanView), and
             // "-SVSeed" and "-SVPassageNearEnd <seconds>" (PlaybackService: the random passage starts that long before
             // its paragraph's end). "-SVOnboardingPage <n>" (OnboardingView, from step 2) is the page onboarding
-            // opens on, counted from 0.
+            // opens on, counted from 0. "-SVLandByEstimate YES" (ChapterView) makes a marked unit's first scroll go by
+            // the estimate by characters, so a test can see the check land it again.
             // "-SVPlace <unit>" sets the Continue place, as if reading had stopped there.
             // "-SVLight <unit>" highlights a unit as if it were being read (e.g. 11.12), and "-SVTapLights YES"
             // makes a tap on a sentence highlight it, standing in for the player's "play from here" (step 5).

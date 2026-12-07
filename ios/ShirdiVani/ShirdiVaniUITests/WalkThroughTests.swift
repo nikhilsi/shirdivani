@@ -19,8 +19,11 @@ final class WalkThroughTests: XCTestCase {
 
     // MARK: Helpers
 
-    /// Launches past onboarding from a clean slate, silent, with any extra launch arguments (TestAids.base).
-    private func launch(_ arguments: [String] = []) {
+    /// Launches past onboarding from a clean slate, silent, with any extra launch arguments (TestAids.base). Upright
+    /// unless asked otherwise, set at each launch: whether an orientation set once holds against the phone's own sensor
+    /// for a whole test isn't known (the device run review, nit 7).
+    private func launch(_ arguments: [String] = [], orientation: UIDeviceOrientation = .portrait) {
+        XCUIDevice.shared.orientation = orientation
         app = XCUIApplication()
         app.launchArguments = TestAids.base + arguments
         app.launch()
@@ -227,10 +230,15 @@ final class WalkThroughTests: XCTestCase {
     /// the player. Before the fix most landed a line or two under the top bar, 5% to 22% down. 23.32 is mid-paragraph.
     /// 26.60 is deep in chapter XXVI's 922-word paragraph. 23.26 is a heading. 23.2 is the summary, just under the
     /// chapter's title: the page can't scroll it lower than that (12% on the iPad), so it needs only to be a line or
-    /// more below the top bar. Each is checked at the default text size and at AX-XL. One more opens 23.32 at AX-XL on
-    /// its side and then turns the device upright: in the first device run (Dec 6) the app opened that way, the turn came
-    /// two seconds after the landing, and 23.32 ended 6,500 points down. Where each landed is kept as a list, on a
-    /// failure too.
+    /// more below the top bar. Each is checked at the default text size and at AX-XL.
+    ///
+    /// Then, at AX-XL, the cases from the first device run (Dec 6) and its review. 23.32 opened on its side and turned
+    /// upright: the app opened that way on the phone, turned two seconds after the landing, and 23.32 ended 6,500 points
+    /// down. 23.32 turned on its side and back upright 0.6 seconds apart: a second turn during a landing was dropped
+    /// (review finding 1). 26.60 with its first scroll by the estimate ("-SVLandByEstimate"), so the check must land it
+    /// (finding 3; on a 393-point iPhone the estimate alone leaves it 5% down). And 23.32 scrolled away by the reader,
+    /// then turned and back: it must stay where the reader left it, above the top bar, not be brought back (finding 3).
+    /// Where each landed is kept as a list, on a failure too.
     func testMarkedUnitLandsInView() throws {
         // Measured first and checked after, so the list is kept on a failure too: a failed check stops the test, and
         // a Swift defer doesn't run then.
@@ -238,19 +246,30 @@ final class WalkThroughTests: XCTestCase {
         // A heading's or summary's first line below its block's top: the block's 6-point padding, and a heading's own 6
         // more (ChapterView.blockView and content).
         let textTop: [String: CGFloat] = ["23.26": 12, "23.2": 6]
-        // Opens the unit marked at a text size, waits for the opening scroll, and notes where its first line is.
-        func land(_ unit: String, size: (name: String, category: UIContentSizeCategory), turned: Bool = false) {
+        let large = ("AX-XL", UIContentSizeCategory.accessibilityExtraLarge)
+        // Opens the unit marked at a text size, waits for the opening scroll, takes the case's step, and notes where
+        // its first line is.
+        func land(_ unit: String, size: (name: String, category: UIContentSizeCategory), _ route: LandingRoute = .upright) {
             let line = readerLine(size.category)
-            if turned { XCUIDevice.shared.orientation = .landscapeLeft }
-            launch(["-selectedTheme", "parchment", "-UIPreferredContentSizeCategoryName", size.category.rawValue, "-SVOpen", "favorite:\(unit)"])
+            launch(["-selectedTheme", "parchment", "-UIPreferredContentSizeCategoryName", size.category.rawValue, "-SVOpen", "favorite:\(unit)"]
+                   + (route == .byEstimate ? ["-SVLandByEstimate", "YES"] : []),
+                   orientation: route == .turnedUpright ? .landscapeLeft : .portrait)
             let block = app.descendants(matching: .any)
                 .matching(NSPredicate(format: "identifier == 'reader.block' AND value == %@", "marked \(unit)")).firstMatch
             XCTAssertTrue(block.waitForExistence(timeout: 20), "\(unit) is marked")
             sleep(2)                                // the opening scroll lands
-            if turned {
+            switch route {
+            case .turnedUpright:
                 keep("\(size.name) \(unit) on its side")
                 XCUIDevice.shared.orientation = .portrait
                 sleep(2)                            // the turn ends and the page settles
+            case .turnedAndBack:
+                XCUIDevice.shared.orientation = .landscapeLeft
+                usleep(600_000)                     // while the first turn's landing is under way
+                XCUIDevice.shared.orientation = .portrait
+                sleep(2)
+            case .upright, .byEstimate:
+                break
             }
             // A sentence by its own link, whose frame starts at its first line. A heading or summary by its block.
             let link = unitLink(unit)
@@ -258,18 +277,41 @@ final class WalkThroughTests: XCTestCase {
             let top = app.navigationBars.firstMatch.frame.maxY
             let bottom = app.descendants(matching: .any)["player.bar"].frame.minY
             let share = (first - top) / max(1, bottom - top)
-            let name = "\(size.name) \(unit)\(turned ? ", turned upright" : "")"
+            let name = "\(size.name) \(unit)\(route.rawValue)"
             landed.append(("\(name): first line at y \(Int(first)), \(Int(first - top)) points below the top bar "
                            + "(\(Int(share * 100))% of the reading area, \(Int(top)) to \(Int(bottom))), line \(Int(line)), "
                            + "block \(Int(block.frame.height)) points tall", unit, share, first - top, bottom - first, line))
             keep(name)
             app.terminate()
         }
-        for size in [("default", UIContentSizeCategory.large), ("AX-XL", .accessibilityExtraLarge)] {
+        for size in [("default", UIContentSizeCategory.large), large] {
             for unit in ["23.32", "26.60", "23.26", "23.2"] { land(unit, size: size) }
         }
-        land("23.32", size: ("AX-XL", .accessibilityExtraLarge), turned: true)
-        keepList(landed.map(\.label), "Where the marked unit landed")
+        land("23.32", size: large, .turnedUpright)
+        land("23.32", size: large, .turnedAndBack)
+        land("26.60", size: large, .byEstimate)
+
+        // Scrolled by the reader, then turned and back.
+        launch(["-selectedTheme", "parchment", "-UIPreferredContentSizeCategoryName", large.1.rawValue, "-SVOpen", "favorite:23.32"])
+        XCTAssertTrue(unitLink("23.32").waitForExistence(timeout: 20), "23.32 is there")
+        sleep(2)
+        let landedAt = unitLink("23.32").frame.minY
+        app.swipeUp()
+        app.swipeUp()
+        sleep(1)
+        let top = app.navigationBars.firstMatch.frame.maxY
+        let swiped = unitLink("23.32").frame.minY
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+        let after = unitLink("23.32").frame.minY
+        let scrolled = "AX-XL 23.32, scrolled, turned and back: first line at y \(Int(landedAt)) on opening, \(Int(swiped)) after "
+            + "two swipes up, \(Int(after)) after the turns (the top bar ends at \(Int(top)))"
+        keep("AX-XL 23.32, scrolled, turned and back")
+        app.terminate()
+
+        keepList(landed.map(\.label) + [scrolled], "Where the marked unit landed")
         for unit in landed {
             if unit.unit == "23.2" {
                 XCTAssertGreaterThanOrEqual(unit.below, unit.line, "\(unit.label): its first line is a line or more below the top bar")
@@ -278,6 +320,17 @@ final class WalkThroughTests: XCTestCase {
             }
             XCTAssertGreaterThanOrEqual(unit.room, 3 * unit.line, "\(unit.label): its first line is two lines or more above the player")
         }
+        XCTAssertLessThan(swiped, top, "\(scrolled): the swipes moved 23.32 above the top bar")
+        XCTAssertLessThan(after, top, "\(scrolled): the page stays where the reader left it, not brought back to 23.32")
+    }
+
+    /// How testMarkedUnitLandsInView opens a unit, and what it does before measuring. The raw value names the case in
+    /// the list.
+    private enum LandingRoute: String {
+        case upright = ""
+        case turnedUpright = ", turned upright"
+        case turnedAndBack = ", turned and back 0.6 s apart"
+        case byEstimate = ", first scroll by the estimate"
     }
 
     /// Play on a marked sentence's screen plays from that sentence (step 9 review finding 3), and the mark ends (phone

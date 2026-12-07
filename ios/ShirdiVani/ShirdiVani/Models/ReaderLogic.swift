@@ -129,10 +129,11 @@ nonisolated enum ReaderLogic {
     }
 
     /// Whether the reader has scrolled since the marked unit landed: the page's content moved more than 8 points while
-    /// the text kept its width. A new width (the device turned, or the iPad's window changed size) moves it too, as the
-    /// text flows again, but that isn't the reader's doing.
-    static func scrolledSinceLanding(landedY: Double, landedWidth: Double, y: Double, width: Double) -> Bool {
-        abs(width - landedWidth) < 1 && abs(y - landedY) > 8
+    /// it kept its size. The text flowing again (the device turned, the iPad's window changed size, the text size
+    /// changed) changes the content's size, and can move it too, but that isn't the reader's doing.
+    static func scrolledSinceLanding(landedY: Double, landedWidth: Double, landedHeight: Double,
+                                     y: Double, width: Double, height: Double) -> Bool {
+        abs(width - landedWidth) < 1 && abs(height - landedHeight) < 1 && abs(y - landedY) > 8
     }
 
     /// The Continue place when reading without audio (spec 3.4): the first unit whose top edge is at or below

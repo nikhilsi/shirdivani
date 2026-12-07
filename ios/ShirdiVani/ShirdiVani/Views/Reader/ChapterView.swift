@@ -26,8 +26,8 @@ import SwiftUI
 ///   paragraph runs to 120 words on average and some to 900, too long for a card, so the menu lists its sentences.
 /// - Opened at a favorite or a search result, the unit is marked: a soft tint behind it (the theme's markedColor,
 ///   softer than the highlight), an underline and a thin mark in the margin. It opens about a third of the way down
-///   the page, where Follow keeps the sentence being read, and goes back there when the device turns, until the page
-///   has been scrolled (`landMarked`). Phone test T20: a thin underline a line under the top bar was hard to find in a
+///   the page, where Follow keeps the sentence being read, and goes back there when the text flows again (the device
+///   turns, the text size changes), until the page has been scrolled (`landMarked`). Phone test T20: a thin underline a line under the top bar was hard to find in a
 ///   long paragraph. Lit by the player, it shows the highlight instead. This screen's own play ends
 ///   the mark. Follow holds still until this screen starts or taps a play (`startedHere`, like AmritBani's
 ///   holdFollow), so a chapter playing elsewhere, or another favorite's or a random passage's play of this same
@@ -181,7 +181,16 @@ struct ChapterView: View {
                 }
                 .padding(.horizontal, 6)
                 .padding(.vertical)
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.viewport)) } action: { frames.contentMoved(to: $0) }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.viewport)) } action: { frame in
+                    // The text flowed again: the device turned, the iPad's window changed size, or the text size
+                    // changed. The page keeps its offset in points, not its place. The first device run (Dec 6) opened
+                    // 23.32 on its side, the phone turned upright two seconds after it landed, and it went 6,500 points
+                    // down. So the marked unit lands again, unless the reader has scrolled since it last landed. A
+                    // newer change takes over from a landing still under way (the device run review, finding 1).
+                    if frames.contentMoved(to: frame), let unit = marked, frames.landing > 0, !frames.scrolledSinceLanding {
+                        landMarked(proxy, blocks: blocks, unit: unit, after: Self.settle)
+                    }
+                }
             }
             .coordinateSpace(.named(Self.viewport))
             .onGeometryChange(for: Double.self) { $0.size.height } action: { frames.screenHeight = $0 }
@@ -189,13 +198,6 @@ struct ChapterView: View {
                 // The text's width: the stack's and each block's padding come off.
                 let w = max(200, width - 32)
                 if abs(w - readingWidth) > 1 { readingWidth = w }
-                // The device turned, or the iPad's window changed size: the text flows again, and the page keeps its
-                // offset in points, not its place. The first device run (Dec 6) opened 23.32 on its side, the phone
-                // turned upright two seconds after it landed, and it went 6,500 points down. So the marked unit lands
-                // again, unless the reader has scrolled since it landed.
-                if let unit = marked, frames.landed != nil, !frames.scrolledSinceLanding {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + Self.settle) { landMarked(proxy, blocks: blocks, unit: unit) }
-                }
             }
             .environment(\.openURL, OpenURLAction { url in
                 guard let id = ReaderLogic.unitID(from: url) else { return .systemAction }
@@ -419,10 +421,11 @@ struct ChapterView: View {
     /// Where to scroll so the unit's start sits at `target` of the screen (ReaderLogic.anchor). `inRange: false` is for
     /// a unit opened marked. It then reaches the target near the top of a tall paragraph too. The marked unit's start
     /// is where its text put it, once that's measured (FrameStore.markedStart); any other unit's, and the marked one's
-    /// before then, is estimated by characters.
-    private func scrollAnchor(_ unit: String, in block: ReaderBlock, target: Double, inRange: Bool = true) -> UnitPoint {
+    /// before then, is estimated by characters (and with `measured: false`, the test aid in landMarked).
+    private func scrollAnchor(_ unit: String, in block: ReaderBlock, target: Double, inRange: Bool = true,
+                              measured: Bool = true) -> UnitPoint {
         let f = frames.frames[block.index]
-        let start = (unit == marked ? frames.markedStart(in: f) : nil) ?? ReaderLogic.position(of: unit, in: block, at: .start)
+        let start = (measured && unit == marked ? frames.markedStart(in: f) : nil) ?? ReaderLogic.position(of: unit, in: block, at: .start)
         let y = ReaderLogic.anchor(start: start, blockHeight: f.map { $0.bottom - $0.top }, screenHeight: frames.screenHeight,
                                    target: target, inRange: inRange)
         return UnitPoint(x: 0.5, y: y)
@@ -453,7 +456,7 @@ struct ChapterView: View {
         let start = passage ?? ReaderLogic.startUnit(for: settings.place(for: placeTarget), in: chapter)
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.settle) {
             if let start, start == markUnit {
-                landMarked(proxy, blocks: blocks, unit: start)
+                landMarked(proxy, blocks: blocks, unit: start, after: 0)
             } else if let start, let block = ReaderLogic.block(of: start, in: blocks) {
                 // A place or a random passage's paragraph opens near the top. More of what follows shows that way.
                 let target = ReaderLogic.openTarget(fontSize: Double(size), screenHeight: frames.screenHeight)
@@ -473,21 +476,45 @@ struct ChapterView: View {
     /// A sentence's start in its paragraph is where its text put it (FrameStore.markedY), so it lands there even deep
     /// in a paragraph many screens tall. Estimated by characters, 26.60 landed 5% down at AX-XL on a 393-point iPhone,
     /// its start 155 points off (the first device run, Dec 6). Once the page has settled, where it really is is
-    /// checked, and a miss of more than a line is landed again, once: a page laid out late still gets there, and one
-    /// that landed right doesn't move. Where the page was left is noted, so a new width can bring the unit back
-    /// (`reader`).
-    private func landMarked(_ proxy: ScrollViewProxy, blocks: [ReaderBlock], unit: String) {
+    /// checked, and a miss of more than a line is landed again, once: a page laid out late, or a first scroll made
+    /// before the text's layout was in, still gets there, and one that landed right doesn't move. Where the page was
+    /// left is noted, so the text flowing again can bring the unit back (`reader`).
+    ///
+    /// Each landing has a number. A newer one takes over, and every step of an older one stops, as does a landing whose
+    /// mark has ended: a second turn while a landing was under way had been dropped, and the unit went 6,600 points
+    /// down after all (the device run review, finding 1).
+    private func landMarked(_ proxy: ScrollViewProxy, blocks: [ReaderBlock], unit: String, after delay: TimeInterval) {
         guard let block = ReaderLogic.block(of: unit, in: blocks) else { return }
+        frames.landing += 1
+        let landing = frames.landing
         frames.landed = nil
-        proxy.scrollTo(block.index, anchor: scrollAnchor(unit, in: block, target: Self.followTarget, inRange: false))
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.check) {
-            if let y = markedTop(unit, in: block), let v = frames.screenHeight,
-               ReaderLogic.missed(y: y, screenHeight: v, target: Self.followTarget, line: Double(size) * 1.4) {
-                proxy.scrollTo(block.index, anchor: scrollAnchor(unit, in: block, target: Self.followTarget, inRange: false))
+        frames.scrolledSinceLanding = false
+        func current() -> Bool { frames.landing == landing && marked == unit }
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            guard current() else { return }
+            proxy.scrollTo(block.index, anchor: scrollAnchor(unit, in: block, target: Self.followTarget, inRange: false,
+                                                             measured: !Self.landsByEstimate))
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.check) {
+                guard current() else { return }
+                if let y = markedTop(unit, in: block), let v = frames.screenHeight,
+                   ReaderLogic.missed(y: y, screenHeight: v, target: Self.followTarget, line: Double(size) * 1.4) {
+                    proxy.scrollTo(block.index, anchor: scrollAnchor(unit, in: block, target: Self.followTarget, inRange: false))
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + Self.check) {
+                    if current() { frames.landed = frames.content }
+                }
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + Self.check) { frames.landed = frames.content }
         }
     }
+
+    #if DEBUG
+    /// Test aid: "-SVLandByEstimate YES" makes a marked unit's first scroll go by the estimate by characters, as one
+    /// made before the text's layout is in would, so a test can see the check land it again (the device run review,
+    /// finding 3).
+    private static var landsByEstimate: Bool { UserDefaults.standard.bool(forKey: "SVLandByEstimate") }
+    #else
+    private static let landsByEstimate = false
+    #endif
 
     /// Where the marked unit's first line is now, in the reading area: measured from its text in a paragraph or a note
     /// (FrameStore.markedY); from its block otherwise, where a heading starts and a summary's line is estimated.
@@ -532,7 +559,10 @@ final class FrameStore {
     /// The content as the last landing of the marked unit left it. Nil while a landing is under way
     /// (ChapterView.landMarked).
     var landed: CGRect?
-    /// The reader has scrolled since the marked unit landed, so a new width leaves the page alone.
+    /// The number of the latest landing of the marked unit: a newer one takes over from one under way. 0 before the
+    /// first.
+    var landing = 0
+    /// The reader has scrolled since the marked unit last landed, so the text flowing again leaves the page alone.
     var scrolledSinceLanding = false
 
     /// The marked unit's first line in a paragraph or note, in the reading area's coordinates, as measured.
@@ -548,14 +578,18 @@ final class FrameStore {
         return (y - block.top) / (block.bottom - block.top)
     }
 
-    /// The content moved: the page scrolled, or the text flowed again at a new width. Both come in one frame, so a
-    /// move at the same width is the reader's (ReaderLogic.scrolledSinceLanding).
-    func contentMoved(to frame: CGRect) {
+    /// The content moved: the page scrolled, or the text flowed again (a new width or text size), which changes the
+    /// content's size. Both come in one frame, so a move with the size unchanged is a scroll
+    /// (ReaderLogic.scrolledSinceLanding). Returns whether the text flowed again since the last frame.
+    func contentMoved(to frame: CGRect) -> Bool {
+        let before = content
         content = frame
-        if let landed, ReaderLogic.scrolledSinceLanding(landedY: landed.minY, landedWidth: landed.width,
-                                                        y: frame.minY, width: frame.width) {
+        if let landed, ReaderLogic.scrolledSinceLanding(landedY: landed.minY, landedWidth: landed.width, landedHeight: landed.height,
+                                                        y: frame.minY, width: frame.width, height: frame.height) {
             scrolledSinceLanding = true
         }
+        guard let before else { return false }
+        return abs(frame.width - before.width) >= 1 || abs(frame.height - before.height) >= 1
     }
 
     /// The first visible block and where its top is, to tell whether the page has moved.

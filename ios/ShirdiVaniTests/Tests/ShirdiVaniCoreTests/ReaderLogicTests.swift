@@ -124,16 +124,22 @@ final class ReaderLogicTests: XCTestCase {
         XCTAssertTrue(ReaderLogic.missed(y: 6507, screenHeight: 554, target: 1.0 / 3, line: 66))     // the device run's turn
     }
 
-    /// The reader has scrolled since the landing when the page's content moved while the text kept its width. A new
-    /// width moves it too, as the text flows again, and isn't the reader's doing: the marked unit lands again then.
-    func testScrolledSinceLandingIsAMoveAtTheSameWidth() {
-        XCTAssertFalse(ReaderLogic.scrolledSinceLanding(landedY: -12390, landedWidth: 381, y: -12390, width: 381))
-        XCTAssertFalse(ReaderLogic.scrolledSinceLanding(landedY: -12390, landedWidth: 381, y: -12385, width: 381))
-        XCTAssertTrue(ReaderLogic.scrolledSinceLanding(landedY: -12390, landedWidth: 381, y: -13643, width: 381))
-        XCTAssertTrue(ReaderLogic.scrolledSinceLanding(landedY: -12390, landedWidth: 381, y: -12350, width: 381.5))
+    /// The reader has scrolled since the landing when the page's content moved while it kept its size. The text flowing
+    /// again changes the content's size and can move it too, and isn't the reader's doing: the marked unit lands again
+    /// then (the device run review, finding 2).
+    func testScrolledSinceLandingIsAMoveAtTheSameSize() {
+        func scrolled(_ y: Double, _ width: Double = 381, _ height: Double = 80_000) -> Bool {
+            ReaderLogic.scrolledSinceLanding(landedY: -12390, landedWidth: 381, landedHeight: 80_000, y: y, width: width, height: height)
+        }
+        XCTAssertFalse(scrolled(-12390))
+        XCTAssertFalse(scrolled(-12385))                    // within 8 points
+        XCTAssertTrue(scrolled(-13643))                     // two swipes up
+        XCTAssertTrue(scrolled(-12350, 381.5, 80_000.5))    // under a point of size change is no change
         // Turned upright: the page kept its offset while the text flowed again from a wide column into a narrow one.
-        XCTAssertFalse(ReaderLogic.scrolledSinceLanding(landedY: -9000, landedWidth: 700, y: -9000, width: 381))
-        XCTAssertFalse(ReaderLogic.scrolledSinceLanding(landedY: -9000, landedWidth: 700, y: -2000, width: 381))
+        XCTAssertFalse(scrolled(-12390, 700, 40_000))
+        XCTAssertFalse(scrolled(-2000, 700, 40_000))
+        // The text size changed at the same width: taller content, and the offset can move too.
+        XCTAssertFalse(scrolled(-15000, 381, 120_000))
     }
 
     // MARK: The first visible unit (spec 3.4)
