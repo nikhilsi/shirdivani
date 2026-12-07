@@ -20,6 +20,8 @@ import UIKit
 ///   writes nothing, so the reader can move Continue meanwhile (spec 3.4; player review finding 1).
 /// - Each chapter plays in the chosen voice, or the default voice where the chosen one lacks it (spec 3.3).
 /// - The first Play streams from R2 and keeps a copy of the chapter playing and the next (DownloadStore).
+/// - Family voices (#694, F6) are voices after the catalog's six (`catalog`): their recordings play from the phone
+///   only, never from R2, and downloads skip them. One not yet timed plays without the highlight.
 @Observable
 final class PlaybackService {
 
@@ -79,6 +81,7 @@ final class PlaybackService {
     }
 
     let downloads: DownloadStore
+    let family: FamilyVoiceStore
     private let data: DataService
     private let settings: AppSettings
     private let nowReading: NowReading
@@ -122,11 +125,12 @@ final class PlaybackService {
     @ObservationIgnored private var itemObservers: [NSObjectProtocol] = []
     @ObservationIgnored private var lastSaved = Date.distantPast
 
-    init(data: DataService, settings: AppSettings, nowReading: NowReading, downloads: DownloadStore) {
+    init(data: DataService, settings: AppSettings, nowReading: NowReading, downloads: DownloadStore, family: FamilyVoiceStore) {
         self.data = data
         self.settings = settings
         self.nowReading = nowReading
         self.downloads = downloads
+        self.family = family
         speed = PlaybackLogic.speed(saved: UserDefaults.standard.float(forKey: "playbackSpeed"))
         player.defaultRate = speed
         player.automaticallyWaitsToMinimizeStalling = true
@@ -148,27 +152,33 @@ final class PlaybackService {
 
     // MARK: What the screens ask for
 
-    /// The voice chosen to read (settings), or the default.
+    /// The bundle's voices and then the family voices (F6), as one list for the voice picker, the fallback, Continue
+    /// and the parayan. Nil in a text-only build.
+    var catalog: VoiceCatalog? { data.voices?.adding(family.voices) }
+
+    /// The voice chosen to read (settings), or the default. A family voice since removed falls back to the default.
     var chosenVoice: Voice? {
-        guard let catalog = data.voices else { return nil }
+        guard let catalog else { return nil }
         return settings.voice.flatMap(catalog.voice) ?? catalog.defaultVoiceEntry
     }
 
-    /// The voices to choose from, in the catalog's order, each with which chapters play in another voice
-    /// (spec 3.3; the voice picker, step 7).
+    /// The voices to choose from, in the catalog's order and then the family voices, each with which chapters play in
+    /// another voice (spec 3.3; the voice picker, step 7). A family voice reads only the chapters recorded, so it has
+    /// no credit and no such line: the player says so under a chapter it lacks (fallbackNote).
     var voiceChoices: [VoiceChoice] {
-        guard let catalog = data.voices, let order = data.index?.chapters.map(\.key) else { return [] }
+        guard let catalog, let order = data.index?.chapters.map(\.key) else { return [] }
         return catalog.voices.map { v in
-            VoiceChoice(id: v.id, name: v.name, credit: v.credit ?? "",
-                        fillIns: catalog.fillIns(for: v, order: order).map { PlaybackLogic.fillInLine(keys: $0.keys, reading: $0.voice.readingName) })
+            guard !FamilyVoiceLogic.isFamilyVoice(v.id) else { return VoiceChoice(id: v.id, name: v.name, credit: "", fillIns: []) }
+            return VoiceChoice(id: v.id, name: v.name, credit: v.credit ?? "",
+                               fillIns: catalog.fillIns(for: v, order: order).map { PlaybackLogic.fillInLine(keys: $0.keys, reading: $0.voice.readingName) })
         }
     }
 
     /// More than one voice to choose from: the player offers Voice.
-    var hasVoiceChoice: Bool { (data.voices?.voices.count ?? 0) > 1 }
+    var hasVoiceChoice: Bool { (catalog?.voices.count ?? 0) > 1 }
 
     /// Where a chapter looks for a recording: the chosen voice, the default, the backup (spec 3.3).
-    private var voiceOrder: [Voice] { data.voices?.fallbackOrder(chosen: chosenVoice) ?? [] }
+    private var voiceOrder: [Voice] { catalog?.fallbackOrder(chosen: chosenVoice) ?? [] }
 
     /// The chapter has a recording in the chosen voice, the default or the backup (spec 3.3).
     func canPlay(_ key: String) -> Bool {
@@ -322,7 +332,7 @@ final class PlaybackService {
         #endif
         let readings = ParayanLogic.passageReadings(bookOrder, online: isOnline) { key in
             guard let file = playlistVoice(for: key)?.readings[key] else { return false }
-            return downloads.localURL(for: file) != nil
+            return isOnPhone(file)
         }
         let pairs = readings.compactMap { key in playlistVoice(for: key).map { (key: key, voice: $0.id) } }
         if pairs.isEmpty { return isOnline || !hasRecordings ? .nothing : .nothingOnPhone }
@@ -383,7 +393,7 @@ final class PlaybackService {
     }
     /// Test aid: whether the service thinks the internet is there, and which readings are on the phone.
     var offlineForTests: String {
-        let onPhone = bookOrder.filter { key in playlistVoice(for: key)?.readings[key].flatMap(downloads.localURL) != nil }
+        let onPhone = bookOrder.filter { key in playlistVoice(for: key)?.readings[key].map(isOnPhone) == true }
         return "online \(online), on the phone \(onPhone)"
     }
     /// Test aid: play silently, so a simulator test doesn't play out of the Mac's speakers.
@@ -402,6 +412,57 @@ final class PlaybackService {
 
     /// The book's readings in order.
     private var bookOrder: [String] { data.index?.chapters.map(\.key) ?? [] }
+
+    /// The recording is on the phone: downloaded, or a family recording (#694), which is only ever on the phone.
+    private func isOnPhone(_ file: AudioFile) -> Bool {
+        FamilyVoiceLogic.isFamilyFile(file.file) ? family.url(forFile: file.file) != nil : downloads.localURL(for: file) != nil
+    }
+
+    // MARK: Family voices (#694)
+
+    /// The play holds this recording, playing it or queued (AmritBani review, finding 4): Remove and Replace stop it
+    /// first, so the player never reads a deleted file.
+    func holds(file: String) -> Bool {
+        items.contains { $0.file.file == file }
+    }
+
+    /// Stops and unloads the play: its place is written first if it was playing, as a pause writes it. The chapter
+    /// screens offer Play again, from that place.
+    func stop() {
+        savePlace(on: .pause)
+        player.pause()
+        player.removeAllItems()
+        currentItem = nil
+        queuedItem = nil
+        passage = nil
+        isPlaying = false
+        problem = nil
+        items = []
+        index = 0
+        order = []
+        if finished { finished = false }
+        duration = 0
+        setTime(0)
+        updateRemoteCommands()
+        updateNowPlaying()
+    }
+
+    /// A family recording's timing is done: a chapter of it in the play lights from now on.
+    func familyRecordingTimed(_ r: FamilyRecording) {
+        let id = FamilyVoiceLogic.voiceID(r.voice)
+        let held = items.indices.filter { items[$0].voice.id == id && items[$0].key == r.chapter }
+        guard !held.isEmpty else { return }
+        for i in held { items[i].entries = data.timings(voice: id, key: r.chapter) }
+        setTime(time)
+    }
+
+    /// A family voice chosen and then removed with its last recording: the choice goes back to the default, so it
+    /// can't linger in the settings.
+    func forgetRemovedVoice() {
+        if let id = settings.voice, FamilyVoiceLogic.isFamilyVoice(id), !family.voices.contains(where: { $0.id == id }) {
+            settings.voice = nil
+        }
+    }
 
     private func playlistVoice(for key: String) -> Voice? {
         PlaybackLogic.voice(for: key, in: voiceOrder)
@@ -432,7 +493,7 @@ final class PlaybackService {
     /// Load the readings from `key` to the end of the book (for a parayan, to the end of today's readings), start
     /// where `startAt` says in the first chapter, and play. The place written from now on is `target`'s.
     private func load(from key: String, target asked: PlaybackLogic.PlaceTarget, at startAt: (Item) -> Double) {
-        guard let catalog = data.voices, !voiceOrder.isEmpty else { return }
+        guard let catalog, !voiceOrder.isEmpty else { return }
         let (target, newOrder) = ParayanLogic.play(from: key, target: asked, parayan: settings.parayan, book: bookOrder)
         let newItems = playlistItems(from: key, order: newOrder)
         guard !newItems.isEmpty else { return }
@@ -485,9 +546,13 @@ final class PlaybackService {
         return true
     }
 
-    /// The copy on the phone when there is one, else the stream from R2.
+    /// The copy on the phone when there is one, else the stream from R2. A family recording plays from the phone only:
+    /// gone from it, it's missing.
     private func playerItem(for item: Item) -> AVPlayerItem? {
-        guard let url = downloads.localURL(for: item.file) ?? item.file.url(base: baseURL) else { return nil }
+        let url = FamilyVoiceLogic.isFamilyFile(item.file.file)
+            ? family.url(forFile: item.file.file)
+            : downloads.localURL(for: item.file) ?? item.file.url(base: baseURL)
+        guard let url else { return nil }
         let playerItem = AVPlayerItem(url: url)
         playerItem.audioTimePitchAlgorithm = .timeDomain      // natural pitch at 0.25x to 2x (spec 3.3)
         return playerItem
@@ -499,10 +564,12 @@ final class PlaybackService {
         queuedItem = next
     }
 
-    /// Keep the chapter playing and the next one on the phone (spec 4.2), the one playing first.
+    /// Keep the chapter playing and the next one on the phone (spec 4.2), the one playing first. A family recording is
+    /// on the phone already and is never downloaded (F6).
     private func downloadAhead() {
         guard items.indices.contains(index) else { return }
-        downloads.download(items[index..<min(items.count, index + 2)].map(\.file), baseURL: baseURL)
+        downloads.download(items[index..<min(items.count, index + 2)].map(\.file).filter { !FamilyVoiceLogic.isFamilyFile($0.file) },
+                           baseURL: baseURL)
     }
 
     /// Move to another chapter in the playlist, from `seconds` into it.

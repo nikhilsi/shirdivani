@@ -74,6 +74,8 @@ struct ChapterView: View {
     @State private var awakeHolder = UUID()
     /// A sentence being shared (the share sheet).
     @State private var sharing: ShareItem?
+    /// Family voices (#694): the Add a family voice sheet, for this chapter.
+    @State private var addingFamilyVoice = false
     /// On a favorite's screen: this screen has started or tapped a play (Play, Start over, a sentence). Until then a
     /// play of this chapter for no place (another favorite's, a random passage's) isn't this screen's (step 9 review
     /// finding 2). Other screens own any play that `isLoaded` says is theirs.
@@ -153,6 +155,20 @@ struct ChapterView: View {
                playback.isLoaded(new, target: placeTarget) { followed = new }
         }
         .sheet(item: $sharing) { ShareSheet(item: $0) }
+        .sheet(isPresented: $addingFamilyVoice) {
+            AddFamilyVoiceView(key: shown, dataService: dataService, playback: playback, settings: settings, theme: theme)
+        }
+        #if DEBUG
+        .onAppear {
+            // Test aid: "-SVOpen addFamilyVoice:<key>" or "familyRecord:<key>" opens Add a family voice over the chapter,
+            // at its first step or at the recording step (AddFamilyVoiceView), for the sweeps.
+            let args = ProcessInfo.processInfo.arguments
+            if let i = args.firstIndex(of: "-SVOpen"), i + 1 < args.count,
+               ["addFamilyVoice:", "familyRecord:"].contains(where: { args[i + 1] == $0 + key }) {
+                addingFamilyVoice = true
+            }
+        }
+        #endif
         .onChange(of: keepAwake) { _, awake in ScreenAwake.set(awake, for: awakeHolder) }
         .onAppear { ScreenAwake.set(keepAwake, for: awakeHolder) }
         .onDisappear { ScreenAwake.set(false, for: awakeHolder) }
@@ -221,7 +237,9 @@ struct ChapterView: View {
                                       startedHere = true
                                       playback.startOver(shown, target: placeTarget)
                                   },
-                                  follow: $follow)
+                                  follow: $follow,
+                                  offersFamilyVoice: playback.family.isOffered,
+                                  addFamilyVoice: $addingFamilyVoice)
                     } else if playerLit != nil {
                         // The player's lit unit, not the drawn one: with Follow off nothing is drawn lit, and the
                         // switch must stay to turn Follow back on (#717).

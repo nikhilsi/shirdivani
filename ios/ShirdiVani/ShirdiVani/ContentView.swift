@@ -3,6 +3,8 @@ import SwiftUI
 /// Where a tap in the app leads.
 enum Route: Hashable {
     case settings, help, about, voices, downloads, parayan, favorites
+    /// Settings, Family voices (#694).
+    case familyVoices
     /// A chapter by its key: "11", "16-17", "E". It reads and writes Continue.
     case chapter(String)
     /// One of today's readings in the parayan with this ID: it reads and writes that parayan's own place (spec 3.5).
@@ -118,8 +120,19 @@ struct ContentView: View {
         }
         .onChange(of: dataService.isLoaded) { _, loaded in
             // Saved recordings this build no longer lists go (a voice dropped, a copy made again under a new
-            // folder), as AmritBani does at launch.
+            // folder), as AmritBani does at launch. Family recordings are in their own folder, which this never reads.
             if loaded, let catalog = dataService.voices { playback.downloads.removeUnlisted(keeping: catalog.allFiles) }
+            // Family voices (#694): whether this phone can time a recording, then any timing a closed app, a closed
+            // sheet or a failure left undone (F3), one at a time.
+            guard loaded else { return }
+            Task {
+                let family = playback.family
+                await family.checkOffered()
+                #if DEBUG
+                await FamilyVoiceDebug.addIfAsked(family: family, data: dataService, playback: playback)
+                #endif
+                await family.timePending(data: dataService)
+            }
         }
         #if DEBUG
         .onChange(of: dataService.isLoaded) { _, loaded in
@@ -133,7 +146,9 @@ struct ContentView: View {
             // "-SVSeed" and "-SVPassageNearEnd <seconds>" (PlaybackService: the random passage starts that long before
             // its paragraph's end). "-SVOnboardingPage <n>" (OnboardingView, from step 2) is the page onboarding
             // opens on, counted from 0. "-SVLandByEstimate YES" (ChapterView) makes a marked unit's first scroll go by
-            // the estimate by characters, so a test can see the check land it again.
+            // the estimate by characters, so a test can see the check land it again. Family voices (#694): familyVoices,
+            // addFamilyVoice:<key> and familyRecord:<key> (Add a family voice over a chapter, at its first step or its
+            // recording step), with FamilyVoiceDebug's aids.
             // "-SVPlace <unit>" sets the Continue place, as if reading had stopped there.
             // "-SVLight <unit>" highlights a unit as if it were being read (e.g. 11.12), and "-SVTapLights YES"
             // makes a tap on a sentence highlight it, standing in for the player's "play from here" (step 5).
@@ -258,6 +273,8 @@ struct ContentView: View {
         case "downloads": .downloads
         case "parayan": .parayan
         case "favorites": .favorites
+        case "familyVoices": .familyVoices
+        case "addFamilyVoice" where parts.count == 2, "familyRecord" where parts.count == 2: .chapter(parts[1])   // ChapterView opens the sheet
         case "favorite" where parts.count == 2: ReaderLogic.chapterKey(ofUnit: parts[1]).map { .favorite($0, unit: parts[1]) }
         case "chapter" where parts.count == 2: .chapter(parts[1])
         case "voiceSheet" where parts.count == 2: .chapter(parts[1])     // PlayerBar opens the picker
@@ -336,6 +353,9 @@ struct ContentView: View {
         case .favorites:
             FavoritesView(dataService: dataService, settings: settings, theme: theme)
                 .appToolbar(heart: false)
+        case .familyVoices:
+            FamilyVoicesView(dataService: dataService, playback: playback, theme: theme)
+                .appToolbar()
         case .favorite(let key, let unit):
             ChapterView(key: key, dataService: dataService, theme: theme, settings: settings, nowReading: nowReading,
                         playback: playback, placeTarget: .nowhere, startUnit: unit, markUnit: unit)

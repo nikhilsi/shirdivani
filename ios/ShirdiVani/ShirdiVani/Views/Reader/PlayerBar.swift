@@ -20,12 +20,20 @@ struct PlayerBar: View {
     let onPlay: () -> Void
     let onStartOver: () -> Void
     @Binding var follow: Bool
+    /// Family voices (#694): whether the voice list ends with Add a family voice (the phone can time a recording), and
+    /// the chapter's Add sheet, which opens once the list has closed. A binding, not a closure: the list's close handler
+    /// is kept from when the list opened, which can be before the phone was found to offer it (it opened at launch in
+    /// the first UI test run, and the add then did nothing).
+    var offersFamilyVoice = false
+    var addFamilyVoice: Binding<Bool>? = nil
 
     /// The slider's own value: it follows the clock while you're not touching it. A binding rebuilt with the bar
     /// ten times a second during play lost the drag (AmritBani phone test round 2).
     @State private var sliderValue: Double = 0
     @State private var dragging = false
     @State private var choosingVoice = false
+    /// Add a family voice was tapped in the voice list: it opens once the list has closed.
+    @State private var addAfterClose = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -149,8 +157,13 @@ struct PlayerBar: View {
         .onChange(of: playback.stalled) { _, stalled in
             if isLoaded, stalled { AccessibilityNotification.Announcement(String(localized: "Waiting for the internet.")).post() }
         }
-        .sheet(isPresented: $choosingVoice) {
-            VoicesSheet(playback: playback, theme: theme)
+        .sheet(isPresented: $choosingVoice, onDismiss: {
+            if addAfterClose {
+                addAfterClose = false
+                addFamilyVoice?.wrappedValue = true
+            }
+        }) {
+            VoicesSheet(playback: playback, theme: theme, onAddFamilyVoice: offersFamilyVoice ? { addAfterClose = true } : nil)
         }
         #if DEBUG
         // Test aid: "-SVVoiceSheet YES" or "-SVOpen voiceSheet:<key>" opens the voice picker over the chapter, for

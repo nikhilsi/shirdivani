@@ -6,11 +6,16 @@ import SwiftUI
 /// on in the new voice from the sentence it was at (PlaybackService.changeVoice).
 ///
 /// AmritBani chooses its voice from a menu; a list has room for the credit and the chapters each voice lacks.
+///
+/// Family voices (#694, F6) follow the six, by name only. Opened from a chapter's player where the phone can time a
+/// recording, the list ends with Add a family voice, for that chapter. Settings' list has no chapter, so it has none.
 struct VoicesView: View {
     let playback: PlaybackService
     let theme: AppTheme
     /// Opened from the player: close once a voice is chosen.
     var closesOnChoice = false
+    /// Add a family voice, the list's last entry (#694); nil leaves it out.
+    var onAddFamilyVoice: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -25,6 +30,24 @@ struct VoicesView: View {
                         row(v, checked: v.id == chosen)
                     }
                     .accessibilityAddTraits(v.id == chosen ? .isSelected : [])
+                    .listRowBackground(theme.cardBackgroundColor)
+                }
+                if let onAddFamilyVoice {
+                    Button(action: onAddFamilyVoice) {
+                        HStack(spacing: 12) {
+                            Text("Add a family voice")
+                                .font(.headline)
+                                .foregroundStyle(theme.accentColor)
+                            Spacer(minLength: 8)
+                            Image(systemName: "plus")
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(theme.accentColor)
+                                .accessibilityHidden(true)
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .accessibilityIdentifier("voices.addFamily")
                     .listRowBackground(theme.cardBackgroundColor)
                 }
             } footer: {
@@ -71,11 +94,15 @@ struct VoicesView: View {
 struct VoicesSheet: View {
     let playback: PlaybackService
     let theme: AppTheme
+    /// Add a family voice (#694): the sheet closes, then the chapter opens the Add sheet. Nil leaves it out.
+    var onAddFamilyVoice: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
-            VoicesView(playback: playback, theme: theme, closesOnChoice: true)
+            VoicesView(playback: playback, theme: theme, closesOnChoice: true, onAddFamilyVoice: onAddFamilyVoice.map { add in
+                { add(); dismiss() }
+            })
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Done") { dismiss() }

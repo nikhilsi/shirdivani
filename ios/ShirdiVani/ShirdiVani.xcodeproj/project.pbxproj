@@ -356,6 +356,7 @@
 				INFOPLIST_FILE = "ShirdiVani-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "ShirdiVani (test)";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "ShirdiVani uses the microphone to record someone reading the book.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "ShirdiVani saves a sentence's card to your photos when you choose Save Image.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -393,6 +394,7 @@
 				INFOPLIST_FILE = "ShirdiVani-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = ShirdiVani;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "ShirdiVani uses the microphone to record someone reading the book.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "ShirdiVani saves a sentence's card to your photos when you choose Save Image.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

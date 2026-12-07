@@ -7,7 +7,11 @@ class DataService {
     private(set) var index: ChapterIndex?
     private(set) var loadError: String?
     /// The voices and their recordings (data/app/voices.json). Nil in a text-only build: the reader still works.
+    /// Only the bundle's: Downloads, About and the launch clean-up read it. The player adds the family voices
+    /// (PlaybackService.catalog).
     private(set) var voices: VoiceCatalog?
+    /// Family voices (#694): their timings come from the phone, not the bundle.
+    @ObservationIgnored weak var family: FamilyVoiceStore?
 
     var isLoaded: Bool { index != nil }
 
@@ -45,7 +49,9 @@ class DataService {
     }
 
     /// A voice's timings for a chapter, cached. Empty when there are none: the chapter plays without the highlight.
+    /// A family voice's come from the phone, empty until timed (FamilyVoiceStore).
     func timings(voice: String, key: String) -> [TimingEntry] {
+        if FamilyVoiceLogic.isFamilyVoice(voice) { return family?.timings(voice: voice, key: key) ?? [] }
         let cacheKey = "\(voice)/\(key)"
         if let cached = timingsCache[cacheKey] { return cached }
         guard let dir = dataURL,
@@ -61,7 +67,9 @@ class DataService {
     func preload(chapters keys: [String], timings pairs: [(key: String, voice: String)]) async {
         guard let dir = dataURL else { return }
         let chapterKeys = keys.filter { chapterCache[$0] == nil }
-        let timingKeys = pairs.map { "\($0.voice)/\($0.key)" }.filter { timingsCache[$0] == nil }
+        // A family voice's timings are on the phone (timings(voice:key:)), not in the bundle.
+        let timingKeys = pairs.filter { !FamilyVoiceLogic.isFamilyVoice($0.voice) }.map { "\($0.voice)/\($0.key)" }
+            .filter { timingsCache[$0] == nil }
         guard !chapterKeys.isEmpty || !timingKeys.isEmpty else { return }
         let (chapters, timings) = await Task.detached(priority: .userInitiated) {
             var chapters: [String: Chapter] = [:]

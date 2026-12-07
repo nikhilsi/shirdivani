@@ -23,6 +23,11 @@ struct SettingsView: View {
                 if let voice = playback.chosenVoice {
                     navRow(String(localized: "Voice"), detail: voice.name, route: .voices)
                     navRow(String(localized: "Downloads"), detail: String(localized: "Keep a voice's whole book on this \(UIDevice.current.model)"), route: .downloads)
+                    // Family voices (#694): shown once there's one; they're added from a chapter's voice list.
+                    if !playback.family.recordings.isEmpty {
+                        navRow(String(localized: "Family voices"), detail: String(localized: "Recordings your family made"), route: .familyVoices)
+                            .accessibilityIdentifier("settings.familyVoices")
+                    }
                     divider
                 }
                 navRow(String(localized: "About ShirdiVani"), detail: String(localized: "Credits, sources and privacy"), route: .about)

@@ -18,17 +18,24 @@ struct ShirdiVaniApp: App {
         if UserDefaults.standard.bool(forKey: "SVFresh"), let id = Bundle.main.bundleIdentifier {
             UserDefaults.standard.removePersistentDomain(forName: id)
             try? FileManager.default.removeItem(at: DownloadStore.folder)
+            try? FileManager.default.removeItem(at: FamilyVoiceStore.folder)      // family voices too (#694)
         }
         #endif
         _themeManager = State(initialValue: ThemeManager())
         let data = DataService()
         let settings = AppSettings()
         let nowReading = NowReading()
+        // Family voices (#694): recordings a family made, kept on the phone. Their timings reach the reader through
+        // DataService, and a timing done while its chapter is loaded lights it.
+        let family = FamilyVoiceStore()
+        data.family = family
+        let playback = PlaybackService(data: data, settings: settings, nowReading: nowReading, downloads: DownloadStore(),
+                                       family: family)
+        family.onTimed = { [weak playback] in playback?.familyRecordingTimed($0) }
         _dataService = State(initialValue: data)
         _settings = State(initialValue: settings)
         _nowReading = State(initialValue: nowReading)
-        _playback = State(initialValue: PlaybackService(data: data, settings: settings, nowReading: nowReading,
-                                                        downloads: DownloadStore()))
+        _playback = State(initialValue: playback)
     }
 
     var body: some Scene {
