@@ -330,7 +330,7 @@ struct ContentView: View {
             DownloadsView(dataService: dataService, downloads: playback.downloads, theme: theme)
                 .appToolbar()
         case .help:
-            HelpView(theme: theme)
+            HelpView(theme: theme, showsFamilyVoices: playback.family.isOffered)
                 .appToolbar()
         case .about:
             AboutView(theme: theme, voices: dataService.voices?.voices ?? [])

@@ -8,16 +8,32 @@ struct HelpItem {
 
 /// How each part of the app works, in AmritBani's layout and order: the reading first, then the rest. The text is
 /// a draft for Nikhil's OK (docs/app-text-for-review.md, H1 to H11). H4's Follow wording (#717) was approved by Nikhil on Dec 5.
-/// H13, Search (#718), was approved by Nikhil on Dec 5.
+/// H13, Search (#718), was approved by Nikhil on Dec 5. H14, Family voices (#694), was approved by Nikhil on Dec 6.
 struct HelpView: View {
     let theme: AppTheme
+    /// The phone can time a family recording (FamilyVoiceStore.isOffered): Help says how to add one. Elsewhere Add a
+    /// family voice doesn't show, so neither does its entry.
+    var showsFamilyVoices = false
 
-    private let items: [HelpItem] = [
+    private var items: [HelpItem] {
+        showsFamilyVoices ? Self.all : Self.all.filter { $0.title != Self.familyVoices.title }
+    }
+
+    // #694: Nikhil approved this entry on Dec 6, 2026. Right after Following along, before Highlight each word and
+    // Voices, where AmritBani's Help has its Family voices entry.
+    private static let familyVoices = HelpItem(
+        icon: "person.wave.2",
+        title: String(localized: "Family voices"),
+        description: String(localized: "In a chapter, tap the voice name and choose Add a family voice. Record someone in your family, or choose a recording you have. ShirdiVani highlights each sentence as they read.")
+    )
+
+    private static let all: [HelpItem] = [
         HelpItem(
             icon: "play.circle",
             title: String(localized: "Following along"),
             description: String(localized: "Open a chapter and tap Play. The sentence being read is highlighted. The page moves with it. Tap any sentence to play from there. Turn off Follow to read on your own. The highlight stops and the page stays still.")
         ),
+        familyVoices,
         // #716: Nikhil approved this entry on Dec 5, 2026.
         HelpItem(
             icon: "text.word.spacing",
