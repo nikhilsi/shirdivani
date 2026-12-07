@@ -90,19 +90,49 @@ nonisolated enum ReaderLogic {
     /// screen. Follow puts the sentence being read a third of the way down; opening at a place puts it near
     /// the top. A sentence taller than the screen at the largest text sizes still starts in view.
     ///
-    /// `inRange: false` lets a go outside 0 to 1. A unit opened marked uses it (phone test T20). Near the top of a
+    /// `inRange: false` lets a go outside 0 to 1. A unit opened marked uses it, with its start measured from the text's
+    /// own layout once that's drawn (ChapterView.landMarked; the estimate by characters before). Near the top of a
     /// paragraph taller than the screen, a unit needs a below 0 to sit at the target. Kept at 0, the paragraph's top
     /// went to the screen's top. So 23.32, five lines into its paragraph, landed 117 points under the top bar. A third
-    /// of the way down that page is 203 points. With a below 0 it lands at 175: the character estimate puts it a line
-    /// high. The scroll puts the block's top at target*screen - start*block. The scroll view stops it at the chapter's
+    /// of the way down that page is 203 points. With a below 0 it landed at 175, the character estimate putting it a line
+    /// high. With its start measured (Dec 6) it lands at 197, a third of the scroll view's own height. The scroll puts the
+    /// block's top at target*screen - start*block. The scroll view stops it at the chapter's
     /// ends. Where the block is about as tall as the screen, a gets large, and an error in either height would be
     /// multiplied by it (marked sentence review, nit 1). The heights are SwiftUI's own layout sizes, though. On the iPad
     /// Simulator (Dec 6) 23.32's paragraph is 965 points tall in a 960-point page, so a is about -46. It landed 30% of
-    /// the way down, against a target of 33%. Kept in range there, it landed at 7%. Follow keeps the range, as before.
+    /// the way down by the estimate, and 32% measured, against a target of 33%. Kept in range there, it landed at 7%.
+    /// Follow keeps the range, as before.
     static func anchor(start: Double, blockHeight: Double?, screenHeight: Double?, target: Double, inRange: Bool = true) -> Double {
         guard let h = blockHeight, let v = screenHeight, h > 0, v > 0, abs(v - h) > 1 else { return min(1, max(0, start)) }
         let a = (target * v - start * h) / (v - h)
         return inRange ? min(1, max(0, a)) : a
+    }
+
+    // MARK: A unit opened marked (phone test T20; the first device run, Dec 6)
+
+    /// Where a unit starts in a piece of a paragraph (ChapterView's FlowingPiece: its units joined by a space), in
+    /// UTF-16 code units, as the text's own layout (SwiftUI's Text.Layout) counts its characters. Nil when the piece
+    /// doesn't hold it.
+    static func utf16Start(of unit: String, in units: [TextUnit]) -> Int? {
+        var at = 0
+        for u in units {
+            if u.id == unit { return at }
+            at += u.text.utf16.count + 1
+        }
+        return nil
+    }
+
+    /// Whether a landing missed: once the page has settled, the unit's first line is more than a line from its target.
+    /// The reader then lands it again, once.
+    static func missed(y: Double, screenHeight: Double, target: Double, line: Double) -> Bool {
+        abs(y - target * screenHeight) > line
+    }
+
+    /// Whether the reader has scrolled since the marked unit landed: the page's content moved more than 8 points while
+    /// the text kept its width. A new width (the device turned, or the iPad's window changed size) moves it too, as the
+    /// text flows again, but that isn't the reader's doing.
+    static func scrolledSinceLanding(landedY: Double, landedWidth: Double, y: Double, width: Double) -> Bool {
+        abs(width - landedWidth) < 1 && abs(y - landedY) > 8
     }
 
     /// The Continue place when reading without audio (spec 3.4): the first unit whose top edge is at or below

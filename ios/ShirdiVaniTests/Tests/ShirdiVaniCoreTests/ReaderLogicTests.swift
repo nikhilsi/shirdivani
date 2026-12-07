@@ -99,6 +99,43 @@ final class ReaderLogicTests: XCTestCase {
         XCTAssertEqual(landing(ipad, s: 189.0 / 2022, h: 965, v: 960), 320, accuracy: 0.5)
     }
 
+    // MARK: Landing a unit opened marked (the first device run, Dec 6)
+
+    /// A unit's start in a piece of a paragraph, in UTF-16 code units, as the text's own layout counts them: a letter
+    /// outside the basic plane counts two, and the space between units one. (A probe of Text.Layout on macOS, Dec 6:
+    /// in "A 🌼 é here." the flower takes indices 2 and 3, and the space after it is 4.) In the built book no unit has
+    /// such a letter or a combining mark, so the two counts agree there.
+    func testUTF16StartCountsAsTheLayoutDoes() {
+        let units = [unit("1.1", .sentence, 1, "Om Sai."), unit("1.2", .sentence, 1, "A 🌼 here."), unit("1.3", .sentence, 1, "Then.")]
+        XCTAssertEqual(ReaderLogic.utf16Start(of: "1.1", in: units), 0)
+        XCTAssertEqual(ReaderLogic.utf16Start(of: "1.2", in: units), 8)             // "Om Sai." and a space
+        XCTAssertEqual(ReaderLogic.utf16Start(of: "1.3", in: units), 8 + 10 + 1)    // "A 🌼 here." is 9 characters, 10 in UTF-16
+        XCTAssertNil(ReaderLogic.utf16Start(of: "1.4", in: units))
+    }
+
+    /// A landing is checked once the page settles: a miss of more than a line is landed again. 26.60 at AX-XL on the
+    /// 393-point Simulator (Dec 6): placed by the estimate, its first line was at 30 points, against a target of 185 in a
+    /// 554-point page, with 66-point lines. Placed by its measured start, at 185.
+    func testAMissOfMoreThanALineIsLandedAgain() {
+        XCTAssertTrue(ReaderLogic.missed(y: 30, screenHeight: 554, target: 1.0 / 3, line: 66))
+        XCTAssertFalse(ReaderLogic.missed(y: 185, screenHeight: 554, target: 1.0 / 3, line: 66))
+        XCTAssertFalse(ReaderLogic.missed(y: 185 + 60, screenHeight: 554, target: 1.0 / 3, line: 66))
+        XCTAssertTrue(ReaderLogic.missed(y: 185 + 70, screenHeight: 554, target: 1.0 / 3, line: 66))
+        XCTAssertTrue(ReaderLogic.missed(y: 6507, screenHeight: 554, target: 1.0 / 3, line: 66))     // the device run's turn
+    }
+
+    /// The reader has scrolled since the landing when the page's content moved while the text kept its width. A new
+    /// width moves it too, as the text flows again, and isn't the reader's doing: the marked unit lands again then.
+    func testScrolledSinceLandingIsAMoveAtTheSameWidth() {
+        XCTAssertFalse(ReaderLogic.scrolledSinceLanding(landedY: -12390, landedWidth: 381, y: -12390, width: 381))
+        XCTAssertFalse(ReaderLogic.scrolledSinceLanding(landedY: -12390, landedWidth: 381, y: -12385, width: 381))
+        XCTAssertTrue(ReaderLogic.scrolledSinceLanding(landedY: -12390, landedWidth: 381, y: -13643, width: 381))
+        XCTAssertTrue(ReaderLogic.scrolledSinceLanding(landedY: -12390, landedWidth: 381, y: -12350, width: 381.5))
+        // Turned upright: the page kept its offset while the text flowed again from a wide column into a narrow one.
+        XCTAssertFalse(ReaderLogic.scrolledSinceLanding(landedY: -9000, landedWidth: 700, y: -9000, width: 381))
+        XCTAssertFalse(ReaderLogic.scrolledSinceLanding(landedY: -9000, landedWidth: 700, y: -2000, width: 381))
+    }
+
     // MARK: The first visible unit (spec 3.4)
 
     func testFirstUnitPassesBlocksWhollyAbove() {

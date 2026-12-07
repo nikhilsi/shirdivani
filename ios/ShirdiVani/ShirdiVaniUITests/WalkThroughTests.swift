@@ -8,6 +8,9 @@ final class WalkThroughTests: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
+        // Upright, whichever way the phone lies on the desk: in the first device run (Dec 6) the app opened on its
+        // side and turned upright mid-test.
+        XCUIDevice.shared.orientation = .portrait
     }
 
     override func tearDown() {
@@ -224,8 +227,10 @@ final class WalkThroughTests: XCTestCase {
     /// the player. Before the fix most landed a line or two under the top bar, 5% to 22% down. 23.32 is mid-paragraph.
     /// 26.60 is deep in chapter XXVI's 922-word paragraph. 23.26 is a heading. 23.2 is the summary, just under the
     /// chapter's title: the page can't scroll it lower than that (12% on the iPad), so it needs only to be a line or
-    /// more below the top bar. Each is checked at the default text size and at AX-XL. Where each landed is kept as a
-    /// list, on a failure too.
+    /// more below the top bar. Each is checked at the default text size and at AX-XL. One more opens 23.32 at AX-XL on
+    /// its side and then turns the device upright: in the first device run (Dec 6) the app opened that way, the turn came
+    /// two seconds after the landing, and 23.32 ended 6,500 points down. Where each landed is kept as a list, on a
+    /// failure too.
     func testMarkedUnitLandsInView() throws {
         // Measured first and checked after, so the list is kept on a failure too: a failed check stops the test, and
         // a Swift defer doesn't run then.
@@ -233,27 +238,37 @@ final class WalkThroughTests: XCTestCase {
         // A heading's or summary's first line below its block's top: the block's 6-point padding, and a heading's own 6
         // more (ChapterView.blockView and content).
         let textTop: [String: CGFloat] = ["23.26": 12, "23.2": 6]
-        for size in [("default", UIContentSizeCategory.large), ("AX-XL", .accessibilityExtraLarge)] {
-            let line = readerLine(size.1)
-            for unit in ["23.32", "26.60", "23.26", "23.2"] {
-                launch(["-selectedTheme", "parchment", "-UIPreferredContentSizeCategoryName", size.1.rawValue, "-SVOpen", "favorite:\(unit)"])
-                let block = app.descendants(matching: .any)
-                    .matching(NSPredicate(format: "identifier == 'reader.block' AND value == %@", "marked \(unit)")).firstMatch
-                XCTAssertTrue(block.waitForExistence(timeout: 20), "\(unit) is marked")
-                sleep(2)                            // the opening scroll lands
-                // A sentence by its own link, whose frame starts at its first line. A heading or summary by its block.
-                let link = unitLink(unit)
-                let first = link.exists ? link.frame.minY : block.frame.minY + (textTop[unit] ?? 0)
-                let top = app.navigationBars.firstMatch.frame.maxY
-                let bottom = app.descendants(matching: .any)["player.bar"].frame.minY
-                let share = (first - top) / max(1, bottom - top)
-                landed.append(("\(size.0) \(unit): first line at y \(Int(first)), \(Int(first - top)) points below the top bar "
-                               + "(\(Int(share * 100))% of the reading area, \(Int(top)) to \(Int(bottom))), line \(Int(line)), "
-                               + "block \(Int(block.frame.height)) points tall", unit, share, first - top, bottom - first, line))
-                keep("\(size.0) \(unit)")
-                app.terminate()
+        // Opens the unit marked at a text size, waits for the opening scroll, and notes where its first line is.
+        func land(_ unit: String, size: (name: String, category: UIContentSizeCategory), turned: Bool = false) {
+            let line = readerLine(size.category)
+            if turned { XCUIDevice.shared.orientation = .landscapeLeft }
+            launch(["-selectedTheme", "parchment", "-UIPreferredContentSizeCategoryName", size.category.rawValue, "-SVOpen", "favorite:\(unit)"])
+            let block = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "identifier == 'reader.block' AND value == %@", "marked \(unit)")).firstMatch
+            XCTAssertTrue(block.waitForExistence(timeout: 20), "\(unit) is marked")
+            sleep(2)                                // the opening scroll lands
+            if turned {
+                keep("\(size.name) \(unit) on its side")
+                XCUIDevice.shared.orientation = .portrait
+                sleep(2)                            // the turn ends and the page settles
             }
+            // A sentence by its own link, whose frame starts at its first line. A heading or summary by its block.
+            let link = unitLink(unit)
+            let first = link.exists ? link.frame.minY : block.frame.minY + (textTop[unit] ?? 0)
+            let top = app.navigationBars.firstMatch.frame.maxY
+            let bottom = app.descendants(matching: .any)["player.bar"].frame.minY
+            let share = (first - top) / max(1, bottom - top)
+            let name = "\(size.name) \(unit)\(turned ? ", turned upright" : "")"
+            landed.append(("\(name): first line at y \(Int(first)), \(Int(first - top)) points below the top bar "
+                           + "(\(Int(share * 100))% of the reading area, \(Int(top)) to \(Int(bottom))), line \(Int(line)), "
+                           + "block \(Int(block.frame.height)) points tall", unit, share, first - top, bottom - first, line))
+            keep(name)
+            app.terminate()
         }
+        for size in [("default", UIContentSizeCategory.large), ("AX-XL", .accessibilityExtraLarge)] {
+            for unit in ["23.32", "26.60", "23.26", "23.2"] { land(unit, size: size) }
+        }
+        land("23.32", size: ("AX-XL", .accessibilityExtraLarge), turned: true)
         keepList(landed.map(\.label), "Where the marked unit landed")
         for unit in landed {
             if unit.unit == "23.2" {
