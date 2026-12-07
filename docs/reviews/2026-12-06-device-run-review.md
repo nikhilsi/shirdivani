@@ -119,3 +119,7 @@ All on the Debug build with every fix, recordings from data/raw/copies, on Simul
 
 **To rerun the two failed tests on Nikhil's iPhone:** `cd ios/ShirdiVani && xcodebuild test -project ShirdiVani.xcodeproj -scheme ShirdiVani -destination 'id=00008130-001A6502269A001C' -derivedDataPath /private/tmp/sv-device-rerun -only-testing:ShirdiVaniUITests/WalkThroughTests/testMarkedUnitLandsInView -only-testing:ShirdiVaniUITests/SweepTests/testThemes`.
 
+
+## The rerun on Nikhil's iPhone (Dec 7, 2026, 6:10 to 6:27 AM PT)
+
+With Nikhil's OK, the phone upright and untouched, at 93d3c7f: `testMarkedUnitLandsInView` passed (105 s) and `testThemes` passed (903 s). Both device failures are fixed on the device itself.
