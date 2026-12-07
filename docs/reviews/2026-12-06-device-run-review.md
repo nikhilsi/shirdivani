@@ -90,6 +90,8 @@ The AmritBani session found its drawn titles cut off with "..." on narrow iPhone
 
 ## Seen in the final runs: two failures on the 393-point Simulator that main has too (not changed)
 
+Both were fixed on Dec 7, in the tests, not the app: "The two failures on the 393-point Simulator, fixed", below.
+
 The full suite on the iPhone 15 Pro Simulator fails three tests, from two causes. Neither is this change's: origin/main (3b48264), built in a worktree of its own, fails both the same way on the same Simulator. Both pass on Nikhil's iPhone, the same size, in the device run. Neither shows on the iPhone 17 Simulator.
 
 1. **Home's chapter number "1" in Dusk, 4.14:1** (testThemes and the walk-through audit, the same flag). It's the last row on Home, at (36, 772, 10, 19), above the search field at the bottom. The search field's glass pill is drawn from about y 776, ten points above its accessibility frame (786), so only the top 4 points of the "1" show. The "under a bar" rule goes by the frame, so it measures the 14 points from 772 to 786, mostly glass, and the Simulator's glass there measures 4.14:1 in Dusk; the phone's measured 6.51:1. The light themes measure 4.58 to 4.86 on both and pass. A probe measuring only the pixels (no audit) gave the same numbers on main and on this branch, theme by theme, twice each.
@@ -101,7 +103,7 @@ The full suite on the iPhone 15 Pro Simulator fails three tests, from two causes
 
 All on the Debug build with every fix, recordings from data/raw/copies, on Simulators made for this work (iOS 27.2) and deleted after:
 - **iPhone 17:** all fourteen UI tests pass, with no issue left in the audit, testSweep (21 screens at three sizes, 20 second looks and the four long chapter lines' titles) or testThemes.
-- **iPhone 15 Pro:** 11 pass and 3 fail, from the two causes above that main has too. testSweep, testMarkedUnitLandsInView and the voice sheet's rule pass: testThemes expects "Om Sai SatCharitra" in all four themes ("2.9 points of it showing") and overrules nothing new.
+- **iPhone 15 Pro:** 11 pass and 3 fail, from the two causes above that main has too. (Fixed Dec 7, below.) testSweep, testMarkedUnitLandsInView and the voice sheet's rule pass: testThemes expects "Om Sai SatCharitra" in all four themes ("2.9 points of it showing") and overrules nothing new.
 - **iPad Air 11-inch (M4):** testMarkedUnitLandsInView, testPlayEndsTheMark and testSearchFindsShamaSnake pass.
 - **Where the marked units land** (23.32, 26.60, the heading 23.26 and the summary 23.2, as a share of the reading area):
 
@@ -123,3 +125,59 @@ All on the Debug build with every fix, recordings from data/raw/copies, on Simul
 ## The rerun on Nikhil's iPhone (Dec 7, 2026, 6:10 to 6:27 AM PT)
 
 With Nikhil's OK, the phone upright and untouched, at 93d3c7f: `testMarkedUnitLandsInView` passed (105 s) and `testThemes` passed (903 s). Both device failures are fixed on the device itself.
+
+## The two failures on the 393-point Simulator, fixed (Dec 7, 2026)
+
+The two failures above ("Seen in the final runs") that only the iPhone 15 Pro-size Simulator showed, now that it's in the run list. Probed on a new iPhone 15 Pro Simulator (iOS 27.2, 393 by 852 points), deleted after, at 1805eaa, with a probe test kept out of the repo. No app code changed.
+
+**1. Home's chapter number "1" in Dusk, 4.14:1: a measuring artifact.**
+- *What was measured.* With Continue and a parayan showing, Home's first screenful ends on chapter I's row, (16, 754.7, 361, 52). Its "1" is the text (36, 772.5, 9.7, 18). The search field's frame is (28, 786, 337, 28), and its glass pill is drawn at (28, 776, 337, 48), the field's container in the accessibility tree. The rule measured from 772.5 to the field's frame at 786. In 2-point slices: 772.5 to 776.5 is the card above the digit (1.00:1; a text's frame starts above its digit), 776.5 to 778.5 is the digit's tip beside the glass's corner (6.51:1 in Dusk, the accent's own number on a card), and below that the glass hides it (2.32, 1.30, then 1.0). In the screenshot only that tip of the "1" shows. Fewer than 20 of the measured pixels were the digit's, so the measure's 20th fell on the glass's edge. The light themes measured 4.58 to 4.86 the same way, passing by luck.
+- *Why not an app fix.* The row isn't stuck under the field: it's where the first screenful ends, and a list longer than the screen always has a row there. Scrolled to its end, Home's last row (Epilogue) ends at y 746, 30 points above the glass. The "1" is hidden by the glass, not drawn faintly. A bottom inset would change only the list's end, which is already clear. Taps on chapter I's row above the glass at rest (y 758, 766 and 772) didn't open it either (item 2): it's a row to scroll to, like the "2" under the field.
+- *Fix.* The rule's clear area now ends at the top of the search field's glass, read from the tree, not at the field's frame (AuditRules' searchGlassTop): the field's container that is as wide as the field, centered on it and at most 12 points taller on each side. Only the search field, and no margin; without such a container, the field's frame, as before. The "1" then has 3.5 points in the clear and is skipped as under a bar. A text drawn whole above the glass is still measured whole, as S1 asked: on a first launch, Home's "2", 4 points above the glass, is (the review). On the iPhone 17 the change moved nothing in the audits' lists.
+- *Cost.* One snapshot of the window, 0.03 to 0.05 seconds, beside clearPart's own 0.3.
+
+**2. testSearchClosesWhenLeavingHome: the field's bar takes taps above its glass.**
+- With the keyboard up the top bar hides and Home moves up: Today's parayan is at (16, 422, 361, 106), the field at (8, 478, 317, 28) on the keyboard (from y 568), and its glass at (8, 468, 317, 48). The test tapped the row's top quarter, y 449, 19 points above the glass. Taps at y 433, 436, 440 and 444 opened the parayan screen; 449 and 465 didn't, and the screen stayed as it was, search open and the keyboard up. So neither the keyboard nor the drawn field covers that spot: the field's bar takes taps 20 to 24 points above its glass. XCUITest's isHittable said yes all along; its hit test doesn't see that band. At rest the same band covered chapter I's row (item 1).
+- On the iPhone 17 the field sits 22 points lower, so the same tap was 41 points above the glass. Nikhil's iPhone, the size of this Simulator, passed as it was; why (its keyboard's height, perhaps) wasn't looked at.
+- *Fix.* The test first drags Home up, slowly and held at its end so it doesn't coast, until the row is just under the top bar; then opens search; checks, on an iPhone, where the field is below the row, that the whole row is 44 points or more above the field's frame; and taps the row itself. Here the row is then at y 85 to 191 with search open. What it proves is unchanged: search open with the keyboard up, a row tapped, the house, and search stays closed for three seconds.
+
+### The review
+
+**Reviewer:** an independent agent (Claude Opus), cold, given the diff, the background above and this work's probe log and screenshots as evidence to check. In a worktree of its own, on its own iPhone 15 Pro Simulator (iOS 27.2), both deleted after, it ran the changed walk-through 4 times (all passed), the same walk-through on an app with the keyboard's put-away (`resignFirstResponder` in ContentView.navigate) taken out (it fails at "search stays closed", so the scroll hides nothing), and probes of its own: Home and Home on a first launch at the default size, XXXL and AX-XL, search results with the keyboard up and put away, the moment the keyboard comes up, and the elements beside the field. It ran no sweep and nothing on a device. It edited nothing in the repo.
+
+**Result:** no must-fix, 3 should-fix, 4 nits. It found both rulings right: the digit's own color measures 6.5:1, so the 4.14 came from the glass, and a bottom inset changes only the list's end, which is clear. Fixed: the three should-fix and nits 1 and 2. Not changed, with reasons: nits 3 and 4.
+
+**Checked and fine (reviewer):**
+- The glass container is the drawn pill: 776 at rest at all three sizes (around a field 33 points tall from XXXL up), 468 in the tree and about 467.7 in the pixels with the keyboard up. With the keyboard up at AX-XL the field is (8, 455, 317, 61) with no taller container, and the glass is drawn at 455, so falling back to the frame is right.
+- The element's frame matched the snapshot's 10 times in 10 in each of 12 states, and in 6 reads right as the keyboard came up. A mismatch falls back to the strict side.
+- On a first launch, Home's "2" at 754 to 772, 4 points above the glass, is measured whole.
+- The other callers: WalkThroughTests' clearPart calls are on reader screens with no search field low on the screen; search results' rows are still measured in their clear part (the edge moves from 478 to 468 with the keyboard up); on the iPad the field is in the top bar, so searchGlassTop never runs.
+- The drag starts in the gap above the row and doesn't coast; the new check passes with room (the row's bottom at 191, the limit 434) and fails clearly if the drag doesn't happen.
+
+**Should fix**
+
+1. **The glass guard was looser than the evidence.** Any container as wide as the field and up to twice as tall qualified, which could move the edge up a whole field's height (28 points at the default size, 61 with the keyboard up at AX-XL), more than the 16-point margin S1 took out; the comment said nothing larger could stand in. Today only the real glass qualifies.
+   *Answer:* Accepted. The glass must also be centered on the field (within a point) and at most 12 points taller on each side; every state seen had 10 or 7.7, centered. The comment says so.
+   *Fixed in:* AuditRules.swift (`searchGlassTop`).
+2. **A test comment misstated the probe.** It said the bar took taps up to 34 points above the field's frame; the tap 29 points above did nothing and the one 34 above opened the row.
+   *Answer:* Accepted, reworded that way.
+   *Fixed in:* WalkThroughTests.swift.
+3. **The docs weren't updated:** the test plan's rule and walk-through 2, and the "not changed" items here and in the test plan.
+   *Answer:* Accepted. The test plan's expected issues and walk-through 2 say what changed, its first device run's final runs and this review's "Seen in the final runs" point here, and the test plan has a section for this work.
+   *Fixed in:* docs/testing/test-plan.md, this file.
+
+**Nits**
+
+- **1. "10 points above and below" holds only at the default size;** from XXXL up it's 7.7, and with the keyboard up at AX-XL the rule falls back to the frame. *Answer:* Fixed: the comment gives both and the fallback.
+- **2. A stronger case for (b):** the digit's own color measures 6.5:1, and its tip shows beside the glass's corner, not above it. *Answer:* Fixed, in the comment and above.
+- **3. The search bar's close button** (with the keyboard up, (342, 473, 38, 38)) isn't in the field's tree, so the rule takes it for page content under the bar and skips its contrast, before this change as after. *Answer:* Not changed. It's not this change's, and measuring it would mean adding the system's own close button to the bars' trees, which this brief didn't cover. Written down here.
+- **4. At AX-XL, Home's "Today's parayan" caption** now has 8.3 points in the clear (16 before); the sweep might flag it. *Answer:* No change needed: testSweep's audit doesn't check contrast (cut-off text, labels and tap areas only), and contrast is audited at the default size (testThemes and the walk-through audit).
+
+### After the fixes
+
+The Debug build with the review's fixes, recordings from data/raw/copies, on Simulators made for this work (iOS 27.2) and deleted after, one at a time:
+- **iPhone 15 Pro:** all twenty UI tests pass, in 69 minutes: the eighteen walk-throughs, testSweep and testThemes, each with no issue left. In testThemes and the walk-through audit, Home's "1" and "The Story of Grinding Wheat" are expected in all four themes, as page content under the search field's glass; nothing else on Home or search results moved.
+- **iPhone 17:** all twenty pass, in 70 minutes, with no issue left. The Home rows its audits expect ("2", "Object of Writing the Work", and on a first launch "Sai Baba's Sanction and Promise") are at or below the field's frame, as before.
+- **iPad Air 11-inch (M4):** testSearchClosesWhenLeavingHome passes, the search field in the top bar and the row just under it.
+- On both iPhones the pixel check's known numbers measure 10.79, 2.86, 2.86 and 4.58:1, and the marked units land as on Dec 6 (iPhone 15 Pro at the default size 32, 32, 35 and 19%; at AX-XL 32, 32, 35 and 30%; 32% after each turn).
+- The 221 logic tests and the 75 pipeline tests pass.
