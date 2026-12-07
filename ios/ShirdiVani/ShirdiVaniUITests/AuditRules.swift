@@ -108,6 +108,21 @@ extension XCUIApplication {
         return ratios[k]
     }
 
+    /// How much of a text in the voice sheet's list shows above the sheet's visible bottom: the lower edge of the
+    /// sheet's list, or of the screen if that's higher. Nil for anything not in a list. On iOS 27 the sheet floats 8
+    /// points above the screen's lower edge. On a 393-by-852-point iPhone (the first device run, Dec 6) the half-height
+    /// sheet's list ended at 844, and the last row's name, "Om Sai SatCharitra" at 841 to 861, showed 3 points. The audit
+    /// flagged its contrast and the pixels measured 841 to 852: the sheet's rounded edge and the dimmed page past it
+    /// (1.41 to 1.85:1), not the text.
+    func shownInVoiceSheet(_ element: XCUIElement) -> CGFloat? {
+        guard let list = collectionViews.allElementsBoundByIndex.first(where: { isInTree(element, of: $0) }) else { return nil }
+        let bottom = min(list.frame.maxY, windows.firstMatch.frame.maxY)
+        guard bottom > list.frame.minY else { return 0 }
+        let shown = element.frame.intersection(CGRect(x: element.frame.minX, y: list.frame.minY, width: element.frame.width,
+                                                      height: bottom - list.frame.minY))
+        return shown.isNull ? 0 : shown.height
+    }
+
     /// Whether the element is the system's own screen title. The app draws its title itself, shrinking to fit
     /// (AppToolbar's screenTitle, from AmritBani), and leaves the system's in place, not drawn, for VoiceOver and the
     /// back button. The audit still measures that one, as cut off or not growing with the text size, though no one
@@ -182,6 +197,9 @@ extension XCUIApplication {
     /// - The voice sheet cuts its rows off at its lower edge until they're scrolled up; the audit flags them without
     ///   naming one (as AmritBani's Options panel, Dec 5). Only while a row of the sheet's list does cross the
     ///   screen's lower edge.
+    /// - Contrast on a text in the voice sheet's list with less than 8 points of it above the sheet's visible bottom
+    ///   (shownInVoiceSheet), the same 8 points as under a bar: the pixels measured there are the sheet's edge and the
+    ///   page past it. Only on the voice sheet, only contrast. A text with 8 points or more showing is measured.
     /// - On the sweep's second look at Home (as used, and on a first launch), the audit scrolls Home's list on by
     ///   itself while it looks and flags text cut off without naming any (Dec 6, both Simulators: the list stood still
     ///   for 12 seconds after the swipe, then moved six or seven rows during the audit, about 850 points on the iPad;
@@ -212,7 +230,12 @@ extension XCUIApplication {
         }
         switch issue.auditType {
         case .contrast:
-            return isUnderABar(element) ? "page content under a bar or off the screen" : nil
+            if isUnderABar(element) { return "page content under a bar or off the screen" }
+            if screen == "Voice sheet", let shown = shownInVoiceSheet(element), shown < 8 {
+                return "a voice sheet row below the sheet's visible bottom, \(String(format: "%.1f", shown)) points of it showing: "
+                    + "the pixels there are the sheet's edge, not the text"
+            }
+            return nil
         case .dynamicType:
             if isSystemTitle(element) { return "the system's title, kept but not drawn under the app's own (screenTitle)" }
             if element.identifier == "reader.block" { return "the reader's own scale, up to 48 pt (reader review 1)" }
