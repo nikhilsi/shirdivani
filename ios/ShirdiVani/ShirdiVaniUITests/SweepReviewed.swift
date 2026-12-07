@@ -20,6 +20,10 @@ let reviewedClipping: Set<String> = [
     // Their own pictures, taken then, show each whole on one line. AmritBani's second look flagged its theme names too.
     "iPhone AX-XL Settings (scrolled): Dusk",
     "iPhone AX-XL Settings (scrolled): Lotus",
+    // Dec 6, 2026 (#694), iPhone 17 Simulator: the same on Settings with the Family voices row. Their own pictures show
+    // each whole on one line.
+    "iPhone AX-XL Settings, family voice (scrolled): Dusk",
+    "iPhone AX-XL Settings, family voice (scrolled): Lotus",
     // The player's voice capsule (Dec 5) isn't flagged since it may wrap to two lines (#719), so its entries are gone.
 ]
 

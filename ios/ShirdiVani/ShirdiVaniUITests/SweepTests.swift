@@ -64,9 +64,12 @@ final class SweepTests: XCTestCase {
         // The audit's Dynamic Type flags on the reader's text are expected by test name (its own scale, AuditRules), so
         // check that it does grow: chapter XI's title block at AX-XL is at least half again its default height (test
         // code review nit).
-        let grown = (readerHeights["AX-XL"] ?? 0) / max(1, readerHeights["default"] ?? 0)
-        keepList(readerHeights.sorted { $0.key < $1.key }.map { "\($0.key): \(Int($0.value)) points" }, "Reader title block's height")
-        XCTAssertGreaterThanOrEqual(grown, 1.5, "the reader's text grows at AX-XL (\(String(format: "%.2f", grown))x)")
+        // Only when chapter XI was swept: SV_SCREENS can leave it out.
+        if TestAids.screens.contains(where: { $0.name == "Chapter XI" }) {
+            let grown = (readerHeights["AX-XL"] ?? 0) / max(1, readerHeights["default"] ?? 0)
+            keepList(readerHeights.sorted { $0.key < $1.key }.map { "\($0.key): \(Int($0.value)) points" }, "Reader title block's height")
+            XCTAssertGreaterThanOrEqual(grown, 1.5, "the reader's text grows at AX-XL (\(String(format: "%.2f", grown))x)")
+        }
         XCTAssertTrue(findings.issues.isEmpty, "\(findings.issues.count) sweep issues:\n" + findings.issues.joined(separator: "\n"))
     }
 

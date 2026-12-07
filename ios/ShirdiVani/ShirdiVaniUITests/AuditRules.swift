@@ -197,7 +197,9 @@ extension XCUIApplication {
     ///   its font at that text size (test code review S4: the rule let whole two-line sentences through).
     /// - The voice sheet cuts its rows off at its lower edge until they're scrolled up; the audit flags them without
     ///   naming one (as AmritBani's Options panel, Dec 5). Only while a row of the sheet's list does cross the
-    ///   screen's lower edge.
+    ///   screen's lower edge. The same sheet with a family voice (#694) too, on its first look and its second at
+    ///   AX-XL: on the second, the audit scrolled the list back up while it looked and left a row across the edge
+    ///   (Dec 6, iPhone 17, its picture kept).
     /// - Contrast on a text in the voice sheet's list with less than 8 points of it showing between the list's top and
     ///   the sheet's visible bottom (shownInVoiceSheet), the same 8 points as under a bar: the pixels measured there are
     ///   the sheet's edge and the page past it. Only on the voice sheet, only contrast. A text with 8 points or more
@@ -219,7 +221,7 @@ extension XCUIApplication {
     func expectedReason(_ issue: XCUIAccessibilityAuditIssue, screen: String, size: String, listBefore: String? = nil) -> String? {
         guard let element = issue.element else {
             guard issue.auditType == .textClipped else { return nil }
-            if screen == "Voice sheet" {
+            if ["Voice sheet", "Voice sheet, family voice", "Voice sheet, family voice (scrolled)"].contains(screen) {
                 let edge = windows.firstMatch.frame.maxY
                 let cut = collectionViews.cells.allElementsBoundByIndex.contains { $0.frame.minY < edge - 1 && $0.frame.maxY > edge + 1 }
                 return cut ? "rows cut at the sheet's lower edge until scrolled (a row crosses it)" : nil
