@@ -158,12 +158,14 @@ nonisolated enum DownloadProgress {
 
 /// data/app/timings/<voice>/<key>.json: one entry per unit, in the chapter's order. A unit whose timing failed
 /// its check (spec 4.3) has passed false: it stays dark, and its start is shared out between its lit neighbors.
-nonisolated struct ChapterTimings: Decodable {
+/// Encodable too: a family voice's timing is worked out on the phone and kept beside its recording in the same form
+/// (#694, FamilyVoiceStore).
+nonisolated struct ChapterTimings: Codable {
     let chapter: String
     let entries: [TimingEntry]
 }
 
-nonisolated struct TimingEntry: Decodable, Hashable {
+nonisolated struct TimingEntry: Codable, Hashable {
     let id: String
     let start: Double
     let end: Double
