@@ -146,23 +146,38 @@ final class WalkThroughTests: XCTestCase {
 
     /// With search open on Home, going anywhere but a result and then home again leaves search closed, with no
     /// keyboard. iOS turned search back on, empty, after the house, when the keyboard was still up as the screen
-    /// changed (search review finding 1). On an iPhone with the keyboard up the top bar is hidden and only the
-    /// rows near the top can be reached, so the test uses Today's parayan, the first row under the photograph on a
-    /// fresh install.
+    /// changed (search review finding 1). The way off Home is Today's parayan, the first row under the photograph on
+    /// a fresh install. On an iPhone with the keyboard up the top bar is hidden, the search field sits on the keyboard,
+    /// and the field's bar takes taps above its glass, which XCUITest's isHittable doesn't know: on a 393-by-852-point
+    /// Simulator, unscrolled, the row's top quarter (y 449, 19 points above the glass) opened nothing, and taps up to
+    /// y 444 did (Dec 7). So Home is first scrolled to bring the row near the top, clear of the field, as a person
+    /// scrolls to a row.
     func testSearchClosesWhenLeavingHome() throws {
         launch()
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 20), "Home has the search field")
         let parayan = app.buttons["home.parayan"]
         XCTAssertTrue(parayan.waitForExistence(timeout: 10), "Home has Today's parayan")
+        // A slow drag, held at its end so the list doesn't coast, from just above the row (the page between the
+        // book's name and the row), until the row is just under the top bar.
+        let distance = parayan.frame.minY - (app.navigationBars.firstMatch.frame.maxY + 16)
+        if distance > 0 {
+            let start = app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: app.windows.firstMatch.frame.midX, dy: parayan.frame.minY - 8))
+            start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -distance)),
+                        withVelocity: .slow, thenHoldForDuration: 0.5)
+        }
         search.tap()
         XCTAssertTrue(waitForFocus(search, true), "search opens")
         keep("1 Search open")
         XCTAssertTrue(parayan.isHittable, "Today's parayan can be reached while searching")
-        // Where a person sees it: on an iPhone its lower half is under the search field's bar, which takes the taps
-        // there (probed Dec 5: its caption and headline open the parayan screen; its middle, faded under the bar,
-        // doesn't), and XCUITest taps an element's middle.
-        parayan.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
+        // On an iPhone, where the field sits on the keyboard below the row, the whole row is well above it: a tap 29
+        // points above the field's frame opened nothing, and one 34 points above opened the row (Dec 7).
+        if search.frame.minY > app.windows.firstMatch.frame.midY {
+            XCTAssertLessThan(parayan.frame.maxY, search.frame.minY - 44,
+                              "Today's parayan \(parayan.frame) is clear of the search field \(search.frame)")
+        }
+        parayan.tap()
         XCTAssertTrue(homeButton.waitForExistence(timeout: 10), "the parayan screen opened")
         homeButton.tap()
         XCTAssertTrue(app.buttons["home.parayan"].waitForExistence(timeout: 10), "back home")
