@@ -36,3 +36,7 @@ Nikhil, in his car, with the Dec 1 test build: "Car play works." This was the Ca
 Prepared Dec 6, 2026: 3 cards, T23 to T25, from [round-2.json](round-2.json). On the phone at https://claude.ai/artifact/4eGQMiYotm7vAtzjvXPPhz. Installed on Nikhil's iPhone Dec 6, about 3 PM PT, with a1a191b, 378fc8a, b8038cb, 75c0c3c, c92cf98, ce91002 and 5ef7e35.
 
 Nikhil: "all 3 perfect!!!" T23 (the search result's tint), T24 (the download line climbs) and T25 (a random passage reads one paragraph and stops) all pass.
+
+## Round 3: family voices (#694)
+
+Prepared Dec 7, 2026: 5 cards, T26 to T30, from [round-3.json](round-3.json). On the phone at https://claude.ai/artifact/NPznamP2EbN1GyT6o26Xau. The family voices build (1805eaa) was installed on Nikhil's iPhone at about 6:30 AM PT. Waiting for Nikhil.

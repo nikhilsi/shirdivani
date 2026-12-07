@@ -1,0 +1,112 @@
+{
+  "id": "shirdivani-phone-test-round-3",
+  "title": "ShirdiVani phone test, round 3: family voices",
+  "meta": "Family voices: record yourself reading and hear it play back with the highlight. Open ShirdiVani (test) on your iPhone in a quiet room, on Wi-Fi. Do the cards in order, then tap Copy my answers and paste them to me.",
+  "sections": [
+    {
+      "kind": "cards",
+      "title": "Record",
+      "items": [
+        {
+          "id": "T26",
+          "title": "Record yourself reading",
+          "short": "Record",
+          "lines": [
+            "Open Chapter XI from the chapter list. Tap Voice under the player, then Add a family voice at the end of the list.",
+            "Under Who is reading?, type your name. Tap Record now.",
+            "iOS asks once to use the microphone. Allow it. Note if it also asks about speech recognition.",
+            "Tap Start and read from the text on screen: the chapter line and the first two or three paragraphs are enough. Tap Finish.",
+            "It says Getting the sentences ready, then Ready, with how many sentences will be highlighted."
+          ],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
+          "notePrompt": "How long did Getting the sentences ready take? What did the Ready line say? Did iOS ask about speech recognition?"
+        },
+        {
+          "id": "T27",
+          "title": "Pause in the middle",
+          "short": "Pause",
+          "lines": [
+            "Add another recording the same way, for Chapter XII this time.",
+            "Tap Start, read a sentence, tap Pause, wait a few seconds, tap Resume, read another sentence, tap Finish.",
+            "It gets the sentences ready as before."
+          ],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
+          "notePrompt": "Anything odd about Pause or Resume?"
+        }
+      ]
+    },
+    {
+      "kind": "cards",
+      "title": "Play it back",
+      "items": [
+        {
+          "id": "T28",
+          "title": "Hear your own voice with the highlight",
+          "short": "Play back",
+          "lines": [
+            "Open Chapter XI. Your name is chosen as the voice. Tap Play.",
+            "You hear yourself. The sentence you're reading is highlighted, and the word inside it keeps up.",
+            "Lock the phone. The lock screen shows Chapter XI and plays and pauses from there. Unlock and pause."
+          ],
+          "options": [
+            "In step",
+            "A little off",
+            "Way off"
+          ],
+          "notePrompt": "How well did the highlight follow your voice?"
+        },
+        {
+          "id": "T29",
+          "title": "A chapter you didn't record",
+          "short": "Fallback",
+          "lines": [
+            "With your voice still chosen, open Chapter XIII and tap Play.",
+            "It plays in the Sai Anand Foundation's reading, and says so under the player. Pause."
+          ],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
+          "notePrompt": "What did the line under the player say?"
+        }
+      ]
+    },
+    {
+      "kind": "cards",
+      "title": "Settings",
+      "items": [
+        {
+          "id": "T30",
+          "title": "Share and remove",
+          "short": "Share and Remove",
+          "lines": [
+            "Tap the gear, then Family voices. Your two recordings are listed with your name and their chapters.",
+            "On Chapter XI, tap Share and send it to yourself by Messages or mail.",
+            "On Chapter XII, tap Remove. It asks first. Remove it.",
+            "Back in Chapter XI, set the voice back to Sai Anand Foundation if you like."
+          ],
+          "options": [
+            "Works",
+            "Doesn't work",
+            "Something else"
+          ],
+          "notePrompt": "Did the shared file arrive and play? What was it called?"
+        }
+      ]
+    },
+    {
+      "kind": "missed",
+      "title": "Anything else you noticed",
+      "prompt": "Looks, words, sounds, anything that felt off."
+    }
+  ]
+}
