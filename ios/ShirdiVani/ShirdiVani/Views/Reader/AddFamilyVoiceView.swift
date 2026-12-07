@@ -24,6 +24,7 @@ struct AddFamilyVoiceView: View {
     let theme: AppTheme
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var textSize: CGFloat = 19
 
     enum Step: Equatable {
@@ -158,11 +159,11 @@ struct AddFamilyVoiceView: View {
                     // The family voices already added, to pick one rather than type it again.
                     NameChips(names: family.names.map(\.name), selected: cleanName, theme: theme) { name = $0 }
                 }
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 12) { recordButton; chooseButton }
-                    VStack(alignment: .leading, spacing: 12) { recordButton; chooseButton }
-                }
-                .disabled(cleanName.isEmpty)
+                // Side by side up to the default text size, one under the other above it. AnyLayout keeps the buttons
+                // themselves as the layout changes; ViewThatFits made new ones, and Apple's audit, raising the text size,
+                // saw the first pair stop growing ("partially unsupported").
+                buttonLayout(alignment: .leading) { recordButton; chooseButton }
+                    .disabled(cleanName.isEmpty)
                 if cantOpen {
                     Text("ShirdiVani can't open this recording. Try one from Voice Memos.")
                         .foregroundStyle(theme.primaryTextColor)
@@ -174,6 +175,14 @@ struct AddFamilyVoiceView: View {
             .frame(maxWidth: 600, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
+    }
+
+    /// A row of buttons at the default text size and below, a column above it, where two buttons side by side
+    /// don't fit an iPhone's width.
+    private func buttonLayout<Content: View>(alignment: HorizontalAlignment, @ViewBuilder _ content: () -> Content) -> some View {
+        let layout = typeSize > .large
+            ? AnyLayout(VStackLayout(alignment: alignment, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout(content)
     }
 
     private var recordButton: some View {
@@ -284,9 +293,9 @@ struct AddFamilyVoiceView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("family.micOff")
             }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 16) { clockText; recordingButtons }
-                VStack(spacing: 10) { clockText; HStack(spacing: 12) { recordingButtons } }
+            buttonLayout(alignment: .center) {
+                clockText
+                HStack(spacing: 12) { recordingButtons }
             }
         }
         // VoiceOver hears the microphone line as it appears.
